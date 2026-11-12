@@ -165,7 +165,8 @@ tasks.matching { it.name == "runGametestNoModernerBeta" }.configureEach {
 	classpath = classpath.filter { !it.name.contains("moderner-beta") && !it.name.contains("moderner_beta") }
 }
 
-// A client with Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights and C2ME (and Architectury, which Nostalgic Tweaks needs), to check this mod
+// A client with Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME, Particle Rain, Olaf's Relatively Placed Blocks,
+// Spawn Animations, Do a Barrel Roll and Mod Menu (and the libraries they need: Architectury, CICADA, YACL), to check this mod
 // alongside them: ./gradlew runClientCompat. It runs as a player's game does, from this mod's released jar and the
 // mods' own jars (Sodium can't run in the development setup, whose names differ from the released game's), in the
 // usual run folder; -PquickPlay=<save> opens a world straight away. Nothing else (runClient, the tests) loads them.
@@ -176,7 +177,7 @@ configurations {
 }
 tasks.register("runClientCompat", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	group = "fabric"
-	description = "Runs the released jar in a client with Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME and Moderner Beta."
+	description = "Runs the released jar in a client with the owner's pack: Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME, Moderner Beta, Particle Rain, Olaf's Relatively Placed Blocks, Spawn Animations, Do a Barrel Roll and Mod Menu."
 	mods.from(configurations.compatMods)
 	mods.from(tasks.named("remapJar"))
 	runDir = file("run")
@@ -336,6 +337,9 @@ dependencies {
 	// the client code that gives each dyed lamp its own light colour (ColorLightLamps) runs only when it's installed.
 	modCompileOnly "maven.modrinth:colorlight:${project.colorlight_version}"
 	modLocalRuntime "maven.modrinth:colorlight:${project.colorlight_version}"
+	// Particle Rain, an optional client mod in the owner's pack (runClientCompat only): compiled against for its compat
+	// mixin (ParticleRainStormMixin), which applies only when it is installed. Nothing in this mod depends on it.
+	modCompileOnly "maven.modrinth:particle-rain:${project.particle_rain_version}"
 	// Dynamic lights, an optional client mod players may add: dev runs and runClientCompat, for compatibility checks.
 	// Nothing in this mod depends on it; the light it gives this mod's things is resource files it reads if present.
 	modLocalRuntime "maven.modrinth:lambdynamiclights:${project.lambdynamiclights_version}"
@@ -353,6 +357,19 @@ dependencies {
 	compatMods "maven.modrinth:c2me-fabric:${project.c2me_version}"
 	// Shader packs (shaderpack/EternalReturnBeta); Iris needs this exact Sodium.
 	compatMods "maven.modrinth:iris:${project.iris_version}"
+	// Rain and snow as particles (README, compatibility notes: storms decide where they fall).
+	compatMods "maven.modrinth:particle-rain:${project.particle_rain_version}"
+	// Small blocks sharing one space (README, compatibility notes: this mod keeps its own mixed slabs).
+	compatMods "maven.modrinth:olafs-relatively-placed-blocks:${project.relative_blocks_version}"
+	// Hostile mobs dig out of the ground when they spawn (README, compatibility notes: this mod's zombies, skeletons and spiders too).
+	compatMods "maven.modrinth:spawn-animations:${project.spawn_animations_version}"
+	// Elytra flight with roll, and CICADA, the library it needs.
+	compatMods "maven.modrinth:do-a-barrel-roll:${project.do_a_barrel_roll_version}"
+	compatMods "maven.modrinth:cicada:${project.cicada_version}"
+	// The mods list and each mod's settings screen, from the title screen and the pause menu.
+	compatMods "maven.modrinth:modmenu:${project.modmenu_version}"
+	// YetAnotherConfigLib: the settings screens of Do a Barrel Roll and other mods.
+	compatMods "maven.modrinth:yacl:${project.yacl_version}"
 	compatMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 

@@ -46,7 +46,7 @@ import net.minecraft.world.biome.Biome;
  * flakes are fixed to the world's heights and each sheet turns smoothly to face the camera, so moving and jumping never
  * jolt them; the sheets fade out at their ends. The wind slants it all (weather.windyRain), snow most; slanting, it stops
  * where the ground upwind is in the way, so none comes through blocks into a hole. Splashes and the sound of rain come
- * only from where it rains.
+ * only from where it rains. With Particle Rain installed, the sheets and splashes it replaces are left out (ParticleRainCompat).
  */
 public final class WeatherRenderer {
 	private static final Identifier RAIN = Identifier.ofVanilla("textures/environment/rain.png");
@@ -67,6 +67,12 @@ public final class WeatherRenderer {
 		ClientWorld world = client.world;
 		StormField field = ClientWeather.field();
 		if (world == null || field.storms.isEmpty()) {
+			return;
+		}
+		// Particle Rain, when installed, draws rain and snow as particles instead (ParticleRainCompat).
+		boolean drawRain = ParticleRainCompat.drawRain();
+		boolean drawSnow = ParticleRainCompat.drawSnow();
+		if (!drawRain && !drawSnow) {
 			return;
 		}
 		boolean fancy = MinecraftClient.isFancyGraphicsOrBetter();
@@ -130,7 +136,7 @@ public final class WeatherRenderer {
 				}
 				pos.set(x, MathHelper.floor(bottom), z);
 				Biome.Precipitation precipitation = biome.getPrecipitation(pos);
-				if (precipitation == Biome.Precipitation.NONE) {
+				if (precipitation == Biome.Precipitation.NONE || (precipitation == Biome.Precipitation.RAIN ? !drawRain : !drawSnow)) {
 					continue;
 				}
 				// A sheet across the line of sight, turning smoothly as the camera moves.
@@ -370,6 +376,9 @@ public final class WeatherRenderer {
 			FluidState fluid = world.getFluidState(splashed);
 			VoxelShape shape = state.getCollisionShape(world, splashed);
 			double height = Math.max(shape.getEndingCoord(Direction.Axis.Y, px, pz), fluid.getHeight(world, splashed));
+			if (!ParticleRainCompat.splash()) {
+				continue;
+			}
 			ParticleEffect particle = !fluid.isIn(FluidTags.LAVA) && !state.isOf(Blocks.MAGMA_BLOCK) && !CampfireBlock.isLitCampfire(state)
 					? ParticleTypes.RAIN : ParticleTypes.SMOKE;
 			world.addParticle(particle, splashed.getX() + px, splashed.getY() + height, splashed.getZ() + pz, 0.0, 0.0, 0.0);

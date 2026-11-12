@@ -31,6 +31,8 @@ public class EternalReturnClient implements ClientModInitializer {
 		OreVariantRendering.register();
 		FrameModels.register();
 		SlabModels.register();
+		// Before SnowModels: a snowy flower's snow wraps the turned flower, so the snow itself isn't turned.
+		FlowerModels.register();
 		// After SlabModels: the snow is drawn on a vertical slab as turned.
 		SnowModels.register();
 		ClientSnow.register();

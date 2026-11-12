@@ -1,0 +1,14 @@
+{
+	"required": false,
+	"package": "com.eternalreturn.mixin.relativeblocks",
+	"plugin": "com.eternalreturn.mixin.relativeblocks.RelativeBlocksMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"RelativeBlocksBareMemberMixin",
+		"RelativeBlocksSlabMixin",
+		"RelativeBlocksSnowMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

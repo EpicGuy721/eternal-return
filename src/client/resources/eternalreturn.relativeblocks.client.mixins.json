@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "com.eternalreturn.mixin.relativeblocksclient",
+	"plugin": "com.eternalreturn.mixin.relativeblocksclient.RelativeBlocksClientMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"RelativeBlocksSnowSoundMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}
