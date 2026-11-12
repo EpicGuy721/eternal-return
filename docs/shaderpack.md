@@ -1,0 +1,36 @@
+# Eternal Return Beta shader pack
+
+An Iris shader pack in `shaderpack/EternalReturnBeta` that keeps beta's lighting and adds outlines, wavy foliage, water reflections, soft sun shadows and its own clouds. Every effect has a switch on Iris's shader pack settings screen.
+
+## Installing
+
+- `./gradlew runClientCompat` loads Iris 1.8.14-beta.1 (the build made for the Sodium in the pack).
+- `python tools/shaderpack/build_pack.py --install run` copies the pack into `run/shaderpacks`; `--zip` writes `build/shaderpack/EternalReturnBeta.zip` for another game folder. Then pick it under Video Settings, Shader Packs.
+- `block.properties` (which blocks sway, which block is water) is written by that script: vanilla's leaves, plants, double plants and vines from its lists, Eternal Return's leaves and plants from their block models. Rerun it when the mod gets new leaves or plants; don't edit the file by hand.
+
+## What it does
+
+- **Beta lighting**: the brightness of each light level is Nostalgic Tweaks 2.0's old-lighting table (its `LightTextureHelper`, with round-robin relight on, which darkens sky light in the world itself at night). Nostalgic Tweaks' own table doesn't reach a shader pack, so the pack repeats it. Faces keep vanilla's flat per-face shading (`oldLighting`); mobs and chests get vanilla's two fixed lights. Nether and End floors follow Nostalgic Tweaks too. Measured against the same scenes without shaders, torch-lit rooms, night and the Nether match closely.
+- **Outlines**: dark lines only where a shape ends: silhouettes against what's behind, corners and steps (from depth and facing). Blocks joined into a flat wall or floor get no lines between them. Mobs, items, chests and water edges are outlined. Leaves and plants are left out by default (busy with fancy leaves); a setting turns them on. Lines thin out towards the fog.
+- **Wavy foliage**: leaves, grass, flowers, saplings, crops, double plants and hanging vines sway, more in rain, only under open sky. Their shadows sway with them.
+- **Water reflections**: screen-space reflections of what's on screen, falling back to the sky colour (and to the water's own colour where no sky reaches it), stronger at low angles.
+- **Sun shadows**: soft (12-sample) shadows that only dim daylight, never torchlight, about a third darker by default; faint by moonlight, none in rain. The sun keeps beta's path straight overhead (Sun Tilt setting for longer shadows).
+- **Clouds**: with this Iris and Sodium, the game's own clouds don't show under any shader pack (not even Iris's fallback), so the pack draws beta's flat clouds itself from the game's cloud texture (resource packs apply), at height 128 to match Nostalgic Tweaks.
+
+## Compatibility (checked 2026-11-11/12)
+
+- **ColorLight** knows about Iris: while a pack is on it drops its GPU lighting and bakes the colour into the blocks; turning the pack off brings the GPU lighting back. Coloured light shows under the pack. Our ColorLight changes that rewrite its GPU shader (yellow torches by day, the lava sliver fix) don't apply while a pack is on, so torchlight is less yellow under the pack.
+- **LambDynamicLights**: moving light works under the pack (coloured by ColorLight).
+- **Nostalgic Tweaks**: light levels, round-robin relight, fog distances and flat lighting reach the pack; its brightness table and the Nether's thick fog don't, so the pack applies both itself.
+
+## Frame rate
+
+Measured at 1920x1080 on the owner's PC (uncapped, same scenes with shaders off and on):
+
+| Scene | Off | On | On, shadows off |
+|---|---|---|---|
+| Forest / desert, day | 311-338 fps | 156-182 fps | 252 fps |
+| Torch room with mobs | 204-245 fps | 166-188 fps | 222 fps |
+| Lake | 336 fps | 174 fps | |
+
+About 3 ms a frame outdoors, most of it shadows (about 2.4 ms); about 1 ms indoors. The low-sun morning view cost most (110 fps): long shadows cover more of the map.
