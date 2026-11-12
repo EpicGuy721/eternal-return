@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "com.eternalreturn.mixin.particlerain",
+	"plugin": "com.eternalreturn.mixin.particlerain.ParticleRainMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ParticleRainStormMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

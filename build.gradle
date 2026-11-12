@@ -165,7 +165,8 @@ tasks.matching { it.name == "runGametestNoModernerBeta" }.configureEach {
 	classpath = classpath.filter { !it.name.contains("moderner-beta") && !it.name.contains("moderner_beta") }
 }
 
-// A client with Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights and C2ME (and Architectury, which Nostalgic Tweaks needs), to check this mod
+// A client with Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME, Particle Rain, Olaf's Relatively Placed Blocks,
+// Spawn Animations and Do a Barrel Roll (and the libraries they need: Architectury, CICADA), to check this mod
 // alongside them: ./gradlew runClientCompat. It runs as a player's game does, from this mod's released jar and the
 // mods' own jars (Sodium can't run in the development setup, whose names differ from the released game's), in the
 // usual run folder; -PquickPlay=<save> opens a world straight away. Nothing else (runClient, the tests) loads them.
@@ -176,7 +177,7 @@ configurations {
 }
 tasks.register("runClientCompat", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	group = "fabric"
-	description = "Runs the released jar in a client with Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME and Moderner Beta."
+	description = "Runs the released jar in a client with the owner's pack: Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME, Moderner Beta, Particle Rain, Olaf's Relatively Placed Blocks, Spawn Animations and Do a Barrel Roll."
 	mods.from(configurations.compatMods)
 	mods.from(tasks.named("remapJar"))
 	runDir = file("run")
@@ -351,6 +352,15 @@ dependencies {
 	compatMods "maven.modrinth:lambdynamiclights:${project.lambdynamiclights_version}"
 	// Faster world generation on many threads (docs/performance.md); in the owner's pack since 2026-11-07.
 	compatMods "maven.modrinth:c2me-fabric:${project.c2me_version}"
+	// Rain and snow as particles (README, compatibility notes: storms decide where they fall).
+	compatMods "maven.modrinth:particle-rain:${project.particle_rain_version}"
+	// Small blocks sharing one space (README, compatibility notes: this mod keeps its own mixed slabs).
+	compatMods "maven.modrinth:olafs-relatively-placed-blocks:${project.relative_blocks_version}"
+	// Hostile mobs dig out of the ground when they spawn (README, compatibility notes: this mod's zombies, skeletons and spiders too).
+	compatMods "maven.modrinth:spawn-animations:${project.spawn_animations_version}"
+	// Elytra flight with roll, and CICADA, the library it needs.
+	compatMods "maven.modrinth:do-a-barrel-roll:${project.do_a_barrel_roll_version}"
+	compatMods "maven.modrinth:cicada:${project.cicada_version}"
 	compatMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 

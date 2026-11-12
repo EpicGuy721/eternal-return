@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#eternalreturn:biome_host_stones",
+    "#eternalreturn:ore_variants",
+    "#eternalreturn:cave_mushroom_blocks",
+    "eternalreturn:polished_ice",
+    "eternalreturn:ice_bricks",
+    "eternalreturn:chiseled_ice"
+  ]
+}
