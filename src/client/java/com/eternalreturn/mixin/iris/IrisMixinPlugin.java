@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.MixinService;
 
-/** Applies the Iris fix (IrisOreHostMixin) only when Iris is installed and still has the method it changes. */
+/** Applies the shader-pack ore fixes (IrisOreHostMixin, SodiumOreFacesMixin) only when Iris (and Sodium) are installed and still have the methods they change. */
 public class IrisMixinPlugin implements IMixinConfigPlugin {
 	private static final Logger LOGGER = LoggerFactory.getLogger("eternalreturn");
 
@@ -29,17 +29,25 @@ public class IrisMixinPlugin implements IMixinConfigPlugin {
 		if (!FabricLoader.getInstance().isModLoaded("iris")) {
 			return false;
 		}
+		if (mixinClassName.endsWith("SodiumOreFacesMixin")) {
+			return FabricLoader.getInstance().isModLoaded("sodium")
+					&& has(targetClassName, "renderModel", null) && has(targetClassName, "bufferQuad", null);
+		}
+		return has(targetClassName, "setBlockStateIds", "(Lit/unimi/dsi/fastutil/objects/Object2IntMap;)V");
+	}
+
+	/** Whether the class still has the method (with this descriptor, unless null); warns if not. */
+	private static boolean has(String targetClassName, String name, String desc) {
 		boolean found;
 		try {
 			ClassNode node = MixinService.getService().getBytecodeProvider().getClassNode(targetClassName);
-			found = node.methods.stream().anyMatch(m -> m.name.equals("setBlockStateIds")
-					&& m.desc.equals("(Lit/unimi/dsi/fastutil/objects/Object2IntMap;)V"));
+			found = node.methods.stream().anyMatch(m -> m.name.equals(name) && (desc == null || m.desc.equals(desc)));
 		} catch (Exception e) {
 			found = false;
 		}
 		if (!found) {
-			LOGGER.warn("Eternal Return: Iris has changed ({} has no setBlockStateIds), so shader packs may light up this mod's "
-					+ "ores in pale stones as whole glowing blocks.", targetClassName);
+			LOGGER.warn("Eternal Return: Iris or Sodium has changed ({} has no {}), so shader packs may not light this mod's "
+					+ "ores as they do vanilla's.", targetClassName, name);
 		}
 		return found;
 	}

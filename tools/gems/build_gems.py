@@ -5,8 +5,10 @@ Run from anywhere: python tools/gems/build_gems.py   (then python tools/ores/bui
 host stone variants from these base ores)
 
 Writes (all under src/main/resources):
-- ruby and sapphire items (icons from tools/gems/textures), their blocks (crafted from 9 and back), the ruby ore,
-  sapphire ore and Nether ruby ore (textures: stone or netherrack with the ore's overlay from tools/ores/overlays),
+- ruby and sapphire items (icons from tools/gems/textures), their blocks (crafted from 9 and back), the ruby ore and
+  sapphire ore (textures: stone with the ore's overlay from tools/ores/overlays) and the Nether ruby ore (two layers,
+  netherrack with the ruby overlay on top, as the ore variants are, so shader packs can tell its rubies from the red
+  netherrack: com.eternalreturn.client.compat.ShaderOreFaces),
   their models, blockstates, loot tables (Fortune and Silk Touch as diamond ore) and smelting recipes;
 - the ore features: ruby ore as lapis is (2 veins of 7 a chunk around y 0, 4 buried ones lower down), sapphire ore
   as many veins as diamond, each a single block, Nether ruby ore in netherrack, and the per-biome bonuses
@@ -84,12 +86,23 @@ for gem in GEMS:
 write_json('data/c/tags/item/gems.json', {'replace': False, 'values': [f'#c:gems/{gem}' for gem in GEMS]})
 
 diamond_loot = json.dumps(vanilla('data/minecraft/loot_table/blocks/diamond_ore.json'))
+# Ores drawn as two layers (host texture, then the overlay that tools/ores/build_ores.py writes to
+# textures/block/ore_overlay), like the ore variants, instead of one baked texture.
+TWO_LAYER = {'nether_ruby_ore'}
 for ore, (gem, base) in ORES.items():
-    image = texture(base)
-    image.alpha_composite(Image.open(os.path.join(ROOT, 'tools', 'ores', 'overlays', f'{gem}.png')).convert('RGBA'))
-    image.save(os.path.join(TEX, 'block', f'{ore}.png'))
+    baked = os.path.join(TEX, 'block', f'{ore}.png')
+    if ore in TWO_LAYER:
+        if os.path.exists(baked):
+            os.remove(baked)
+        host = f'minecraft:{base}'
+        write_json(f'assets/{NS}/models/block/{ore}.json', {'parent': f'{NS}:block/ore_variant', 'textures': {
+            'top': host, 'bottom': host, 'side': host, 'particle': host, 'overlay': f'{NS}:block/ore_overlay/{gem}'}})
+    else:
+        image = texture(base)
+        image.alpha_composite(Image.open(os.path.join(ROOT, 'tools', 'ores', 'overlays', f'{gem}.png')).convert('RGBA'))
+        image.save(baked)
+        write_json(f'assets/{NS}/models/block/{ore}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}:block/{ore}'}})
     write_json(f'assets/{NS}/blockstates/{ore}.json', {'variants': {'': {'model': f'{NS}:block/{ore}'}}})
-    write_json(f'assets/{NS}/models/block/{ore}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}:block/{ore}'}})
     write_json(f'assets/{NS}/models/item/{ore}.json', {'parent': f'{NS}:block/{ore}'})
     loot = json.loads(diamond_loot.replace('minecraft:diamond_ore', f'{NS}:{ore}').replace('"minecraft:diamond"', f'"{NS}:{gem}"')
                       .replace('minecraft:blocks/diamond_ore', f'{NS}:blocks/{ore}'))

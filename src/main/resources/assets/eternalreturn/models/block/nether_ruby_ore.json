@@ -1,6 +1,10 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "eternalreturn:block/ore_variant",
   "textures": {
-    "all": "eternalreturn:block/nether_ruby_ore"
+    "top": "minecraft:block/netherrack",
+    "bottom": "minecraft:block/netherrack",
+    "side": "minecraft:block/netherrack",
+    "particle": "minecraft:block/netherrack",
+    "overlay": "eternalreturn:block/ore_overlay/ruby"
   }
 }

@@ -336,6 +336,9 @@ dependencies {
 	// Nothing in this mod depends on it; its colours for this mod's blocks are a resource file it reads if present, and
 	// the client code that gives each dyed lamp its own light colour (ColorLightLamps) runs only when it's installed.
 	modCompileOnly "maven.modrinth:colorlight:${project.colorlight_version}"
+	// Sodium's block renderer, for the shader-pack fix that marks our ores' stone faces apart from their ore spots
+	// (SodiumOreFacesMixin); compile only, the game gets Sodium from the player's mods.
+	modCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
 	modLocalRuntime "maven.modrinth:colorlight:${project.colorlight_version}"
 	// Particle Rain, an optional client mod in the owner's pack (runClientCompat only): compiled against for its compat
 	// mixin (ParticleRainStormMixin), which applies only when it is installed. Nothing in this mod depends on it.

@@ -7,14 +7,19 @@ isn't what they play. Findings with Complementary in the compat client (Iris 1.8
 - It loads and runs with the whole pack; no shader errors. Coloured light under it is Complementary's own
   (`COLORED_LIGHTING=128` in the owner's settings copy in the run folder; the owner chose it): ColorLight leaves
   blocks untinted while a shader pack is on (ColorLightShaderPackTintMixin) and is unchanged with shaders off.
-- Its glowing ores pick ore pixels out by colour, tuned for stone and deepslate, and it reaches our ore variants
-  through the vanilla ore tags (`%diamond_ores` and so on). In a pale or coloured host stone (diorite, hardened packed
-  ice, red and hardened sandstone) the stone itself passed the test and whole blocks glowed; ruby and sapphire ores are
-  in no vanilla ore tag and didn't glow. IrisOreHostMixin gives those ores (and every ruby and sapphire ore) Euphoria's
-  "automatic glowing modded ore" id (10024, 10026 for the Nether ruby ore), which glows the pixels that differ from
-  the edge of their texture: our ores draw host stone and ore spots as separate layers, so only the spots glow. With a
-  pack that isn't Euphoria the pale-stone variants get their host stone's id instead (no wrong glow, no glow).
-  Andesite and granite variants keep the pack's own ore handling.
+- Its glowing ores pick an ore's pixels out by colour (tuned for stone and deepslate) and give glowing ores coloured
+  light, both by block id; it reaches our ore variants through the vanilla ore tags. Our variants draw two layers,
+  host stone and ore spots, and a pack gives a block one id, so the stone layer went through the ore's colour test
+  too: speckled and pale stones (andesite, diorite, packed ice, the sandstones) lit up outside the spots. Now:
+  - IrisOreHostMixin gives each of our ores the id the pack gives the matching vanilla ore (rubies unlit redstone
+    ore's, sapphires lapis ore's), so they get its glow and its coloured light;
+  - SodiumOreFacesMixin (through Iris's own per-face override, ShaderOreFaces) gives the host stone faces id 0, an
+    ordinary block that Complementary also leaves out of its light, so only the spot faces glow and give light. The
+    Nether ruby ore is drawn in two layers too (tools/gems/build_gems.py), so its red netherrack isn't taken for rubies.
+  Checked by measurement (2026-11-12): each ore alone, straight on, glow on and off, texel by texel against the plain
+  host stone (16x16 grid, spots from our overlay textures); stone texels that came out brighter all touch an ore spot
+  (the bloom halo); the floor around each ore lights up as around vanilla ores (red for rubies, blue for sapphires).
+  Before the fix up to 124 of 159 stone texels glowed (diorite diamond ore) and rubies and sapphires gave no light.
 - Its block list matches by name and by some vanilla tags (leaves, saplings, crops, small flowers, the ore tags,
   sand, ice, ...), so our leaves and plants in those tags are handled like vanilla's; blocks only listed by name
   (our light-giving blocks, for example) get no special treatment. Its license (Complementary License 1.7) forbids

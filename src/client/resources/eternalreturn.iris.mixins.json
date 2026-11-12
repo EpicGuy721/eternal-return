@@ -4,7 +4,8 @@
 	"plugin": "com.eternalreturn.mixin.iris.IrisMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"IrisOreHostMixin"
+		"IrisOreHostMixin",
+		"SodiumOreFacesMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0
