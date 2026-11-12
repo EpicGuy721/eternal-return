@@ -28,6 +28,7 @@
 			"com.eternalreturn.gametest.IceBlockTests",
 			"com.eternalreturn.gametest.CropPatchTests",
 			"com.eternalreturn.gametest.CactusTests",
+			"com.eternalreturn.gametest.FoliageTests",
 			"com.eternalreturn.gametest.HotSpringTests",
 			"com.eternalreturn.gametest.ElderTreeTests",
 			"com.eternalreturn.gametest.OceanTests",

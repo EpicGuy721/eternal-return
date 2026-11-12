@@ -650,5 +650,13 @@
 	"fish.eternalreturn.soulsucker.buyers": "Bought by every fisherman",
 	"item.eternalreturn.wither_bonefish": "Wither Bonefish",
 	"fish.eternalreturn.wither_bonefish.habitat": "Lava in soul sand valleys or basalt deltas",
-	"fish.eternalreturn.wither_bonefish.buyers": "Bought by every fisherman"
+	"fish.eternalreturn.wither_bonefish.buyers": "Bought by every fisherman",
+	"block.eternalreturn.cheery_wildflowers": "Cheery Wildflowers",
+	"block.eternalreturn.hopeful_wildflowers": "Hopeful Wildflowers",
+	"block.eternalreturn.clovers": "Clovers",
+	"block.eternalreturn.bush": "Bush",
+	"block.eternalreturn.red_shrub": "Red Shrub",
+	"block.eternalreturn.short_dry_grass": "Short Dry Grass",
+	"block.eternalreturn.tall_dry_grass": "Tall Dry Grass",
+	"block.eternalreturn.cactus_flower": "Cactus Flower"
 }

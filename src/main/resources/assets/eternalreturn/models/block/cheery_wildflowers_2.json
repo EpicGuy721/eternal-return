@@ -1,0 +1,41 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "eternalreturn:block/cheery_wildflowers",
+    "flowerbed": "eternalreturn:block/cheery_wildflowers"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        1.0,
+        8
+      ],
+      "to": [
+        8,
+        1.0,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#flowerbed"
+        },
+        "down": {
+          "uv": [
+            0,
+            16,
+            8,
+            8
+          ],
+          "texture": "#flowerbed"
+        }
+      }
+    }
+  ]
+}

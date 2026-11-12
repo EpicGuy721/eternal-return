@@ -1,0 +1,41 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "eternalreturn:block/hopeful_wildflowers",
+    "flowerbed": "eternalreturn:block/hopeful_wildflowers"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2.0,
+        0
+      ],
+      "to": [
+        8,
+        2.0,
+        8
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#flowerbed"
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            8,
+            0
+          ],
+          "texture": "#flowerbed"
+        }
+      }
+    }
+  ]
+}

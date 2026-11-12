@@ -1,0 +1,41 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "eternalreturn:block/clovers",
+    "flowerbed": "eternalreturn:block/clovers"
+  },
+  "elements": [
+    {
+      "from": [
+        8,
+        0.5,
+        8
+      ],
+      "to": [
+        16,
+        0.5,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#flowerbed"
+        },
+        "down": {
+          "uv": [
+            8,
+            16,
+            16,
+            8
+          ],
+          "texture": "#flowerbed"
+        }
+      }
+    }
+  ]
+}
