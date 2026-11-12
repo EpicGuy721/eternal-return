@@ -4,6 +4,7 @@
 	"plugin": "com.eternalreturn.mixin.relativeblocks.RelativeBlocksMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"RelativeBlocksBareMemberMixin",
 		"RelativeBlocksSlabMixin"
 	],
 	"injectors": {
