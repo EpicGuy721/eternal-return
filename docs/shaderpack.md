@@ -7,10 +7,14 @@ isn't what they play. Findings with Complementary in the compat client (Iris 1.8
 - It loads and runs with the whole pack; no shader errors. Coloured light under it is Complementary's own
   (`COLORED_LIGHTING=128` in the owner's settings copy in the run folder; the owner chose it): ColorLight leaves
   blocks untinted while a shader pack is on (ColorLightShaderPackTintMixin) and is unchanged with shaders off.
-- Its glowing ores pick ore pixels out by colour, and it reaches our ore variants through the vanilla ore tags
-  (`%diamond_ores` and so on). In a pale or coloured host stone (diorite, hardened packed ice, red and hardened
-  sandstone) the stone itself passed the test and whole blocks glowed. IrisOreHostMixin gives those variants their
-  host stone's shader id, so packs draw them as that stone; andesite and granite variants keep the ore glow.
+- Its glowing ores pick ore pixels out by colour, tuned for stone and deepslate, and it reaches our ore variants
+  through the vanilla ore tags (`%diamond_ores` and so on). In a pale or coloured host stone (diorite, hardened packed
+  ice, red and hardened sandstone) the stone itself passed the test and whole blocks glowed; ruby and sapphire ores are
+  in no vanilla ore tag and didn't glow. IrisOreHostMixin gives those ores (and every ruby and sapphire ore) Euphoria's
+  "automatic glowing modded ore" id (10024, 10026 for the Nether ruby ore), which glows the pixels that differ from
+  the edge of their texture: our ores draw host stone and ore spots as separate layers, so only the spots glow. With a
+  pack that isn't Euphoria the pale-stone variants get their host stone's id instead (no wrong glow, no glow).
+  Andesite and granite variants keep the pack's own ore handling.
 - Its block list matches by name and by some vanilla tags (leaves, saplings, crops, small flowers, the ore tags,
   sand, ice, ...), so our leaves and plants in those tags are handled like vanilla's; blocks only listed by name
   (our light-giving blocks, for example) get no special treatment. Its license (Complementary License 1.7) forbids
