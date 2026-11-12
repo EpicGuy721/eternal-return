@@ -166,7 +166,7 @@ tasks.matching { it.name == "runGametestNoModernerBeta" }.configureEach {
 }
 
 // A client with Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME, Particle Rain, Olaf's Relatively Placed Blocks,
-// Spawn Animations, Do a Barrel Roll and Mod Menu (and the libraries they need: Architectury, CICADA), to check this mod
+// Spawn Animations, Do a Barrel Roll and Mod Menu (and the libraries they need: Architectury, CICADA, YACL), to check this mod
 // alongside them: ./gradlew runClientCompat. It runs as a player's game does, from this mod's released jar and the
 // mods' own jars (Sodium can't run in the development setup, whose names differ from the released game's), in the
 // usual run folder; -PquickPlay=<save> opens a world straight away. Nothing else (runClient, the tests) loads them.
@@ -366,6 +366,8 @@ dependencies {
 	compatMods "maven.modrinth:cicada:${project.cicada_version}"
 	// The mods list and each mod's settings screen, from the title screen and the pause menu.
 	compatMods "maven.modrinth:modmenu:${project.modmenu_version}"
+	// YetAnotherConfigLib: the settings screens of Do a Barrel Roll and other mods.
+	compatMods "maven.modrinth:yacl:${project.yacl_version}"
 	compatMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 

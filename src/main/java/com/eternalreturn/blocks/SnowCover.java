@@ -385,7 +385,9 @@ public final class SnowCover {
 		if (snow == null) {
 			return false;
 		}
-		BlockHitResult block = bare(state).getOutlineShape(EmptyBlockView.INSTANCE, pos).raycast(eye, end, pos);
+		// A shared space's own shape is what shares it, which only the world knows (Olaf's Relatively Placed Blocks).
+		BlockView shapes = isSharedSpace(state.getBlock()) ? world : EmptyBlockView.INSTANCE;
+		BlockHitResult block = bare(state).getOutlineShape(shapes, pos).raycast(eye, end, pos);
 		return block == null || snow.getPos().squaredDistanceTo(eye) <= block.getPos().squaredDistanceTo(eye);
 	}
 

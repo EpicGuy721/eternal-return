@@ -15,7 +15,8 @@ import java.util.Set;
 /**
  * Applies the Olaf's Relatively Placed Blocks fixes only when that mod is installed and the method each changes is still
  * there as in 2.0.2 (read from the class before it loads): MixedSlabs.place with five arguments (RelativeBlocksSlabMixin)
- * and BlockClusterBlockEntity.setCell with two (RelativeBlocksBareMemberMixin). Otherwise that fix is skipped with a warning.
+ * BlockClusterBlockEntity.setCell with two (RelativeBlocksBareMemberMixin), and RelativePlacement's placing callback
+ * (lambda$register$0, four) and breakOneMember (five) (RelativeBlocksSnowMixin). Otherwise that fix is skipped with a warning.
  */
 public class RelativeBlocksMixinPlugin implements IMixinConfigPlugin {
 	private static final Logger LOGGER = LoggerFactory.getLogger("eternalreturn");
@@ -37,18 +38,28 @@ public class RelativeBlocksMixinPlugin implements IMixinConfigPlugin {
 		boolean found;
 		try {
 			ClassNode node = MixinService.getService().getBytecodeProvider().getClassNode(targetClassName);
-			String name = mixinClassName.endsWith("BareMemberMixin") ? "setCell" : "place";
-			int arguments = mixinClassName.endsWith("BareMemberMixin") ? 2 : 5;
-			found = node.methods.stream().anyMatch(method -> method.name.equals(name) && Type.getArgumentTypes(method.desc).length == arguments);
+			if (mixinClassName.endsWith("SnowMixin")) {
+				// Both: the placing callback (its first lambda) and the break callback.
+				found = has(node, "lambda$register$0", 4) && has(node, "breakOneMember", 5);
+			} else {
+				boolean bare = mixinClassName.endsWith("BareMemberMixin");
+				found = has(node, bare ? "setCell" : "place", bare ? 2 : 5);
+			}
 		} catch (Exception e) {
 			found = false;
 		}
 		if (!found) {
 			LOGGER.warn("Eternal Return: Olaf's Relatively Placed Blocks has changed ({}), so {}.", targetClassName,
 					mixinClassName.endsWith("BareMemberMixin") ? "blocks keep their snowy mark inside its shared spaces"
+							: mixinClassName.endsWith("SnowMixin") ? "blocks can't be put into a snowy space, and mining its snow breaks what's in it"
 							: "two different slabs make its block cluster instead of this mod's mixed slab");
 		}
 		return found;
+	}
+
+	/** Whether the class has this method with this many arguments. */
+	private static boolean has(ClassNode node, String name, int arguments) {
+		return node.methods.stream().anyMatch(method -> method.name.equals(name) && Type.getArgumentTypes(method.desc).length == arguments);
 	}
 
 	@Override
