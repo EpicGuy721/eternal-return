@@ -75,7 +75,7 @@ vec3 reflection(vec3 viewPos, vec3 viewNormal, vec3 fallback, out float hit) {
 		}
 		float sceneZ = viewPosAt(screen.xy, sceneDepth).z;
 		float diff = sceneZ - pos.z;
-		if (diff > 0.0 && diff < length(stepVec) * 2.5) {
+		if (diff > 0.0 && diff < max(length(stepVec) * 1.5, 0.5)) {
 			// Refine between the last two points.
 			vec3 a = pos - stepVec;
 			vec3 b = pos;
@@ -87,6 +87,13 @@ vec3 reflection(vec3 viewPos, vec3 viewNormal, vec3 fallback, out float hit) {
 			}
 			vec4 bc = gbufferProjection * vec4(b, 1.0);
 			vec2 uv = bc.xy / bc.w * 0.5 + 0.5;
+			// The refined point must lie on the surface found, not behind it: a ray passing behind leaves or a trunk
+			// would otherwise pick up their colour and smear it down the water.
+			float hitDepth = texture(depthtex0, uv).r;
+			if (hitDepth >= 1.0 || abs(viewPosAt(uv, hitDepth).z - b.z) > 0.25 + 0.02 * abs(b.z)) {
+				pos = b;
+				continue;
+			}
 			vec2 edge = smoothstep(vec2(0.0), vec2(0.08), uv) * smoothstep(vec2(1.0), vec2(0.92), uv);
 			hit = edge.x * edge.y;
 			// A slightly blurred sample: single pixels of cutout leaves would flicker between leaf and hole as the
@@ -157,6 +164,10 @@ void main() {
 	bool cloudCovered = false;
 #endif
 
+#if DEBUG_VIEW == 2
+	return;
+#endif
+
 #ifdef OUTLINES
 	// Held items are skipped: the depth there can be the world's behind the hand, which drew its outlines over the item.
 	if (material > 0.01 && abs(material - MAT_HAND) > 0.05 && !cloudCovered) {
@@ -190,5 +201,15 @@ void main() {
 		edge *= 1.0 - smoothstep(far * 0.45, far * 0.9, length(viewPos));
 		color.rgb *= 1.0 - OUTLINE_STRENGTH * edge;
 	}
+#endif
+#if DEBUG_VIEW == 1
+	// What the pack thinks each pixel is: held item red, plant green, block grey, water blue, mob or item yellow.
+	vec3 m = vec3(0.0);
+	if (abs(material - MAT_HAND) < 0.05) m = vec3(1.0, 0.0, 0.0);
+	else if (abs(material - MAT_OTHER) < 0.05) m = vec3(1.0, 1.0, 0.0);
+	else if (abs(material - MAT_FOLIAGE) < 0.05) m = vec3(0.0, 1.0, 0.0);
+	else if (abs(material - MAT_SOLID) < 0.05) m = vec3(0.5);
+	else if (material > 0.9) m = vec3(0.0, 0.3, 1.0);
+	color.rgb = mix(color.rgb, m, 0.6);
 #endif
 }

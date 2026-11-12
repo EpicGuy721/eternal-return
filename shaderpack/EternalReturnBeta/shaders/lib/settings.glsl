@@ -1,5 +1,8 @@
 // Settings shown on Iris's shader pack settings screen (names in lang/en_us.lang).
 
+// Debug view (not on the settings screen): 1 shows what each pixel is, 2 skips the composite effects.
+#define DEBUG_VIEW 0 // [0 1 2]
+
 // Beta lighting: Nostalgic Tweaks' old brightness table for block and sky light.
 #define BETA_LIGHTING
 
