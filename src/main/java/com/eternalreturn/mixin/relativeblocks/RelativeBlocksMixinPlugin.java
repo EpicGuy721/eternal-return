@@ -13,9 +13,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Applies the Olaf's Relatively Placed Blocks fix (RelativeBlocksSlabMixin) only when that mod is installed and its
- * MixedSlabs.place is still there as in 2.0.2 (five arguments, read from the class before it loads); otherwise it is
- * skipped with a warning, and two different slabs make its cluster instead of this mod's mixed slab.
+ * Applies the Olaf's Relatively Placed Blocks fixes only when that mod is installed and the method each changes is still
+ * there as in 2.0.2 (read from the class before it loads): MixedSlabs.place with five arguments (RelativeBlocksSlabMixin)
+ * and BlockClusterBlockEntity.setCell with two (RelativeBlocksBareMemberMixin). Otherwise that fix is skipped with a warning.
  */
 public class RelativeBlocksMixinPlugin implements IMixinConfigPlugin {
 	private static final Logger LOGGER = LoggerFactory.getLogger("eternalreturn");
@@ -37,13 +37,16 @@ public class RelativeBlocksMixinPlugin implements IMixinConfigPlugin {
 		boolean found;
 		try {
 			ClassNode node = MixinService.getService().getBytecodeProvider().getClassNode(targetClassName);
-			found = node.methods.stream().anyMatch(method -> method.name.equals("place") && Type.getArgumentTypes(method.desc).length == 5);
+			String name = mixinClassName.endsWith("BareMemberMixin") ? "setCell" : "place";
+			int arguments = mixinClassName.endsWith("BareMemberMixin") ? 2 : 5;
+			found = node.methods.stream().anyMatch(method -> method.name.equals(name) && Type.getArgumentTypes(method.desc).length == arguments);
 		} catch (Exception e) {
 			found = false;
 		}
 		if (!found) {
-			LOGGER.warn("Eternal Return: Olaf's Relatively Placed Blocks has changed ({} has no place), so two different slabs make "
-					+ "its block cluster instead of this mod's mixed slab.", targetClassName);
+			LOGGER.warn("Eternal Return: Olaf's Relatively Placed Blocks has changed ({}), so {}.", targetClassName,
+					mixinClassName.endsWith("BareMemberMixin") ? "blocks keep their snowy mark inside its shared spaces"
+							: "two different slabs make its block cluster instead of this mod's mixed slab");
 		}
 		return found;
 	}

@@ -337,6 +337,9 @@ dependencies {
 	// the client code that gives each dyed lamp its own light colour (ColorLightLamps) runs only when it's installed.
 	modCompileOnly "maven.modrinth:colorlight:${project.colorlight_version}"
 	modLocalRuntime "maven.modrinth:colorlight:${project.colorlight_version}"
+	// Particle Rain, an optional client mod in the owner's pack (runClientCompat only): compiled against for its compat
+	// mixin (ParticleRainStormMixin), which applies only when it is installed. Nothing in this mod depends on it.
+	modCompileOnly "maven.modrinth:particle-rain:${project.particle_rain_version}"
 	// Dynamic lights, an optional client mod players may add: dev runs and runClientCompat, for compatibility checks.
 	// Nothing in this mod depends on it; the light it gives this mod's things is resource files it reads if present.
 	modLocalRuntime "maven.modrinth:lambdynamiclights:${project.lambdynamiclights_version}"

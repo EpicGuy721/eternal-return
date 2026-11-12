@@ -197,6 +197,11 @@ public final class Snowlogging {
 		int kept = SnowCover.marked(now) ? Math.min(layers, SnowCover.capacity(now)) : 0;
 		if (kept != layers) {
 			setLayers(world, pos, kept);
+			// The ground under it follows, even where the block was changed without telling its neighbours (as Olaf's
+			// Relatively Placed Blocks changes a space into a shared one): snowy grass left under a bare block otherwise.
+			if (!world.isClient) {
+				groundFollows(world, pos.down(), Block.NOTIFY_LISTENERS);
+			}
 		}
 	}
 

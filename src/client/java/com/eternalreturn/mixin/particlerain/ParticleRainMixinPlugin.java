@@ -17,7 +17,7 @@ import java.util.Set;
 
 /**
  * Applies the Particle Rain fix (ParticleRainStormMixin) only when Particle Rain is installed and its spawner still asks
- * VersionUtil.getPrecipitationAt where to spawn, as 4.0.3 does (read from the class before it loads); otherwise it is
+ * each effect's weather whether it is on as it spawns (three times, with its pos and heightmapPos), as 4.0.3 does (read from the class before it loads); otherwise it is
  * skipped with a warning, and with storms on Particle Rain's weather falls wherever the sky is dark.
  */
 public class ParticleRainMixinPlugin implements IMixinConfigPlugin {
@@ -40,10 +40,11 @@ public class ParticleRainMixinPlugin implements IMixinConfigPlugin {
 		int calls = 0;
 		try {
 			ClassNode node = MixinService.getService().getBytecodeProvider().getClassNode(targetClassName);
-			for (MethodNode method : node.methods) {
+			boolean fields = node.fields.stream().filter(field -> field.name.equals("pos") || field.name.equals("heightmapPos")).count() == 2;
+			for (MethodNode method : fields ? node.methods : List.<MethodNode>of()) {
 				for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-					if (insn.getOpcode() == Opcodes.INVOKESTATIC && insn instanceof MethodInsnNode call
-							&& call.owner.equals("pigcart/particlerain/VersionUtil") && call.name.equals("getPrecipitationAt")) {
+					if (insn.getOpcode() == Opcodes.INVOKEVIRTUAL && insn instanceof MethodInsnNode call
+							&& call.owner.equals("pigcart/particlerain/config/ParticleData$Weather") && call.name.equals("isCurrent")) {
 						calls++;
 					}
 				}
@@ -51,11 +52,11 @@ public class ParticleRainMixinPlugin implements IMixinConfigPlugin {
 		} catch (Exception e) {
 			calls = 0;
 		}
-		if (calls == 0) {
-			LOGGER.warn("Eternal Return: Particle Rain has changed ({} no longer asks VersionUtil.getPrecipitationAt where to spawn), "
+		if (calls < 3) {
+			LOGGER.warn("Eternal Return: Particle Rain has changed ({} no longer checks each effect's weather where it spawns), "
 					+ "so with storms on its rain and snow are not kept to where the storms are.", targetClassName);
 		}
-		return calls > 0;
+		return calls >= 3;
 	}
 
 	@Override

@@ -121,8 +121,15 @@ public final class SnowCover {
 		}
 	}
 
-	/** Whether a block is flora that holds snow (a short plant on land: SnowCover). */
+	/**
+	 * Whether a block is flora that holds snow (a short plant on land: SnowCover). Olaf's Relatively Placed Blocks' shared
+	 * space (isSharedSpace) counts too: what shares it (flowers, torches, half walls) stands on the floor of the space, so
+	 * its snow lies on that whole floor as under a plant.
+	 */
 	public static boolean isFlora(Block block) {
+		if (isSharedSpace(block)) {
+			return true;
+		}
 		if (!(block instanceof PlantBlock)) {
 			return false;
 		}
@@ -132,6 +139,14 @@ public final class SnowCover {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Whether a block is the shared space of Olaf's Relatively Placed Blocks (an optional mod in the owner's pack: small
+	 * blocks sharing one space, its "block cluster"). Known by its class's name, which is never remapped (a mod's own class).
+	 */
+	public static boolean isSharedSpace(Block block) {
+		return block.getClass().getName().equals("com.lukeolafp.relativeblocks.blocks.BlockClusterBlock");
 	}
 
 	/** Whether a block is flora holding snow (it may have none logged in it yet). */
