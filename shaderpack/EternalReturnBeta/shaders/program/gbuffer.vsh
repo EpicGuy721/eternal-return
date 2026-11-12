@@ -18,6 +18,7 @@ out vec2 lmcoord;
 out vec4 glcolor;
 out vec3 playerPos;
 out vec3 worldNormal;
+out vec3 viewNormal;
 flat out int blockId;
 
 void main() {
@@ -38,5 +39,6 @@ void main() {
 	}
 #endif
 	gl_Position = gl_ProjectionMatrix * viewPos;
-	worldNormal = normalize(mat3(gbufferModelViewInverse) * normalize(gl_NormalMatrix * gl_Normal));
+	viewNormal = normalize(gl_NormalMatrix * gl_Normal);
+	worldNormal = normalize(mat3(gbufferModelViewInverse) * viewNormal);
 }

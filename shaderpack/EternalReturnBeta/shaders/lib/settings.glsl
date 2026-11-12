@@ -50,6 +50,7 @@ const float shadowDistanceRenderMul = 1.0;
 
 // Materials written to colortex2's alpha for the composite pass.
 #define MAT_NONE 0.0
+#define MAT_HAND 0.1
 #define MAT_OTHER 0.25
 #define MAT_FOLIAGE 0.5
 #define MAT_SOLID 0.75

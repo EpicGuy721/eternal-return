@@ -151,14 +151,15 @@ void main() {
 
 #ifdef PACK_CLOUDS
 	vec3 beforeClouds = color.rgb;
-	color.rgb = clouds(color.rgb, viewPos, depth);
+	if (abs(material - MAT_HAND) > 0.05) color.rgb = clouds(color.rgb, viewPos, depth);
 	bool cloudCovered = color.rgb != beforeClouds;
 #else
 	bool cloudCovered = false;
 #endif
 
 #ifdef OUTLINES
-	if (material > 0.01 && !cloudCovered) {
+	// Held items are skipped: the depth there can be the world's behind the hand, which drew its outlines over the item.
+	if (material > 0.01 && abs(material - MAT_HAND) > 0.05 && !cloudCovered) {
 		bool skip = false;
 #ifndef OUTLINE_FOLIAGE
 		skip = abs(material - MAT_FOLIAGE) < 0.05;
@@ -176,7 +177,10 @@ void main() {
 			edge = smoothstep(0.03, 0.08, lap);
 			// A corner draws on one side only (against the right and upper neighbours), so its line is one pixel wide.
 			vec3 n0 = worldN;
-			float nd = min(dot(n0, normalAt(texcoord + vec2(px.x, 0.0))), dot(n0, normalAt(texcoord + vec2(0.0, px.y))));
+			vec4 right = texture(colortex2, texcoord + vec2(px.x, 0.0));
+			vec4 up = texture(colortex2, texcoord + vec2(0.0, px.y));
+			float nd = min(abs(right.a - MAT_HAND) < 0.05 ? 1.0 : dot(n0, right.rgb * 2.0 - 1.0),
+					abs(up.a - MAT_HAND) < 0.05 ? 1.0 : dot(n0, up.rgb * 2.0 - 1.0));
 			edge = max(edge, smoothstep(0.85, 0.6, nd));
 		}
 		// Fade out where a block gets only a few pixels tall on screen: there a one-block step would be nearly all line,

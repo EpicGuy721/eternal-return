@@ -16,12 +16,16 @@ uniform int fogShape;
 uniform float far;
 uniform vec4 entityColor;
 uniform float alphaTestRef;
+uniform vec3 cameraPosition;
+uniform vec3 eyePosition;
+uniform bool firstPersonCamera;
 
 in vec2 texcoord;
 in vec2 lmcoord;
 in vec4 glcolor;
 in vec3 playerPos;
 in vec3 worldNormal;
+in vec3 viewNormal;
 flat in int blockId;
 
 #if defined WATER
@@ -70,6 +74,9 @@ void main() {
 #ifdef ENTITY
 	material = MAT_OTHER;
 #endif
+#ifdef HAND
+	material = MAT_HAND;
+#endif
 
 #if defined SKY_TEXTURED || defined EMISSIVE || defined CLOUDS
 	// Sun, moon, glowing eyes, beacon beams and clouds keep their own brightness.
@@ -89,8 +96,25 @@ void main() {
 	}
 #endif
 	vec3 light = worldLight(lmcoord, skyFactor);
-#ifdef ENTITY
+#if defined HAND
+	// Held items: lit from fixed directions on screen, so they don't darken as the player looks down.
+	light *= entityShade(viewNormal);
+#elif defined ENTITY
 	light *= entityShade(n);
+#endif
+#if defined TERRAIN || defined WATER
+	// The player's own round shadow in first person, which the game only draws in third person (as for mobs: up to two
+	// blocks below the feet, fainter the further down).
+	if (firstPersonCamera && n.y > 0.5) {
+		vec3 world = playerPos + cameraPosition;
+		vec3 feet = eyePosition - vec3(0.0, 1.62, 0.0);
+		float below = feet.y - world.y;
+		float d = length(world.xz - feet.xz) / 0.5;
+		if (below > -0.01 && below < 2.0 && d < 1.0) {
+			float alpha = (1.0 - below / 2.0) * 0.5 * (1.0 - smoothstep(0.55, 1.0, d));
+			light *= 1.0 - alpha;
+		}
+	}
 #endif
 	color.rgb *= light;
 #endif
