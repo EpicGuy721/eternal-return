@@ -11,7 +11,8 @@
 		"ColorLightScanMixin",
 		"ColorLightFollowMixin",
 		"ColorLightBakedDaylightMixin",
-		"ColorLightBakeWaitMixin"
+		"ColorLightBakeWaitMixin",
+		"ColorLightShaderPackTintMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

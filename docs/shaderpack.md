@@ -4,12 +4,16 @@
 settings file from their Modrinth profile), giving up on beta lighting under shaders. This pack stays in the repo but
 isn't what they play. Findings with Complementary in the compat client (Iris 1.8.14-beta.1, Sodium 0.8.13):
 
-- It loads and runs with the whole pack; no shader errors. ColorLight's baked colours (and our two ColorLight fixes:
-  coloured torches by day, no white flash) show under it; its own coloured lighting (`COLORED_LIGHTING`) is off in the
-  owner's settings, which avoids colouring torches twice.
-- Its block list matches blocks by name only (no tags), so Eternal Return's own blocks get no special treatment:
-  maple and the pale oak leaves, our saplings and plants don't sway or get its leaf lighting, and our light-giving
-  blocks get no glow. Trees on vanilla leaves (most of ours) are fine. Its license (Complementary License 1.7) forbids
+- It loads and runs with the whole pack; no shader errors. Coloured light under it is Complementary's own
+  (`COLORED_LIGHTING=128` in the owner's settings copy in the run folder; the owner chose it): ColorLight leaves
+  blocks untinted while a shader pack is on (ColorLightShaderPackTintMixin) and is unchanged with shaders off.
+- Its glowing ores pick ore pixels out by colour, and it reaches our ore variants through the vanilla ore tags
+  (`%diamond_ores` and so on). In a pale or coloured host stone (diorite, hardened packed ice, red and hardened
+  sandstone) the stone itself passed the test and whole blocks glowed. IrisOreHostMixin gives those variants their
+  host stone's shader id, so packs draw them as that stone; andesite and granite variants keep the ore glow.
+- Its block list matches by name and by some vanilla tags (leaves, saplings, crops, small flowers, the ore tags,
+  sand, ice, ...), so our leaves and plants in those tags are handled like vanilla's; blocks only listed by name
+  (our light-giving blocks, for example) get no special treatment. Its license (Complementary License 1.7) forbids
   changing the pack, "including simple variable changes or block property additions", and allows it in a modpack only
   through Modrinth's or CurseForge's own systems, credited; support for our blocks would have to go into Euphoria
   Patches upstream (euphoriapatches.com/properties).

@@ -54,6 +54,9 @@ public class ColorLightMixinPlugin implements IMixinConfigPlugin {
 		if (mixinClassName.endsWith("ColorLightBakedDaylightMixin")) {
 			return hasMethod(targetClassName, "getDaylightFactor", 1, "F");
 		}
+		if (mixinClassName.endsWith("ColorLightShaderPackTintMixin")) {
+			return hasMethod(targetClassName, "lambda$emitBlockQuads$0", 3, "Z");
+		}
 		if (mixinClassName.endsWith("ColorLightBakeWaitMixin")) {
 			return hasMethod(targetClassName, "begin", 3, "V");
 		}
