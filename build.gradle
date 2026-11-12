@@ -351,6 +351,8 @@ dependencies {
 	compatMods "maven.modrinth:lambdynamiclights:${project.lambdynamiclights_version}"
 	// Faster world generation on many threads (docs/performance.md); in the owner's pack since 2026-11-07.
 	compatMods "maven.modrinth:c2me-fabric:${project.c2me_version}"
+	// Shader packs (shaderpack/EternalReturnBeta); Iris needs this exact Sodium.
+	compatMods "maven.modrinth:iris:${project.iris_version}"
 	compatMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
