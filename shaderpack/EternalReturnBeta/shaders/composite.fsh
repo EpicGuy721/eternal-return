@@ -10,6 +10,7 @@ const vec4 colortex2ClearColor = vec4(0.0, 0.0, 0.0, 0.0);
 const vec4 colortex3ClearColor = vec4(0.0, 0.0, 0.0, 0.0);
 const bool colortex2Clear = true;
 const bool colortex3Clear = true;
+const bool colortex0MipmapEnabled = true;
 */
 
 #include "/lib/settings.glsl"
@@ -88,7 +89,9 @@ vec3 reflection(vec3 viewPos, vec3 viewNormal, vec3 fallback, out float hit) {
 			vec2 uv = bc.xy / bc.w * 0.5 + 0.5;
 			vec2 edge = smoothstep(vec2(0.0), vec2(0.08), uv) * smoothstep(vec2(1.0), vec2(0.92), uv);
 			hit = edge.x * edge.y;
-			return mix(fallback, texture(colortex0, uv).rgb, hit);
+			// A slightly blurred sample: single pixels of cutout leaves would flicker between leaf and hole as the
+			// camera moves.
+			return mix(fallback, textureLod(colortex0, uv, 1.5).rgb, hit);
 		}
 		stepVec *= 1.12;
 	}
@@ -171,12 +174,15 @@ void main() {
 			// Only the nearer side of a depth step draws the line, so lines stay thin.
 			float lap = -min(wl + wr - 2.0 * w0, wd + wu - 2.0 * w0) / w0;
 			edge = smoothstep(0.03, 0.08, lap);
+			// A corner draws on one side only (against the right and upper neighbours), so its line is one pixel wide.
 			vec3 n0 = worldN;
-			float nd = min(min(dot(n0, normalAt(texcoord - vec2(px.x, 0.0))), dot(n0, normalAt(texcoord + vec2(px.x, 0.0)))),
-					min(dot(n0, normalAt(texcoord - vec2(0.0, px.y))), dot(n0, normalAt(texcoord + vec2(0.0, px.y)))));
+			float nd = min(dot(n0, normalAt(texcoord + vec2(px.x, 0.0))), dot(n0, normalAt(texcoord + vec2(0.0, px.y))));
 			edge = max(edge, smoothstep(0.85, 0.6, nd));
 		}
-		// Thin out towards the fog, where lines would only add speckle.
+		// Fade out where a block gets only a few pixels tall on screen: there a one-block step would be nearly all line,
+		// and lines would merge and blink as the camera moves. Also thin out into the fog.
+		float blockPx = gbufferProjection[1][1] * viewHeight * 0.5 / max(-viewPos.z, 0.05);
+		edge *= smoothstep(OUTLINE_MIN_SIZE * 0.5, OUTLINE_MIN_SIZE, blockPx);
 		edge *= 1.0 - smoothstep(far * 0.45, far * 0.9, length(viewPos));
 		color.rgb *= 1.0 - OUTLINE_STRENGTH * edge;
 	}

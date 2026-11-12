@@ -17,6 +17,8 @@ option.OUTLINE_FOLIAGE=Outline Foliage
 option.OUTLINE_FOLIAGE.comment=Outline leaves and plants too (busy with fancy leaves).
 option.OUTLINE_STRENGTH=Outline Darkness
 option.OUTLINE_WIDTH=Outline Width
+option.OUTLINE_MIN_SIZE=Outline Fade
+option.OUTLINE_MIN_SIZE.comment=Outlines fade out where a block is fewer pixels tall than this: lower keeps them further away (but busier).
 
 option.WAVY_FOLIAGE=Wavy Foliage
 option.WAVY_FOLIAGE.comment=Leaves, grass, flowers, crops and vines sway in the wind (more in rain), only under open sky.

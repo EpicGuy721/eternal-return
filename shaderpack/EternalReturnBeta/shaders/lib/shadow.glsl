@@ -29,8 +29,14 @@ float shadowStrengthNow() {
 float shadowLit(vec3 playerPos, vec3 n, vec3 lightDirWorld) {
 	float dist = length(playerPos);
 	if (dist > shadowDistance) return 1.0;
-	if (dot(n, n) > 0.1 && dot(n, lightDirWorld) <= 0.0) return 0.0;
-	vec3 offsetN = dot(n, n) > 0.1 ? n : lightDirWorld;
+	// Faces edge-on to the sun (every side at noon, as beta's sun passes straight overhead) would flip between lit and
+	// shadowed from rounding alone: they fade from lit (edge-on) to shadowed (turned away) instead of using the map.
+	bool hasNormal = dot(n, n) > 0.1;
+	float ndl = hasNormal ? dot(n, lightDirWorld) : 1.0;
+	float facing = smoothstep(0.03, 0.15, ndl);
+	float away = smoothstep(0.03, 0.15, -ndl);
+	if (facing < 0.001) return 1.0 - away;
+	vec3 offsetN = hasNormal ? n : lightDirWorld;
 	vec3 p = playerPos + offsetN * (0.04 + dist * 0.0025);
 	vec4 sp = shadowProjection * (shadowModelView * vec4(p, 1.0));
 	sp.xyz = distortShadow(sp.xyz) * 0.5 + 0.5;
@@ -40,7 +46,7 @@ float shadowLit(vec3 playerPos, vec3 n, vec3 lightDirWorld) {
 	for (int i = 0; i < 12; i++) {
 		sum += texture(shadowtex1, vec3(sp.xy + POISSON[i] * r, sp.z - 0.0001));
 	}
-	float lit = sum / 12.0;
+	float lit = mix(1.0, sum / 12.0, facing);
 	return mix(lit, 1.0, smoothstep(shadowDistance * 0.8, shadowDistance, dist));
 }
 #endif

@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "com.eternalreturn.mixin.iris",
+	"plugin": "com.eternalreturn.mixin.iris.IrisMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"IrisEntityShadowMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}
