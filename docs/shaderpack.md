@@ -1,5 +1,21 @@
 # Eternal Return Beta shader pack
 
+**2026-11-12: the owner switched to Complementary Reimagined r5.9.3 with Euphoria Patches 1.10.5** (with their own
+settings file from their Modrinth profile), giving up on beta lighting under shaders. This pack stays in the repo but
+isn't what they play. Findings with Complementary in the compat client (Iris 1.8.14-beta.1, Sodium 0.8.13):
+
+- It loads and runs with the whole pack; no shader errors. ColorLight's baked colours (and our two ColorLight fixes:
+  coloured torches by day, no white flash) show under it; its own coloured lighting (`COLORED_LIGHTING`) is off in the
+  owner's settings, which avoids colouring torches twice.
+- Its block list matches blocks by name only (no tags), so Eternal Return's own blocks get no special treatment:
+  maple and the pale oak leaves, our saplings and plants don't sway or get its leaf lighting, and our light-giving
+  blocks get no glow. Trees on vanilla leaves (most of ours) are fine. Its license (Complementary License 1.7) forbids
+  changing the pack, "including simple variable changes or block property additions", and allows it in a modpack only
+  through Modrinth's or CurseForge's own systems, credited; support for our blocks would have to go into Euphoria
+  Patches upstream (euphoriapatches.com/properties).
+- Frame rate at 1920x1080 with the owner's settings: about 60 fps outdoors and 90 in a torch-lit room (about 400
+  without shaders).
+
 An Iris shader pack in `shaderpack/EternalReturnBeta` that keeps beta's lighting and adds outlines, wavy foliage, water reflections, soft sun shadows and its own clouds. Every effect has a switch on Iris's shader pack settings screen.
 
 ## Installing
