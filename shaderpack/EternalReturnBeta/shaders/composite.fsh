@@ -61,7 +61,7 @@ vec3 normalAt(vec2 uv) {
 vec3 reflection(vec3 viewPos, vec3 viewNormal, vec3 fallback, out float hit, out float hidden) {
 	vec3 dir = normalize(reflect(normalize(viewPos), viewNormal));
 	hit = 0.0;
-	// Set when the ray passes behind something on screen: what it would reflect there is hidden.
+	// Whether the ray is behind something on screen when it gives up: what it would reflect there is hidden.
 	hidden = 0.0;
 	vec3 stepVec = dir * (0.4 + length(viewPos) * 0.05);
 	vec3 pos = viewPos + viewNormal * 0.05;
@@ -72,13 +72,16 @@ vec3 reflection(vec3 viewPos, vec3 viewNormal, vec3 fallback, out float hit, out
 		if (clip.w <= 0.0 || any(lessThan(screen.xy, vec2(0.0))) || any(greaterThan(screen.xy, vec2(1.0)))) break;
 		float sceneDepth = texture(depthtex0, screen.xy).r;
 		if (sceneDepth >= 1.0) {
+			// Sky on screen here (also through gaps in leaves): the ray is in the open again.
+			hidden = 0.0;
 			stepVec *= 1.25;
 			continue;
 		}
 		float sceneZ = viewPosAt(screen.xy, sceneDepth).z;
 		float diff = sceneZ - pos.z;
 		float thickness = max(length(stepVec) * 1.5, 0.5);
-		if (diff >= thickness) hidden = 1.0;
+		// Behind something on screen, or back in front of everything.
+		hidden = diff >= thickness ? 1.0 : (diff < 0.0 ? 0.0 : hidden);
 		if (diff > 0.0 && diff < thickness) {
 			// Refine between the last two points.
 			vec3 a = pos - stepVec;

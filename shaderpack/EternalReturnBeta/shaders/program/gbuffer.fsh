@@ -82,7 +82,10 @@ void main() {
 	float skyFactor = 1.0;
 #ifdef SHADOW_SAMPLING
 	float strength = shadowStrengthNow();
-	if (strength > 0.001 && lmcoord.y > 0.05) {
+	// Sun shadows only on ground in full sky light: where leaves or an overhang already shade it in beta's way
+	// (lower sky light), a sun shadow beside that shade looked doubled.
+	strength *= step(14.5, lightLevel(lmcoord.y));
+	if (strength > 0.001) {
 		vec3 lightDir = normalize(mat3(gbufferModelViewInverse) * shadowLightPosition);
 #if defined TERRAIN || defined WATER
 		vec3 sn = foliage ? vec3(0.0) : n;
