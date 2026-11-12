@@ -39,6 +39,7 @@
 		"SpearMovementMixin",
 		"WeatherAboveCloudsMixin",
 		"mobs.CreeperEntityRendererMixin",
+		"mobs.FeatureRendererMixin",
 		"mobs.LivingEntityRendererMixin",
 		"SpeargunHeldItemMixin",
 		"SpeargunArmPoseMixin",
