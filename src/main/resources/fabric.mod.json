@@ -27,6 +27,10 @@
 		{
 			"config": "eternalreturn.particlerain.mixins.json",
 			"environment": "client"
+		},
+		{
+			"config": "eternalreturn.relativeblocks.client.mixins.json",
+			"environment": "client"
 		}
 	],
 	"depends": {
