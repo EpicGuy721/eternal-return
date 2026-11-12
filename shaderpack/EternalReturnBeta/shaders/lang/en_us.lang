@@ -32,6 +32,8 @@ option.SSR_STEPS=Reflection Quality
 
 option.SHADOWS=Sun Shadows
 option.SHADOWS.comment=Soft shadows from the sun (faint from the moon) that only dim daylight, never torchlight.
+option.LEAF_SHADOWS=Leaf Shadows
+option.LEAF_SHADOWS.comment=Leaves cast sun shadows too. Off: only beta's own shade under the leaves.
 option.SHADOW_STRENGTH=Shadow Darkness
 option.SHADOW_SOFTNESS=Shadow Softness
 option.shadowMapResolution=Shadow Quality

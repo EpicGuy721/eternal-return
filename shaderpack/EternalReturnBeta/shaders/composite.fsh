@@ -58,9 +58,11 @@ vec3 normalAt(vec2 uv) {
 }
 
 #ifdef WATER_REFLECTIONS
-vec3 reflection(vec3 viewPos, vec3 viewNormal, vec3 fallback, out float hit) {
+vec3 reflection(vec3 viewPos, vec3 viewNormal, vec3 fallback, out float hit, out float hidden) {
 	vec3 dir = normalize(reflect(normalize(viewPos), viewNormal));
 	hit = 0.0;
+	// Set when the ray passes behind something on screen: what it would reflect there is hidden.
+	hidden = 0.0;
 	vec3 stepVec = dir * (0.4 + length(viewPos) * 0.05);
 	vec3 pos = viewPos + viewNormal * 0.05;
 	for (int i = 0; i < SSR_STEPS; i++) {
@@ -75,7 +77,9 @@ vec3 reflection(vec3 viewPos, vec3 viewNormal, vec3 fallback, out float hit) {
 		}
 		float sceneZ = viewPosAt(screen.xy, sceneDepth).z;
 		float diff = sceneZ - pos.z;
-		if (diff > 0.0 && diff < max(length(stepVec) * 1.5, 0.5)) {
+		float thickness = max(length(stepVec) * 1.5, 0.5);
+		if (diff >= thickness) hidden = 1.0;
+		if (diff > 0.0 && diff < thickness) {
 			// Refine between the last two points.
 			vec3 a = pos - stepVec;
 			vec3 b = pos;
@@ -91,6 +95,7 @@ vec3 reflection(vec3 viewPos, vec3 viewNormal, vec3 fallback, out float hit) {
 			// would otherwise pick up their colour and smear it down the water.
 			float hitDepth = texture(depthtex0, uv).r;
 			if (hitDepth >= 1.0 || abs(viewPosAt(uv, hitDepth).z - b.z) > 0.25 + 0.02 * abs(b.z)) {
+				hidden = 1.0;
 				pos = b;
 				continue;
 			}
@@ -146,10 +151,14 @@ void main() {
 		vec3 dir = normalize(reflect(normalize(viewPos), viewN));
 		vec3 fallback = skyColorFor(dir) * skyVis + color.rgb * 0.6 * (1.0 - skyVis);
 		float hit;
-		vec3 refl = reflection(viewPos, viewN, fallback, hit);
+		float hidden;
+		vec3 refl = reflection(viewPos, viewN, fallback, hit, hidden);
 		float cosTheta = clamp(dot(-normalize(viewPos), viewN), 0.0, 1.0);
 		float fresnel = 0.04 + 0.96 * pow(1.0 - cosTheta, 5.0);
-		color.rgb = mix(color.rgb, refl, clamp(0.12 + fresnel * 1.5, 0.0, 1.0) * REFLECTION_STRENGTH);
+		// Where the ray went behind something (leaves, a trunk) and found nothing, what it would reflect isn't on
+		// screen: the water shows plainly there rather than a patch of sky cut out of the reflected hill.
+		float amount = mix(1.0, hit, hidden);
+		color.rgb = mix(color.rgb, refl, clamp(0.12 + fresnel * 1.5, 0.0, 1.0) * REFLECTION_STRENGTH * amount);
 #ifdef DEBUG_SSR
 		color.rgb = vec3(hit, fresnel, skyVis);
 #endif

@@ -30,12 +30,15 @@
 // Sun shadows.
 #define SHADOWS
 #define SHADOW_STRENGTH 0.35 // [0.1 0.2 0.25 0.3 0.35 0.4 0.5 0.6 0.75]
+//#define LEAF_SHADOWS
 #define SHADOW_SOFTNESS 1.5 // [0.0 0.5 1.0 1.5 2.0 3.0]
 
 // Iris only offers a switch for a define that an #ifdef reads in the same file.
 #if defined BETA_LIGHTING || defined OUTLINES || defined OUTLINE_FOLIAGE || defined WAVY_FOLIAGE || defined WATER_REFLECTIONS || defined PACK_CLOUDS
 #endif
 #ifdef SHADOWS
+#endif
+#ifdef LEAF_SHADOWS
 #endif
 
 const int shadowMapResolution = 2048; // [1024 2048 3072 4096]

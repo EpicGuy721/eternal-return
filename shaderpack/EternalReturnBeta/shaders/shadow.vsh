@@ -21,6 +21,14 @@ void main() {
 	glcolor = gl_Color;
 	vec4 viewPos = gl_ModelViewMatrix * gl_Vertex;
 	int id = int(mc_Entity.x + 0.5);
+#ifndef LEAF_SHADOWS
+	// Leaves already shade the ground below them in beta's way (they block sky light), so by default they cast no
+	// sun shadow too, which drew a second, offset shadow beside that shade.
+	if (id == ID_LEAVES) {
+		gl_Position = vec4(-10.0);
+		return;
+	}
+#endif
 	if (id == ID_WATER) {
 		gl_Position = vec4(-10.0);
 		return;
