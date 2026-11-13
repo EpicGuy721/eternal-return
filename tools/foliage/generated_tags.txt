@@ -1,0 +1,2 @@
+data/minecraft/tags/block/replaceable.json
+data/minecraft/tags/block/replaceable_by_trees.json

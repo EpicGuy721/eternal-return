@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "eternalreturn:maple_petals"
+    "eternalreturn:maple_petals",
+    "#eternalreturn:foliage/inside_step_sound_blocks"
   ]
 }

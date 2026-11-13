@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "eternalreturn:block/short_dry_grass"
+  }
+}

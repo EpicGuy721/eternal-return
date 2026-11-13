@@ -120,6 +120,9 @@ for path in sorted(NAMES):
             added.append(f'{NS}:maple_petals')
         elif re.fullmatch(r'minecraft:(stripped_|potted_)?cherry_[a-z_]+', value):
             added += [swap(value, wood) for wood in WOODS if 'sapling' not in value or WOODS[wood]['sapling']]
+    # The foliage blocks' memberships of this vanilla tag (tools/foliage/build_foliage.py writes them, run it first).
+    if os.path.exists(os.path.join(RES, 'data', NS, 'tags', m.group(1), 'foliage', m.group(2) + '.json')):
+        added.append(f'#{NS}:foliage/{m.group(2)}')
     if added:
         tags[(m.group(1), m.group(2))] = added
 OWN_TAGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'generated_tags.txt')

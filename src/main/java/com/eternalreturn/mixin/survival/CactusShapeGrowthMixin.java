@@ -11,12 +11,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** In a biome with a cactus shape (CactusShapes, Eternal Return worlds), a cactus grows that shape instead of straight up. */
+/**
+ * In a biome with a cactus shape (CactusShapes, Eternal Return worlds), a cactus grows that shape instead of straight up.
+ * In every world, the top of a cactus that has grown all it will now and then flowers (Foliage.flowerCactus).
+ */
 @Mixin(CactusBlock.class)
 public abstract class CactusShapeGrowthMixin {
 	@Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
 	private void eternalreturn$growShape(BlockState state, ServerWorld world, BlockPos pos, Random random, CallbackInfo ci) {
-		if (CactusShapes.randomTick(state, world, pos)) {
+		if (com.eternalreturn.blocks.Foliage.flowerCactus(state, world, pos, random) || CactusShapes.randomTick(state, world, pos)) {
 			ci.cancel();
 		}
 	}

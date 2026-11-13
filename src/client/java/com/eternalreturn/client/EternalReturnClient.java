@@ -46,6 +46,19 @@ public class EternalReturnClient implements ClientModInitializer {
 		// Icicles and ice crystals: cross models with see-through pixels.
 		net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlocks(net.minecraft.client.render.RenderLayer.getCutout(),
 				com.eternalreturn.blocks.IceBlocks.ICICLE, com.eternalreturn.blocks.IceBlocks.ICE_CRYSTAL, com.eternalreturn.blocks.CactusArms.CACTUS_ARM);
+		// The foliage (Foliage): cutout; the bush takes the grass colour (its item the plains' grass colour).
+		com.eternalreturn.blocks.Foliage.all().forEach(block -> net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(block,
+				net.minecraft.client.render.RenderLayer.getCutout()));
+		net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> world != null && pos != null
+				? net.minecraft.client.color.world.BiomeColors.getGrassColor(world, pos) : net.minecraft.world.biome.GrassColors.getDefaultColor(),
+				com.eternalreturn.blocks.Foliage.BUSH);
+		// The flowerbeds' stems (tint 1, vanilla's pink petals stem texture) take the grass colour; the flowers keep theirs.
+		net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex != 1 ? -1
+				: world != null && pos != null ? net.minecraft.client.color.world.BiomeColors.getGrassColor(world, pos)
+				: net.minecraft.world.biome.GrassColors.getDefaultColor(),
+				com.eternalreturn.blocks.Foliage.flowerbeds().toArray(net.minecraft.block.Block[]::new));
+		net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, tintIndex) -> tintIndex == 0
+				? 0xFF000000 | net.minecraft.world.biome.GrassColors.getColor(0.5, 1.0) : -1, com.eternalreturn.blocks.Foliage.BUSH);
 		// Stone dripstone and the cave mushrooms: cutout too; the mushroom gas is drawn only by its particles.
 		com.eternalreturn.blocks.StoneDripstones.all().values().forEach(block -> net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(block,
 				net.minecraft.client.render.RenderLayer.getCutout()));
