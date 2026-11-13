@@ -35,6 +35,10 @@
 		{
 			"config": "eternalreturn.relativeblocks.client.mixins.json",
 			"environment": "client"
+		},
+		{
+			"config": "eternalreturn.vanillabackport.mixins.json",
+			"environment": "client"
 		}
 	],
 	"depends": {

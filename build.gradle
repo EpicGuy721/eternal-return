@@ -376,6 +376,9 @@ dependencies {
 	// Water darker the deeper it is (client only; README, compatibility notes), and MossyLib, which it needs.
 	compatMods "maven.modrinth:bathymetry:${project.bathymetry_version}"
 	compatMods "maven.modrinth:mossylib:${project.mossylib_version}"
+	// Copper Age blocks, the copper golem and the happy ghast, and Platform, the library it needs (README, compatibility notes).
+	compatMods "maven.modrinth:vanillabackport:${project.vanillabackport_version}"
+	compatMods "maven.modrinth:platform:${project.platform_version}"
 	compatMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 

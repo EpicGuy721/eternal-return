@@ -9,6 +9,7 @@
 		"CauldronDripInvoker",
 		"CauldronStoneDripMixin",
 		"MushroomPlacementMixin",
+		"RecipeManagerMixin",
 		"CarpetBlockMixin",
 		"EnchantmentHelperMixin",
 		"EnchantmentMixin",

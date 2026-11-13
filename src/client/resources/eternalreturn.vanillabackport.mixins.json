@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "com.eternalreturn.mixin.vanillabackport",
+	"plugin": "com.eternalreturn.mixin.vanillabackport.VanillaBackportMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"GhastHarnessTextureMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

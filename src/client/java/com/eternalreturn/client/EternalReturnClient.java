@@ -84,6 +84,10 @@ public class EternalReturnClient implements ClientModInitializer {
 		}, com.eternalreturn.blocks.Dyeing.DYED_WATER_CAULDRON, com.eternalreturn.blocks.Dyeing.DYED_REDSTONE_LAMP);
 		net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.eternalreturn.blocks.Dyeing.DYED_REDSTONE_LAMP,
 				net.minecraft.client.render.RenderLayer.getCutout());
+		// With Vanilla Backport (optional), its happy ghast's harness texture from vanilla's path when a resource pack has one there.
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vanillabackport")) {
+			VanillaBackportTextures.register();
+		}
 		// With ColorLight (optional), each dyed lamp's light its own colour.
 		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("colorlight")) {
 			ColorLightLamps.register();
