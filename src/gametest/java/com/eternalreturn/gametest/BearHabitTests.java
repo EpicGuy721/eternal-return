@@ -171,7 +171,9 @@ public class BearHabitTests implements FabricGameTest {
 	}
 
 	/** Left to itself by day, a bear by a river wades in and swipes a fish out onto dry land. */
-	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "bear_fishing", tickLimit = 2400)
+	// Time for a second go: now and then a whole session (about ten swipes, each catching two times in five) comes up empty,
+	// and the bear waits two minutes (BearEntity.FISHING_COOLDOWN) before it tries again. It ends at the first fish landed.
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "bear_fishing", tickLimit = 5000)
 	public void bearsGoFishing(TestContext ctx) {
 		ServerWorld world = ctx.getWorld();
 		world.setTimeOfDay(1000);

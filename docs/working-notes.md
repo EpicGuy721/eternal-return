@@ -30,6 +30,8 @@ How the owner wants work on this repo done, and pitfalls that each cost a failed
 - `setAiDisabled(true)` freezes a mob entirely; clear its goals instead. Idle monsters may sit down (Lounging): keep them up with `Lounging.stand(mob)`. Wait for targeting rather than asserting at a fixed tick.
 - Test runs save their config to `build/gametest/<run>/config/eternalreturn.json` and later runs read it.
 - Only the test areas' own chunks tick entities; mobs don't despawn on the test server; a passing test removes its entities, a failing one leaves them ticking.
+- Every test of a run sits in one grid, 5 blocks apart, and keeps its blocks (and biome fills) after it ends: a mob that searches widely (a bear looking for river water) finds the leftovers next door, behind the barrier walls.
+- A mob or boat wider than a block put down at the edge of the 8x8 area overlaps the barrier wall and can rest on it and stick: spawn wide things a block in.
 - `ctx.getRelativePos` returns x and z negated for unrotated tests: use `pos - ctx.getAbsolutePos(BlockPos.ORIGIN)`.
 - Placed light takes a while to spread: wait for it rather than a fixed tick. So does a placed roof's shade (sky light stays 15 under it at first), and barriers pass light: a roofed arena with only the barrier walls round it lets daylight in at the sides. An entity's first `baseTick()` sees no fluids: tick twice.
 - Don't call `ctx.runAtEveryTick`/`runAtTick` from inside a running task (or a helper that does, such as one that spawns and keeps a mob standing): the test keeps tasks in a hash map it is iterating. Poll from one every-tick task instead.

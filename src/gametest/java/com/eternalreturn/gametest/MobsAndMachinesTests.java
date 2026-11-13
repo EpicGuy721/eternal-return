@@ -4,6 +4,7 @@ import com.eternalreturn.blocks.Frames;
 import com.eternalreturn.blocks.Redstone;
 import com.eternalreturn.config.EternalReturnConfig;
 import com.eternalreturn.duck.JockeyMount;
+import com.eternalreturn.mobs.ai.Lounging;
 import com.eternalreturn.mobs.entity.WebEntity;
 import com.eternalreturn.survival.Farming;
 import com.eternalreturn.survival.Food;
@@ -513,6 +514,8 @@ public class MobsAndMachinesTests implements FabricGameTest {
 			if (done[0]) {
 				return;
 			}
+			// Kept up: idle, before it picks its prey, the zombie may sit down a while (Lounging), its AI off.
+			Lounging.stand(adult);
 			if (adult.getTarget() == cow) {
 				done[0] = true;
 				ctx.killAllEntities();

@@ -19,6 +19,7 @@ import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.MoveToTargetPosGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.TrackTargetGoal;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.mob.MobEntity;
@@ -439,7 +440,9 @@ public class BearEntity extends PolarBearEntity {
 	class FishGoal extends Goal {
 		private BlockPos water;
 		private BlockPos bank;
+		private Path path;
 		private int ticks;
+		private int stray;
 		private int caught;
 
 		FishGoal() {
@@ -459,14 +462,22 @@ public class BearEntity extends PolarBearEntity {
 				return false;
 			}
 			BlockPos at = BearEntity.this.getBlockPos();
-			for (int i = 0; i < 64; i++) {
+			// Only water it can walk to: not a river past a cliff or a wall, which it would trudge at and give up on.
+			int routes = 0;
+			for (int i = 0; i < 64 && routes < 4; i++) {
 				BlockPos column = at.add(BearEntity.this.random.nextInt(25) - 12, 0, BearEntity.this.random.nextInt(25) - 12);
 				for (int dy = 3; dy >= -3; dy--) {
 					BlockPos bank = BearEntity.this.bankNear(column.up(dy));
 					if (bank != null) {
-						this.water = column.up(dy);
-						this.bank = bank;
-						return true;
+						routes++;
+						Path path = BearEntity.this.getNavigation().findPathTo(column.up(dy), 1);
+						if (path != null && path.reachesTarget()) {
+							this.water = column.up(dy);
+							this.bank = bank;
+							this.path = path;
+							return true;
+						}
+						break;
 					}
 				}
 			}
@@ -482,8 +493,10 @@ public class BearEntity extends PolarBearEntity {
 		@Override
 		public void start() {
 			this.ticks = 0;
+			this.stray = 0;
 			this.caught = 0;
-			BearEntity.this.getNavigation().startMovingTo(this.water.getX() + 0.5, this.water.getY(), this.water.getZ() + 0.5, 1.0);
+			BearEntity.this.getNavigation().startMovingAlong(this.path, 1.0);
+			this.path = null;
 		}
 
 		@Override
@@ -497,15 +510,21 @@ public class BearEntity extends PolarBearEntity {
 		public void tick() {
 			this.ticks++;
 			Vec3d spot = Vec3d.ofCenter(this.water);
-			if (BearEntity.this.squaredDistanceTo(spot.x, BearEntity.this.getY(), spot.z) > 1.5 * 1.5) {
-				if (this.ticks % 20 == 0) {
+			double away = BearEntity.this.squaredDistanceTo(spot.x, BearEntity.this.getY(), spot.z);
+			if (away > 1.5 * 1.5) {
+				if (away < 4.0 * 4.0 && BearEntity.this.getNavigation().isIdle()) {
+					// Its path ends a little short for a wide mob (or it drifted off): the last steps straight in.
+					BearEntity.this.getMoveControl().moveTo(spot.x, this.water.getY(), spot.z, 1.0);
+				} else if (this.ticks % 20 == 0) {
 					BearEntity.this.getNavigation().startMovingTo(spot.x, this.water.getY(), spot.z, 1.0);
 				}
-				if (this.ticks > 300) {
+				// Out of reach this long (it can't get there after all): it gives up.
+				if (++this.stray > 300) {
 					this.ticks = 900;
 				}
 				return;
 			}
+			this.stray = 0;
 			BearEntity.this.getNavigation().stop();
 			BearEntity.this.getLookControl().lookAt(spot.x, spot.y - 0.5, spot.z);
 			BearEntity.this.setWarning(this.ticks % 80 >= 70);

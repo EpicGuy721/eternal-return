@@ -406,7 +406,8 @@ public class CursesItemsAndMobsTests implements FabricGameTest {
 		}
 		ctx.setBlockState(0, 1, 0, Blocks.STONE);
 		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(0, 2, 0));
-		BoatEntity boat = PillagerBoats.spawnAt(world, ctx.getAbsolutePos(new BlockPos(7, 2, 7)));
+		// Clear of the barrier walls: a boat is wider than a block, and one put down overlapping a wall can rest on it and stick there.
+		BoatEntity boat = PillagerBoats.spawnAt(world, ctx.getAbsolutePos(new BlockPos(6, 2, 6)));
 		List<PillagerEntity> crew = boat.getPassengerList().stream().filter(e -> e instanceof PillagerEntity).map(e -> (PillagerEntity) e).toList();
 		ctx.assertTrue(crew.size() == 2 && PillagerBoats.isPillagerBoat(boat), "two pillagers in a pillager boat");
 		double start = boat.squaredDistanceTo(player);
