@@ -1,0 +1,403 @@
+{
+  "_comment": "Foliage patches in Eternal Return worlds (FoliagePatches): a biome family or biome id to its entries, each a block and how many patches a chunk has (per_chunk, a fraction is a chance of one more; tries: spots tried in a patch, default 20 for flowerbeds, 24 short dry grass, 14 tall dry grass, 8 others), or for the cactus flower the chance each cactus top flowers. Peaks, edges and rivers take their base's. Personality rolls make each patch of land have 0.4 to 1.6 times as much. Hand-written; tune freely.",
+  "biomes": {
+    "moderner_beta:late_beta_plains": [
+      {
+        "block": "eternalreturn:clovers",
+        "per_chunk": 1.5
+      },
+      {
+        "block": "eternalreturn:cheery_wildflowers",
+        "per_chunk": 0.5
+      },
+      {
+        "block": "eternalreturn:hopeful_wildflowers",
+        "per_chunk": 0.5
+      },
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.3
+      }
+    ],
+    "eternalreturn:meadow": [
+      {
+        "block": "eternalreturn:cheery_wildflowers",
+        "per_chunk": 1
+      },
+      {
+        "block": "eternalreturn:hopeful_wildflowers",
+        "per_chunk": 1
+      },
+      {
+        "block": "eternalreturn:fairy_wildflowers",
+        "per_chunk": 1
+      },
+      {
+        "block": "eternalreturn:clovers",
+        "per_chunk": 1
+      }
+    ],
+    "eternalreturn:pumpkin_plains": [
+      {
+        "block": "eternalreturn:clovers",
+        "per_chunk": 1
+      },
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.5
+      }
+    ],
+    "eternalreturn:dark_meadow": [
+      {
+        "block": "eternalreturn:fairy_wildflowers",
+        "per_chunk": 1
+      },
+      {
+        "block": "eternalreturn:clovers",
+        "per_chunk": 1
+      }
+    ],
+    "eternalreturn:alps": [
+      {
+        "block": "eternalreturn:fairy_wildflowers",
+        "per_chunk": 0.75
+      },
+      {
+        "block": "eternalreturn:hopeful_wildflowers",
+        "per_chunk": 0.5
+      }
+    ],
+    "minecraft:cherry_grove": [
+      {
+        "block": "eternalreturn:fairy_wildflowers",
+        "per_chunk": 0.75
+      },
+      {
+        "block": "eternalreturn:clovers",
+        "per_chunk": 0.5
+      }
+    ],
+    "minecraft:forest": [
+      {
+        "block": "eternalreturn:clovers",
+        "per_chunk": 0.75
+      },
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 1
+      },
+      {
+        "block": "eternalreturn:hopeful_wildflowers",
+        "per_chunk": 0.3
+      }
+    ],
+    "minecraft:birch_forest": [
+      {
+        "block": "eternalreturn:hopeful_wildflowers",
+        "per_chunk": 1
+      },
+      {
+        "block": "eternalreturn:clovers",
+        "per_chunk": 0.5
+      },
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.5
+      }
+    ],
+    "eternalreturn:poplar_grove": [
+      {
+        "block": "eternalreturn:cheery_wildflowers",
+        "per_chunk": 0.75
+      },
+      {
+        "block": "eternalreturn:clovers",
+        "per_chunk": 0.5
+      },
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.3
+      }
+    ],
+    "minecraft:dark_forest": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.75
+      },
+      {
+        "block": "eternalreturn:clovers",
+        "per_chunk": 0.3
+      }
+    ],
+    "eternalreturn:webbed_forest": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.5
+      }
+    ],
+    "eternalreturn:roofed_fungi_forest": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.5
+      }
+    ],
+    "eternalreturn:autumnal_forest": [
+      {
+        "block": "eternalreturn:red_shrub",
+        "per_chunk": 1.5
+      },
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.3
+      }
+    ],
+    "moderner_beta:early_release_taiga": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.75
+      }
+    ],
+    "eternalreturn:larch_forest": [
+      {
+        "block": "eternalreturn:red_shrub",
+        "per_chunk": 0.75
+      },
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.3
+      }
+    ],
+    "eternalreturn:redwood_forest": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.75
+      }
+    ],
+    "eternalreturn:grand_fir_forest": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.5
+      }
+    ],
+    "minecraft:old_growth_pine_taiga": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.5
+      }
+    ],
+    "minecraft:old_growth_spruce_taiga": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.5
+      }
+    ],
+    "eternalreturn:black_spruce_forest": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.3
+      }
+    ],
+    "moderner_beta:early_release_extreme_hills": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.5
+      }
+    ],
+    "eternalreturn:heathland": [
+      {
+        "block": "eternalreturn:red_shrub",
+        "per_chunk": 1.5
+      },
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 1
+      }
+    ],
+    "eternalreturn:tundra": [
+      {
+        "block": "eternalreturn:red_shrub",
+        "per_chunk": 0.5
+      }
+    ],
+    "minecraft:jungle": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 1
+      }
+    ],
+    "eternalreturn:tropical_pillars": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.5
+      }
+    ],
+    "minecraft:desert": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 2
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.75
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.35
+      }
+    ],
+    "eternalreturn:desert_oasis": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 1
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.3
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.35
+      }
+    ],
+    "eternalreturn:drylands": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 3
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 1.5
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.35
+      }
+    ],
+    "eternalreturn:desert_baobabs": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 2
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 1
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.35
+      }
+    ],
+    "minecraft:savanna": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 2
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 2
+      },
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.3
+      }
+    ],
+    "eternalreturn:pinyon_woodland": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 2
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 1
+      },
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.5
+      }
+    ],
+    "minecraft:badlands": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 1.5
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.5
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.35
+      }
+    ],
+    "eternalreturn:white_mesa": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 1.5
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.5
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.35
+      }
+    ],
+    "eternalreturn:painted_canyon": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 1.5
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.5
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.35
+      }
+    ],
+    "eternalreturn:monument_valley": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 1.5
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.5
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.35
+      }
+    ],
+    "eternalreturn:bryce_mesa": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 1.5
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.5
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.35
+      }
+    ],
+    "eternalreturn:mesa_verde": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 1.5
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.5
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.35
+      }
+    ]
+  }
+}

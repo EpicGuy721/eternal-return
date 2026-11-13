@@ -16,16 +16,26 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.Identifier;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.chunk.ChunkStatus;
+import com.eternalreturn.worldgen.foliage.FoliagePatches;
 
 /**
  * The foliage blocks (Foliage): the flowerbeds stack to four, take bone meal a quarter at a time and drop one per
  * quarter; the bush and red shrub stand on dirt, not sand, and bone meal spreads one beside them; dry grass stands on
  * sand, terracotta and dirt, is replaceable, keeps only to shears, and bone meal grows short into tall and tall
  * spreads short; the cactus flower goes on a cactus and sand, not stone, grows by itself on a full-grown cactus and
- * comes down with it; the tags. Flat runs (batch foliage).
+ * comes down with it; the tags; the foliage table names every block and only real ones. Flat runs (batch foliage).
+ * In an Eternal Return world (batch foliage_worldgen), chunks round 25 spots grow most of the foliage, each where it
+ * can stand.
  */
 public class FoliageTests implements FabricGameTest {
 	private static final String BATCH = "foliage";
+	public static final String WORLDGEN_BATCH = "foliage_worldgen";
 	private static final String ARENA = "eternalreturn_test:arena";
 
 	/** A 7 x 7 floor of {@code floor} at test y 1, with air above it. */
@@ -156,6 +166,64 @@ public class FoliageTests implements FabricGameTest {
 		// It comes down with the cactus.
 		world.setBlockState(top, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
 		ctx.assertTrue(!world.getBlockState(top.up()).isOf(Foliage.CACTUS_FLOWER), "the cactus flower stayed up with no cactus under it");
+		ctx.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = BATCH)
+	public void foliageTableNamesEveryBlock(TestContext ctx) {
+		java.util.Map<String, java.util.List<FoliagePatches.Entry>> table = FoliagePatches.table();
+		java.util.Set<Block> named = new java.util.HashSet<>();
+		table.values().forEach(entries -> entries.forEach(entry -> named.add(entry.block())));
+		for (Block block : Foliage.all()) {
+			ctx.assertTrue(named.contains(block), Registries.BLOCK.getId(block) + " grows nowhere in foliage.json");
+		}
+		ctx.assertTrue(FoliagePatches.entriesOf(Identifier.of("minecraft:desert")).stream().anyMatch(entry -> entry.block() == Foliage.SHORT_DRY_GRASS),
+				"no dry grass in the desert");
+		// Every biome it names exists (with Moderner Beta: without it some of Eternal Return's biomes are missing).
+		for (String biome : GameTestWorld.isModernerBetaLoaded() ? table.keySet() : java.util.Set.<String>of()) {
+			ctx.assertTrue(ctx.getWorld().getRegistryManager().get(RegistryKeys.BIOME).containsId(Identifier.of(biome)),
+					"foliage.json names a biome that doesn't exist: " + biome);
+		}
+		ctx.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = WORLDGEN_BATCH, tickLimit = 2_000_000)
+	public void foliageGrowsInEternalReturnWorlds(TestContext ctx) {
+		ServerWorld world = ctx.getWorld();
+		FoliagePatches.PLACED.clear();
+		java.util.List<String> misplaced = new java.util.ArrayList<>();
+		java.util.Map<String, Integer> found = new java.util.TreeMap<>();
+		for (int gx = -2; gx <= 2; gx++) {
+			for (int gz = -2; gz <= 2; gz++) {
+				ChunkPos centre = new ChunkPos(gx * 40 + 60, gz * 40 - 30);
+				for (int cx = centre.x - 1; cx <= centre.x + 1; cx++) {
+					for (int cz = centre.z - 1; cz <= centre.z + 1; cz++) {
+						world.getChunk(cx, cz, ChunkStatus.FULL, true);
+					}
+				}
+				// The middle chunk's foliage, each where it can stand.
+				for (int x = centre.getStartX(); x <= centre.getEndX(); x++) {
+					for (int z = centre.getStartZ(); z <= centre.getEndZ(); z++) {
+						int top = world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z);
+						for (int y = top - 6; y <= top; y++) {
+							BlockPos pos = new BlockPos(x, y, z);
+							BlockState state = world.getBlockState(pos);
+							if (Foliage.all().contains(state.getBlock())) {
+								found.merge(Registries.BLOCK.getId(state.getBlock()).getPath(), 1, Integer::sum);
+								if (!state.canPlaceAt(world, pos)) {
+									misplaced.add(state + " at " + pos.toShortString());
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		java.util.Map<String, Integer> placed = new java.util.TreeMap<>();
+		FoliagePatches.PLACED.forEach((block, count) -> placed.put(Registries.BLOCK.getId(block).getPath(), count.get()));
+		com.eternalreturn.EternalReturn.LOGGER.info("Foliage placed round 25 spots: {}; in their middle chunks: {}", placed, found);
+		ctx.assertTrue(placed.size() >= 4, "only " + placed.size() + " kinds of foliage grew: " + placed);
+		ctx.assertTrue(misplaced.isEmpty(), misplaced.size() + " foliage blocks where they can't stand: " + misplaced.subList(0, Math.min(5, misplaced.size())));
 		ctx.complete();
 	}
 }

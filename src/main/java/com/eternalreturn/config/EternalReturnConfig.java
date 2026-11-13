@@ -681,6 +681,12 @@ public final class EternalReturnConfig {
 		 */
 		public boolean cactusShapes = true;
 		/**
+		 * Foliage patches: wildflowers and clovers in the plains, meadows and woods, bushes and red shrubs in the woods and
+		 * heaths, dry grass in the deserts, badlands and savannas, flowers on top of desert cacti
+		 * (data/eternalreturn/eternalreturn/foliage.json). Eternal Return worlds only.
+		 */
+		public boolean foliagePatches = true;
+		/**
 		 * Hot springs: terraced pools with calcite rims and a magma vent in cold land (rarer in the cherry grove and volcanic
 		 * jungle); about one in 3 has lava under its vent, which makes it a geyser (Geysers). A landmark
 		 * (/locate structure eternalreturn:hot_spring). Eternal Return worlds only.
