@@ -1,0 +1,251 @@
+{
+  "_comment": "Foliage patches in Eternal Return worlds (FoliagePatches): a biome family or biome id to its entries, each a block and how many patches a chunk has (per_chunk, a fraction is a chance of one; tries: spots tried in a patch, default 10 for flowerbeds, 10 short dry grass, 5 tall dry grass, 3 others; floor: a block tag the ground must be in), or for the cactus flower the chance each cactus top flowers. Meant as accents, used sparingly: dry grass only on sand. Peaks, edges and rivers take their base's. Personality rolls make each patch of land have 0.4 to 1.6 times as much. Hand-written; tune freely.",
+  "biomes": {
+    "moderner_beta:late_beta_plains": [
+      {
+        "block": "eternalreturn:clovers",
+        "per_chunk": 0.25
+      }
+    ],
+    "eternalreturn:meadow": [
+      {
+        "block": "eternalreturn:cheery_wildflowers",
+        "per_chunk": 0.2
+      },
+      {
+        "block": "eternalreturn:hopeful_wildflowers",
+        "per_chunk": 0.2
+      },
+      {
+        "block": "eternalreturn:fairy_wildflowers",
+        "per_chunk": 0.2
+      },
+      {
+        "block": "eternalreturn:clovers",
+        "per_chunk": 0.15
+      }
+    ],
+    "eternalreturn:dark_meadow": [
+      {
+        "block": "eternalreturn:fairy_wildflowers",
+        "per_chunk": 0.25
+      }
+    ],
+    "eternalreturn:alps": [
+      {
+        "block": "eternalreturn:fairy_wildflowers",
+        "per_chunk": 0.15
+      }
+    ],
+    "minecraft:cherry_grove": [
+      {
+        "block": "eternalreturn:fairy_wildflowers",
+        "per_chunk": 0.15
+      }
+    ],
+    "minecraft:forest": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.25
+      },
+      {
+        "block": "eternalreturn:clovers",
+        "per_chunk": 0.15
+      }
+    ],
+    "minecraft:birch_forest": [
+      {
+        "block": "eternalreturn:hopeful_wildflowers",
+        "per_chunk": 0.2
+      },
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.1
+      }
+    ],
+    "eternalreturn:poplar_grove": [
+      {
+        "block": "eternalreturn:cheery_wildflowers",
+        "per_chunk": 0.2
+      }
+    ],
+    "minecraft:dark_forest": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.2
+      }
+    ],
+    "eternalreturn:autumnal_forest": [
+      {
+        "block": "eternalreturn:red_shrub",
+        "per_chunk": 0.4
+      }
+    ],
+    "eternalreturn:heathland": [
+      {
+        "block": "eternalreturn:red_shrub",
+        "per_chunk": 0.3
+      },
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.2
+      }
+    ],
+    "eternalreturn:tundra": [
+      {
+        "block": "eternalreturn:red_shrub",
+        "per_chunk": 0.1
+      }
+    ],
+    "minecraft:jungle": [
+      {
+        "block": "eternalreturn:bush",
+        "per_chunk": 0.2
+      }
+    ],
+    "minecraft:desert": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 0.4,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.15,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.15
+      }
+    ],
+    "eternalreturn:drylands": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 0.6,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.25,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.15
+      }
+    ],
+    "eternalreturn:desert_baobabs": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 0.4,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.15,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.15
+      }
+    ],
+    "minecraft:badlands": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 0.3,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.1,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.15
+      }
+    ],
+    "eternalreturn:white_mesa": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 0.3,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.1,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.15
+      }
+    ],
+    "eternalreturn:painted_canyon": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 0.3,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.1,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.15
+      }
+    ],
+    "eternalreturn:monument_valley": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 0.3,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.1,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.15
+      }
+    ],
+    "eternalreturn:bryce_mesa": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 0.3,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.1,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.15
+      }
+    ],
+    "eternalreturn:mesa_verde": [
+      {
+        "block": "eternalreturn:short_dry_grass",
+        "per_chunk": 0.3,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:tall_dry_grass",
+        "per_chunk": 0.1,
+        "floor": "#minecraft:sand"
+      },
+      {
+        "block": "eternalreturn:cactus_flower",
+        "chance": 0.15
+      }
+    ]
+  }
+}
