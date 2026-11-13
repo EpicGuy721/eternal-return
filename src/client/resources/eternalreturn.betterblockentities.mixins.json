@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "com.eternalreturn.mixin.betterblockentities",
+	"plugin": "com.eternalreturn.mixin.betterblockentities.BetterBlockEntitiesMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"BetterBlockEntitiesSignMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

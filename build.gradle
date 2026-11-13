@@ -316,6 +316,17 @@ def c2meNested() {
 	}
 	return dir.listFiles().findAll { it.name.endsWith(".jar") }.sort()
 }
+// -PperfMods: dev runs (runClient, the tests) also load the pack's mods that change the game's logic or memory, so the
+// game tests check this mod alongside them: Lithium, FerriteCore, ModernFix and Debugify (with YACL, which it needs).
+if (project.hasProperty("perfMods")) {
+	dependencies {
+		modLocalRuntime "maven.modrinth:lithium:${project.lithium_version}"
+		modLocalRuntime "maven.modrinth:ferrite-core:${project.ferritecore_version}"
+		modLocalRuntime "maven.modrinth:modernfix:${project.modernfix_version}"
+		modLocalRuntime "maven.modrinth:debugify:${project.debugify_version}"
+		modLocalRuntime "maven.modrinth:yacl:${project.yacl_version}"
+	}
+}
 if (project.hasProperty("c2me")) {
 	dependencies {
 		modLocalRuntime "maven.modrinth:c2me-fabric:${project.c2me_version}"
@@ -376,6 +387,15 @@ dependencies {
 	// Water darker the deeper it is (client only; README, compatibility notes), and MossyLib, which it needs.
 	compatMods "maven.modrinth:bathymetry:${project.bathymetry_version}"
 	compatMods "maven.modrinth:mossylib:${project.mossylib_version}"
+	// Performance and bug fixes (README, compatibility notes): faster game logic, less memory, faster start, faster
+	// drawing of mobs, text and still chests and signs, mobs and chests out of sight not drawn, and Minecraft bug fixes.
+	compatMods "maven.modrinth:lithium:${project.lithium_version}"
+	compatMods "maven.modrinth:ferrite-core:${project.ferritecore_version}"
+	compatMods "maven.modrinth:modernfix:${project.modernfix_version}"
+	compatMods "maven.modrinth:immediatelyfast:${project.immediatelyfast_version}"
+	compatMods "maven.modrinth:entityculling:${project.entityculling_version}"
+	compatMods "maven.modrinth:better-block-entities:${project.better_block_entities_version}"
+	compatMods "maven.modrinth:debugify:${project.debugify_version}"
 	compatMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
