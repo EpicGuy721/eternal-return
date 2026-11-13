@@ -52,6 +52,11 @@ public class ZombieCrossbowGoal extends Goal {
 	@Override
 	public void tick() {
 		LivingEntity target = this.zombie.getTarget();
+		// The goal runs every tick but is only checked every other one: its target can be gone in between (a zombified
+		// piglin's anger running out, say).
+		if (target == null || !target.isAlive() || !this.holdsCrossbow()) {
+			return;
+		}
 		ItemStack crossbow = this.zombie.getMainHandStack();
 		double distance = this.zombie.squaredDistanceTo(target);
 		boolean inRange = distance >= 9.0 && distance <= 256.0 && this.zombie.getVisibilityCache().canSee(target);

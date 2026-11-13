@@ -138,6 +138,21 @@ public class MobVillagerCartTests implements FabricGameTest {
 		ctx.complete();
 	}
 
+	/** The crossbow goal ticked with its target gone (cleared between its checks) does nothing rather than crash. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "zombie_jobs")
+	public void crossbowGoalWithoutATarget(TestContext ctx) {
+		ZombieVillagerEntity fletcher = zombieVillager(ctx, VillagerProfession.FLETCHER, new BlockPos(1, 1, 1));
+		CowEntity cow = ctx.spawnEntity(EntityType.COW, new BlockPos(4, 1, 4));
+		ZombieCrossbowGoal goal = new ZombieCrossbowGoal(fletcher);
+		fletcher.setTarget(cow);
+		goal.start();
+		goal.tick();
+		fletcher.setTarget(null);
+		goal.tick();
+		ctx.killAllEntities();
+		ctx.complete();
+	}
+
 	/** A zombie fletcher shoots its crossbow at a villager it hunts. */
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "zombie_jobs", tickLimit = 160)
 	public void zombieFletcherShoots(TestContext ctx) {
