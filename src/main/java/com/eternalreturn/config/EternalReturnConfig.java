@@ -681,9 +681,9 @@ public final class EternalReturnConfig {
 		 */
 		public boolean cactusShapes = true;
 		/**
-		 * Foliage patches: wildflowers and clovers in the plains, meadows and woods, bushes and red shrubs in the woods and
-		 * heaths, dry grass in the deserts, badlands and savannas, flowers on top of desert cacti
-		 * (data/eternalreturn/eternalreturn/foliage.json). Eternal Return worlds only.
+		 * Foliage patches, a few and small: wildflowers and clovers here and there in the meadows, plains and broadleaf woods,
+		 * bushes and red shrubs in some woods and the heath, dry grass on the sand of deserts and badlands, flowers on a few
+		 * desert cacti (data/eternalreturn/eternalreturn/foliage.json). Eternal Return worlds only.
 		 */
 		public boolean foliagePatches = true;
 		/**

@@ -222,7 +222,7 @@ public class FoliageTests implements FabricGameTest {
 		java.util.Map<String, Integer> placed = new java.util.TreeMap<>();
 		FoliagePatches.PLACED.forEach((block, count) -> placed.put(Registries.BLOCK.getId(block).getPath(), count.get()));
 		com.eternalreturn.EternalReturn.LOGGER.info("Foliage placed round 25 spots: {}; in their middle chunks: {}", placed, found);
-		ctx.assertTrue(placed.size() >= 4, "only " + placed.size() + " kinds of foliage grew: " + placed);
+		ctx.assertTrue(placed.size() >= 3, "only " + placed.size() + " kinds of foliage grew: " + placed);
 		ctx.assertTrue(misplaced.isEmpty(), misplaced.size() + " foliage blocks where they can't stand: " + misplaced.subList(0, Math.min(5, misplaced.size())));
 		ctx.complete();
 	}

@@ -50,7 +50,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * The foliage blocks in Eternal Return worlds (Foliage): each biome's patches of wildflowers, clovers, bushes, red
  * shrubs and dry grass, and flowers on top of its cacti, from data/eternalreturn/eternalreturn/foliage.json
  * (hand-written and meant to be tuned: a biome family or biome id to its entries, each a block and how many patches a
- * chunk has, or for the cactus flower the chance each cactus top flowers). Peaks, edges and rivers take their base's
+ * chunk has, or for the cactus flower the chance each cactus top flowers; "floor", a block tag, keeps it to that ground, as
+ * dry grass to sand). Patches are small and few: the foliage is an accent, not a carpet. Peaks, edges and rivers take their base's
  * (by family). With personality rolls on, each patch of land has more or less of each (0.4 to 1.6 times, a rare
  * patch 1.5). Flowerbeds come as 1 to 4, turned any way. The feature runs once a chunk, last of the plants (after the
  * cacti, so it finds them), in Eternal Return worlds only (its placed feature carries eternalreturn:eternal_return_only).
@@ -59,10 +60,10 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 	/** The roll's stream for each block's amount. */
 	private static final int FOLIAGE = 410;
 	/** How far a patch spreads from its middle. */
-	private static final int SPREAD = 6;
+	private static final int SPREAD = 4;
 
 	/** One entry: a block and how many patches a chunk has (or, for the cactus flower, the chance a cactus top flowers). */
-	public record Entry(Block block, float amount, int tries) {
+	public record Entry(Block block, float amount, int tries, @org.jetbrains.annotations.Nullable net.minecraft.registry.tag.TagKey<Block> floor) {
 	}
 
 	public static final FoliagePatches FEATURE = Registry.register(Registries.FEATURE, EternalReturn.id("foliage_patches"), new FoliagePatches());
@@ -109,7 +110,9 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 							Block block = Registries.BLOCK.get(id);
 							float amount = entry.get(block == Foliage.CACTUS_FLOWER ? "chance" : "per_chunk").getAsFloat();
 							int tries = entry.has("tries") ? entry.get("tries").getAsInt() : defaultTries(block);
-							entries.add(new Entry(block, amount, tries));
+							net.minecraft.registry.tag.TagKey<Block> floor = entry.has("floor")
+									? net.minecraft.registry.tag.TagKey.of(RegistryKeys.BLOCK, Identifier.of(entry.get("floor").getAsString().replace("#", ""))) : null;
+							entries.add(new Entry(block, amount, tries, floor));
 						}
 						loaded.put(biome.getKey(), List.copyOf(entries));
 					}
@@ -123,9 +126,9 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 
 	private static int defaultTries(Block block) {
 		if (block instanceof FlowerbedBlock) {
-			return 20;
+			return 10;
 		}
-		return block == Foliage.SHORT_DRY_GRASS ? 24 : block == Foliage.TALL_DRY_GRASS ? 14 : 8;
+		return block == Foliage.SHORT_DRY_GRASS ? 10 : block == Foliage.TALL_DRY_GRASS ? 5 : 3;
 	}
 
 	/** The table as loaded: biome or family id to its entries (for the tests). */
@@ -187,7 +190,8 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 			if (entry.block() instanceof FlowerbedBlock) {
 				state = state.with(FlowerbedBlock.FLOWER_AMOUNT, 1 + random.nextInt(4)).with(FlowerbedBlock.FACING, Direction.Type.HORIZONTAL.random(random));
 			}
-			if (world.isAir(pos) && world.getFluidState(pos.down()).isEmpty() && state.canPlaceAt(world, pos)) {
+			if (world.isAir(pos) && world.getFluidState(pos.down()).isEmpty() && (entry.floor() == null || world.getBlockState(pos.down()).isIn(entry.floor()))
+					&& state.canPlaceAt(world, pos)) {
 				world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
 				PLACED.computeIfAbsent(entry.block(), block -> new AtomicInteger()).incrementAndGet();
 				placed = true;
