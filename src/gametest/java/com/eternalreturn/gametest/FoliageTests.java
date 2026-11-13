@@ -73,9 +73,9 @@ public class FoliageTests implements FabricGameTest {
 		floor(ctx, Blocks.GRASS_BLOCK);
 		ServerWorld world = ctx.getWorld();
 		int x = 1;
-		for (Block bed : new Block[] {Foliage.CHEERY_WILDFLOWERS, Foliage.HOPEFUL_WILDFLOWERS, Foliage.CLOVERS}) {
+		for (Block bed : new Block[] {Foliage.CHEERY_WILDFLOWERS, Foliage.HOPEFUL_WILDFLOWERS, Foliage.FAIRY_WILDFLOWERS, Foliage.CLOVERS}) {
 			BlockPos pos = ctx.getAbsolutePos(new BlockPos(x, 2, 3));
-			x += 2;
+			x += 1;
 			ctx.assertTrue(bed.getDefaultState().canPlaceAt(world, pos), bed + " won't go on grass");
 			world.setBlockState(pos, bed.getDefaultState(), Block.NOTIFY_ALL);
 			boneMeal(world, pos);
@@ -87,6 +87,7 @@ public class FoliageTests implements FabricGameTest {
 		}
 		ctx.assertTrue(Foliage.CHEERY_WILDFLOWERS.getDefaultState().isIn(BlockTags.FLOWERS), "cheery wildflowers aren't flowers");
 		ctx.assertTrue(Foliage.HOPEFUL_WILDFLOWERS.asItem().getDefaultStack().isIn(ItemTags.FLOWERS), "hopeful wildflowers aren't flower items");
+		ctx.assertTrue(Foliage.FAIRY_WILDFLOWERS.getDefaultState().isIn(BlockTags.FLOWERS), "fairy wildflowers aren't flowers");
 		ctx.assertTrue(Foliage.CLOVERS.getDefaultState().isIn(BlockTags.INSIDE_STEP_SOUND_BLOCKS), "clovers make no sound inside");
 		ctx.assertTrue(Foliage.CACTUS_FLOWER.getDefaultState().isIn(BlockTags.FLOWERS), "the cactus flower isn't a flower");
 		ctx.complete();

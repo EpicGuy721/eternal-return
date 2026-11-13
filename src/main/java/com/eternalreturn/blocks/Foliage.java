@@ -38,7 +38,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The owner's foliage: cheery and hopeful wildflowers and clovers (flowerbeds of 1 to 4 lying flat, like pink petals),
+ * The owner's foliage: cheery, hopeful and fairy wildflowers and clovers (flowerbeds of 1 to 4 like pink petals, each
+ * flower standing on crossed stems as newer Minecraft's wildflowers do, the stems tinted with the grass colour),
  * the bush (grass-tinted) and the red shrub (forest undergrowth: on grass and dirt, bone meal spreads one beside it),
  * short and tall dry grass (on sand, terracotta and dirt like a dead bush; bone meal grows short into tall, and tall
  * spreads short beside it; replaceable, only shears keep them), and the cactus flower (on top of a cactus, a cactus
@@ -50,6 +51,8 @@ public final class Foliage {
 			new FlowerbedBlock(AbstractBlock.Settings.copy(Blocks.PINK_PETALS).mapColor(MapColor.RED)));
 	public static final Block HOPEFUL_WILDFLOWERS = block("hopeful_wildflowers",
 			new FlowerbedBlock(AbstractBlock.Settings.copy(Blocks.PINK_PETALS).mapColor(MapColor.YELLOW)));
+	public static final Block FAIRY_WILDFLOWERS = block("fairy_wildflowers",
+			new FlowerbedBlock(AbstractBlock.Settings.copy(Blocks.PINK_PETALS).mapColor(MapColor.PURPLE)));
 	public static final Block CLOVERS = block("clovers",
 			new FlowerbedBlock(AbstractBlock.Settings.copy(Blocks.PINK_PETALS).mapColor(MapColor.DARK_GREEN).sounds(BlockSoundGroup.GRASS)));
 	public static final Block BUSH = block("bush", new SpreadingPlantBlock(shrub(MapColor.DARK_GREEN)));
@@ -78,8 +81,13 @@ public final class Foliage {
 		return block;
 	}
 
+	/** The flowerbeds, whose stems take the grass colour. */
+	public static List<Block> flowerbeds() {
+		return List.of(CHEERY_WILDFLOWERS, HOPEFUL_WILDFLOWERS, FAIRY_WILDFLOWERS, CLOVERS);
+	}
+
 	public static List<Block> all() {
-		return List.of(CHEERY_WILDFLOWERS, HOPEFUL_WILDFLOWERS, CLOVERS, BUSH, RED_SHRUB, SHORT_DRY_GRASS, TALL_DRY_GRASS, CACTUS_FLOWER);
+		return List.of(CHEERY_WILDFLOWERS, HOPEFUL_WILDFLOWERS, FAIRY_WILDFLOWERS, CLOVERS, BUSH, RED_SHRUB, SHORT_DRY_GRASS, TALL_DRY_GRASS, CACTUS_FLOWER);
 	}
 
 	public static void register() {
@@ -88,7 +96,7 @@ public final class Foliage {
 			CompostingChanceRegistry.INSTANCE.add(block, 0.3F);
 		}
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> {
-			entries.addAfter(Items.PINK_PETALS, CHEERY_WILDFLOWERS, HOPEFUL_WILDFLOWERS, CLOVERS);
+			entries.addAfter(Items.PINK_PETALS, CHEERY_WILDFLOWERS, HOPEFUL_WILDFLOWERS, FAIRY_WILDFLOWERS, CLOVERS);
 			entries.addAfter(Items.DEAD_BUSH, BUSH, RED_SHRUB, SHORT_DRY_GRASS, TALL_DRY_GRASS);
 			entries.addAfter(Items.CACTUS, CACTUS_FLOWER);
 		});
