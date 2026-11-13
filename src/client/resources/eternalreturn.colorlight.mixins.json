@@ -9,7 +9,10 @@
 		"ColorLightHeldLevelMixin",
 		"ColorLightMovingLightMixin",
 		"ColorLightScanMixin",
-		"ColorLightFollowMixin"
+		"ColorLightFollowMixin",
+		"ColorLightBakedDaylightMixin",
+		"ColorLightBakeWaitMixin",
+		"ColorLightShaderPackTintMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

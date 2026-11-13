@@ -1,0 +1,42 @@
+screen.OUTLINES_SCREEN=Outlines
+screen.FOLIAGE_SCREEN=Wavy Foliage
+screen.WATER_SCREEN=Water
+screen.SHADOWS_SCREEN=Shadows
+
+option.BETA_LIGHTING=Beta Lighting
+option.BETA_LIGHTING.comment=Light brightness from beta's table (as Nostalgic Tweaks' old lighting). Off: the game's own light texture.
+
+option.PACK_CLOUDS=Clouds
+option.PACK_CLOUDS.comment=Flat beta clouds drawn by the pack, from the game's cloud texture.
+option.CLOUD_HEIGHT=Cloud Height
+option.CLOUD_HEIGHT.comment=128 matches Nostalgic Tweaks' old cloud height.
+
+option.OUTLINES=Outlines
+option.OUTLINES.comment=Dark lines where a shape ends: block corners, steps and the outlines of mobs and items. Flat walls and floors stay unlined.
+option.OUTLINE_FOLIAGE=Outline Foliage
+option.OUTLINE_FOLIAGE.comment=Outline leaves and plants too (busy with fancy leaves).
+option.OUTLINE_STRENGTH=Outline Darkness
+option.OUTLINE_WIDTH=Outline Width
+option.OUTLINE_MIN_SIZE=Outline Fade
+option.OUTLINE_MIN_SIZE.comment=Outlines fade out where a block is fewer pixels tall than this: lower keeps them further away (but busier).
+
+option.WAVY_FOLIAGE=Wavy Foliage
+option.WAVY_FOLIAGE.comment=Leaves, grass, flowers, crops and vines sway in the wind (more in rain), only under open sky.
+option.WAVE_STRENGTH=Sway Strength
+option.WAVE_SPEED=Sway Speed
+
+option.WATER_REFLECTIONS=Water Reflections
+option.WATER_REFLECTIONS.comment=Water reflects what's on screen, and the sky where nothing is.
+option.REFLECTION_STRENGTH=Reflection Strength
+option.SSR_STEPS=Reflection Quality
+
+option.SHADOWS=Sun Shadows
+option.SHADOWS.comment=Soft shadows from the sun (faint from the moon) that only dim daylight, never torchlight.
+option.LEAF_SHADOWS=Leaf Shadows
+option.LEAF_SHADOWS.comment=Leaves cast sun shadows too. Off: only beta's own shade under the leaves.
+option.SHADOW_STRENGTH=Shadow Darkness
+option.SHADOW_SOFTNESS=Shadow Softness
+option.shadowMapResolution=Shadow Quality
+option.shadowDistance=Shadow Distance
+option.sunPathRotation=Sun Tilt
+option.sunPathRotation.comment=0 keeps beta's sun straight overhead at noon; a tilt gives longer shadows.

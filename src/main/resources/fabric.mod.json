@@ -23,6 +23,10 @@
 			"config": "eternalreturn.colorlight.mixins.json",
 			"environment": "client"
 		},
+		{
+			"config": "eternalreturn.iris.mixins.json",
+			"environment": "client"
+		},
 		"eternalreturn.relativeblocks.mixins.json",
 		{
 			"config": "eternalreturn.particlerain.mixins.json",
