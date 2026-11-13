@@ -373,6 +373,12 @@ dependencies {
 	compatMods "maven.modrinth:modmenu:${project.modmenu_version}"
 	// YetAnotherConfigLib: the settings screens of Do a Barrel Roll and other mods.
 	compatMods "maven.modrinth:yacl:${project.yacl_version}"
+	// Water darker the deeper it is (client only; README, compatibility notes), and MossyLib, which it needs.
+	compatMods "maven.modrinth:bathymetry:${project.bathymetry_version}"
+	compatMods "maven.modrinth:mossylib:${project.mossylib_version}"
+	// On trial: plants that bend away from players, mobs and dropped items (README, compatibility notes), and SWAY, which it needs.
+	compatMods "maven.modrinth:mc2-interactive-foliage:${project.interactive_foliage_version}"
+	compatMods "maven.modrinth:sway:${project.sway_version}"
 	compatMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
