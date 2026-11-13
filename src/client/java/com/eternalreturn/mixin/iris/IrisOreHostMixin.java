@@ -40,6 +40,10 @@ public abstract class IrisOreHostMixin {
 		eternalreturn$copyIds(ids, copy, eternalreturn$block("ruby_ore"), Blocks.REDSTONE_ORE);
 		eternalreturn$copyIds(ids, copy, eternalreturn$block("sapphire_ore"), Blocks.LAPIS_ORE);
 		eternalreturn$copyIds(ids, copy, eternalreturn$block("nether_ruby_ore"), Blocks.REDSTONE_ORE);
+		if (eternalreturn$packName().contains("Complementary")) {
+			// Light blocks borrow the id of the pack's light block nearest their ColorLight colour.
+			com.eternalreturn.client.compat.ShaderLightColors.apply(ids, copy);
+		}
 		return copy;
 	}
 
@@ -74,5 +78,16 @@ public abstract class IrisOreHostMixin {
 	private static Block eternalreturn$block(String path) {
 		Identifier key = Identifier.of("eternalreturn", path);
 		return Registries.BLOCK.containsId(key) ? Registries.BLOCK.get(key) : null;
+	}
+
+	/** The shader pack being loaded, or "" if Iris can't say. */
+	@Unique
+	private static String eternalreturn$packName() {
+		try {
+			Object name = Class.forName("net.irisshaders.iris.Iris").getMethod("getCurrentPackName").invoke(null);
+			return name == null ? "" : name.toString();
+		} catch (ReflectiveOperationException e) {
+			return "";
+		}
 	}
 }
