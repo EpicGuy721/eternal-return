@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "eternalreturn:block/wind_vane"
+    },
+    "facing=east": {
+      "model": "eternalreturn:block/wind_vane",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "eternalreturn:block/wind_vane",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "eternalreturn:block/wind_vane",
+      "y": 270
+    }
+  }
+}

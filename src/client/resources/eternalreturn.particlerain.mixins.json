@@ -4,7 +4,8 @@
 	"plugin": "com.eternalreturn.mixin.particlerain.ParticleRainMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"ParticleRainStormMixin"
+		"ParticleRainStormMixin",
+		"ParticleRainWindMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

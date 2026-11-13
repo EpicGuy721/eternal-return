@@ -429,6 +429,16 @@ public final class EternalReturnConfig {
 		public boolean blizzards = true;
 		/** The wind slants the rain and snow and drifts the clouds its way. */
 		public boolean windyRain = true;
+		/** How strong the wind is in the overworld (and any other dimension), times its usual (Wind). 0: none. */
+		public double overworldWind = 1.0;
+		/** How strong the wind is in the Nether, times the overworld's usual. */
+		public double netherWind = 0.4;
+		/** How strong the wind is in the End, times the overworld's usual. */
+		public double endWind = 0.6;
+		/** The wind can be heard: a breeze, gusts, and howling when it is strong, quieter where sheltered (client). */
+		public boolean windSounds = true;
+		/** Falling leaves and petals drift with the wind, and so do Particle Rain's rain, snow and dust (client). */
+		public boolean windDrift = true;
 	}
 
 	public static final class SurvivalTweaks {

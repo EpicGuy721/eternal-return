@@ -659,5 +659,9 @@
 	"block.eternalreturn.short_dry_grass": "Short Dry Grass",
 	"block.eternalreturn.tall_dry_grass": "Tall Dry Grass",
 	"block.eternalreturn.cactus_flower": "Cactus Flower",
-	"block.eternalreturn.fairy_wildflowers": "Fairy Wildflowers"
+	"block.eternalreturn.fairy_wildflowers": "Fairy Wildflowers",
+	"block.eternalreturn.wind_vane": "Wind Vane",
+	"block.eternalreturn.windmill": "Windmill",
+	"subtitles.eternalreturn.ambient.wind.howl": "Wind howls",
+	"subtitles.eternalreturn.ambient.wind.gust": "Wind gusts"
 }

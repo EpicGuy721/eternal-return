@@ -14,6 +14,23 @@ In the overworld, weather is local: rain and thunder come as storms that form, d
 
 The wind blows from one direction across the world, turning slowly and changing strength every couple of minutes, between 1 and 3 blocks a second. Storms move with it, and so do the clouds; it slants the rain a little and the snow a lot, a blizzard's most (at most 45 degrees), each sheet leaning upwind from where it lands, and stopping where the ground upwind is in the way, so none slants through blocks into a hole (`windyRain`).
 
+On top of that steady wind (code: `Wind`, the same on the server and in every player's game, without being sent):
+
+- It blows in gusts, up to twice as strong, every so often, with windier and calmer spells a few minutes long and a little flutter.
+- It picks up as a storm comes near (from 160 blocks beyond its edge) and blows harder inside one: up to 2.2 times in a thunderstorm, more in a blizzard.
+- It is stronger up high (0.7 times well below sea level, up to 1.8 times high in the mountains), a little stronger by day than by night, stronger over the sea, beaches, mountains and open country (plains, savannas, deserts, badlands, snowy land) and weaker in forests, jungles, taigas and swamps.
+- The Nether and the End have a lighter wind of their own that wanders with the time (`netherWind`, `endWind`), as does the overworld with vanilla's weather.
+- Shelter is how much sky a spot sees and how far the air upwind is clear of solid blocks: indoors, underground, in woods or behind a wall the wind is quieter and windmills turn slower.
+
+What follows the wind:
+
+- **Sounds** (`windSounds`): a breeze that swells with the wind, a howl over it when the wind is strong (storms, high places, blizzards), and gusts heard coming from upwind as the wind picks up. All quieter where sheltered and under water, at the Weather volume. The clips are made by `tools/wind/build_wind.py`.
+- **Drifting** (`windDrift`): falling maple leaves and cherry petals drift with it, and Particle Rain's rain, snow and dust blow its way (with Particle Rain installed).
+- **WindLink** (an optional client mod, in the owner's pack): its wind is held to blow the same way, so Euphoria Patches' swaying grass and leaves, Particle Rain and WindLink's own leaves, dust and smoke all go with the storms and clouds (README, compatibility notes).
+- **Wind vane** (crafted from four iron ingots over a smooth stone slab: ` I `, `III`, ` S `): its arrow turns into the wind, swinging a little, more in a strong wind. It gives a redstone signal of 15 when the wind blows the way its base's tongue points (the way its placer faced), less as the wind turns away (about 11 an eighth of a turn off), and 0 from the side, from behind or with no wind.
+- **Windmill** (four wool, four sticks and planks: `WSW`, `SPS`, `WSW`): its sails face its placer and spin faster the harder the wind blows there. Its redstone signal is the wind's strength there, 0 to 15, less where it is sheltered: a breeze low on the plains gives a few, more in a storm, high up or on the coast, and a blizzard on a mountain up to 15.
+- Both update their signal once a second, like a daylight detector, and give no signal while the weather stands still (`doWeatherCycle` off).
+
 ## What rain does
 
 Everything that asks whether it rains at a spot asks the storms there: undead and vampires burning by day, fire going out and spreading, crops growing faster in the rain, farmland, cauldrons filling, snow piling up, fishing (fish that bite in the rain or in thunder), bees staying in the hive, endermen, tridents with Riptide, slimes turning up in the rain at night, Channeling. Nothing rains above the clouds.
@@ -40,7 +57,12 @@ Rain is fainter where a storm is weaker. Snow is not: a weaker or fading snowsto
 | `thunderstormChance` | 0.25 | The share of storms that thunder. |
 | `blizzards` | true | Thunderstorms over snow become blizzards. |
 | `windyRain` | true | The wind slants the rain and snow and drifts the clouds. |
+| `overworldWind` | 1.0 | How strong the wind is in the overworld (and other dimensions), times its usual. 0: none. |
+| `netherWind` | 0.4 | The Nether's wind, times the overworld's usual. |
+| `endWind` | 0.6 | The End's wind, times the overworld's usual. |
+| `windSounds` | true | The wind can be heard (each player's own setting). |
+| `windDrift` | true | Falling leaves and petals and Particle Rain's particles drift with the wind (each player's own setting). |
 
 ## Tests
 
-`WeatherTests` (batches `weather` and `weather_command`): rain and thunder only under a storm, the sky darkening beyond it; drifting and ageing; how rainy each kind of country is; blizzards over snow; the weather check fishing and Channeling use; saving storms and sending them to players; `/weather` and other code setting the weather. Tests that need rain put a storm over themselves (`Weathers`).
+`WeatherTests` (batches `weather` and `weather_command`): rain and thunder only under a storm, the sky darkening beyond it; drifting and ageing; how rainy each kind of country is; blizzards over snow; the weather check fishing and Channeling use; saving storms and sending them to players; `/weather` and other code setting the weather. Tests that need rain put a storm over themselves (`Weathers`). `WindTests` (batches `wind` and `wind_blocks`): gusts, storms, height, dimensions, shelter, and the vane's and windmill's signals.

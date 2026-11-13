@@ -4,7 +4,7 @@
   icicle's upward segments (stalagmites) are its downward ones flipped, as no up textures were drawn;
 - block and item models, blockstates (the icicle as pointed dripstone's, the ice crystal as an amethyst cluster's);
 - the icicle's and the ice crystal's sounds (the owner's clips in tools/ice/sounds/<block>/, copied to
-  assets/eternalreturn/sounds/block/<block>/, and sounds.json: an event per action, each with the clips named after it;
+  assets/eternalreturn/sounds/block/<block>/, and sounds.json (its icicle and ice crystal events; others kept): an event per action, each with the clips named after it;
   the crystal has no fall clips and falls with its step ones, as vanilla blocks do);
 - loot tables (each drops itself), recipes (polished ice from packed ice, ice bricks from polished ice, chiseled ice
   from ice bricks; stonecutting from packed ice or polished ice), the block tag eternalreturn:ice_blocks (the pickaxe's,
@@ -71,7 +71,10 @@ def main():
                                                           'firstperson_righthand': {'rotation': [0, 100, 0], 'translation': [0, -2, 0], 'scale': [0.9, 0.9, 0.9]}}})
 
     # Sounds: each action's event lists that action's clips. Subtitles: vanilla's generic block ones, and the chime's own.
-    sounds = {}
+    # sounds.json is shared (tools/wind/build_wind.py adds the wind's): keep the other events.
+    sounds_file = os.path.join(RES, 'assets', NS, 'sounds.json')
+    sounds = {k: v for k, v in (json.load(open(sounds_file, encoding='utf-8')) if os.path.exists(sounds_file) else {}).items()
+              if not k.startswith(('block.icicle.', 'block.ice_crystal.'))}
     for block in ('icicle', 'ice_crystal'):
         src = os.path.join(ROOT, 'tools', 'ice', 'sounds', block)
         dst = os.path.join(RES, 'assets', NS, 'sounds', 'block', block)

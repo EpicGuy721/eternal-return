@@ -9,6 +9,7 @@
 		"BeaconLevelTwoButtonMixin",
 		"BeaconScreenMixin",
 		"BlizzardFogMixin",
+		"LeafWindMixin",
 		"BiomeColorsTintMixin",
 		"EatingSwingRenderMixin",
 		"SubtleCloudHitboxMixin",

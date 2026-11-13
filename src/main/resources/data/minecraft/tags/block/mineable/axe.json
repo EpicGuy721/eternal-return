@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "#eternalreturn:troughs",
-    "#eternalreturn:cave_mushroom_blocks"
+    "#eternalreturn:cave_mushroom_blocks",
+    "eternalreturn:windmill"
   ]
 }
