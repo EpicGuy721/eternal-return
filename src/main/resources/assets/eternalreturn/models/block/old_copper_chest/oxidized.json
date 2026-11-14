@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "minecraft:block/oxidized_copper",
+    "down": "minecraft:block/oxidized_copper",
+    "up": "minecraft:block/oxidized_copper",
+    "north": "minecraft:block/oxidized_copper_chest_front",
+    "south": "minecraft:block/oxidized_copper_chest_side",
+    "east": "minecraft:block/oxidized_copper_chest_side",
+    "west": "minecraft:block/oxidized_copper_chest_side"
+  }
+}

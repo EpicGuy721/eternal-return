@@ -52,6 +52,32 @@ public final class ShaderOreFaces {
 		return id.getNamespace().equals("eternalreturn") && id.getPath().startsWith("block/ore_overlay/");
 	}
 
+	/** The active pack's id for snow layers (0 when it has none), set as Iris reads the pack's block ids. */
+	private static volatile int snowId;
+
+	public static void setSnowId(int id) {
+		snowId = id;
+	}
+
+	public static int snowId() {
+		return snowId;
+	}
+
+	/**
+	 * Whether a face of a snowy block is its snow (vanilla's snow texture or this mod's snow drip, SnowModels): a pack such
+	 * as Complementary waves a plant's every face, so the snow logged in a plant got the plant's id and waved with it.
+	 */
+	public static boolean isSnow(Sprite sprite) {
+		if (sprite == null) {
+			return false;
+		}
+		Identifier id = sprite.getContents().getId();
+		return id.equals(SNOW) || id.equals(SNOW_DRIP);
+	}
+
+	private static final Identifier SNOW = Identifier.ofVanilla("block/snow");
+	private static final Identifier SNOW_DRIP = Identifier.of("eternalreturn", "block/snow_drip");
+
 	/** Faces written from now on get this shader id (Iris's VertexEncoderInterface.overrideBlock). */
 	public static void override(Object renderer, int id) {
 		call(renderer, true, id);

@@ -35,6 +35,8 @@ public class EternalReturnClient implements ClientModInitializer {
 		FlowerModels.register();
 		// After SlabModels: the snow is drawn on a vertical slab as turned.
 		SnowModels.register();
+		// Vanilla Backport's copper chests as full blocks when Nostalgic Tweaks draws them the old way (optional mods).
+		OldCopperChests.register();
 		ClientSnow.register();
 		GaleStepClient.register();
 		SpearClient.register();

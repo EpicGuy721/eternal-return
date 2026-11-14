@@ -37,6 +37,8 @@ public class EternalReturn implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		EternalReturnConfig.load();
+		// Vanilla Backport (optional): its items that can't be had here left out of the creative menu.
+		com.eternalreturn.compat.VanillaBackportCompat.register();
 		ModEntities.register();
 		com.eternalreturn.items.Gems.register();
 		com.eternalreturn.worldgen.ores.OreBonuses.register();

@@ -1,5 +1,5 @@
 {
-  "_comment": "Foliage patches in Eternal Return worlds (FoliagePatches): a biome family or biome id to its entries, each a block and how many patches a chunk has (per_chunk, a fraction is a chance of one; tries: spots tried in a patch, default 10 for flowerbeds, 10 short dry grass, 5 tall dry grass, 3 others; floor: a block tag the ground must be in), or for the cactus flower the chance each cactus top flowers. Meant as accents, used sparingly: dry grass only on sand. Peaks, edges and rivers take their base's. Personality rolls make each patch of land have 0.4 to 1.6 times as much. Hand-written; tune freely.",
+  "_comment": "Foliage patches in Eternal Return worlds (FoliagePatches): a biome family or biome id to its entries, each a block and how many patches a chunk has (per_chunk, a fraction is a chance of one; tries: spots tried in a patch, default 10 for flowerbeds, 10 short dry grass, 5 tall dry grass, 3 others; floor: a block tag the ground must be in), or for the cactus flower the chance each cactus top flowers. Meant as accents, used sparingly: dry grass only on sand. Peaks, edges and rivers take their base's. Personality rolls make each patch of land have 0.4 to 1.6 times as much. \"optional\": true marks another mod's block (Vanilla Backport's minecraft:wildflowers, named bushy wildflowers), skipped quietly when that mod is missing. Hand-written; tune freely.",
   "biomes": {
     "moderner_beta:late_beta_plains": [
       {
@@ -23,6 +23,11 @@
       {
         "block": "eternalreturn:clovers",
         "per_chunk": 0.15
+      },
+      {
+        "block": "minecraft:wildflowers",
+        "per_chunk": 0.15,
+        "optional": true
       }
     ],
     "eternalreturn:dark_meadow": [
@@ -61,12 +66,22 @@
       {
         "block": "eternalreturn:bush",
         "per_chunk": 0.1
+      },
+      {
+        "block": "minecraft:wildflowers",
+        "per_chunk": 0.15,
+        "optional": true
       }
     ],
     "eternalreturn:poplar_grove": [
       {
         "block": "eternalreturn:cheery_wildflowers",
         "per_chunk": 0.2
+      },
+      {
+        "block": "minecraft:wildflowers",
+        "per_chunk": 0.15,
+        "optional": true
       }
     ],
     "minecraft:dark_forest": [
