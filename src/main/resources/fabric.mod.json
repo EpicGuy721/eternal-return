@@ -39,6 +39,10 @@
 		{
 			"config": "eternalreturn.vanillabackport.mixins.json",
 			"environment": "client"
+		},
+		{
+			"config": "eternalreturn.betterblockentities.mixins.json",
+			"environment": "client"
 		}
 	],
 	"depends": {
