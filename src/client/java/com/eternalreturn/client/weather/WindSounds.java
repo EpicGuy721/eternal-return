@@ -15,8 +15,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
 /**
- * The wind heard (weather.windSounds): a breeze that swells with the wind, a howl over it when the wind is strong (in a
- * storm, high up, in a blizzard), and gusts that come from upwind as the wind picks up. All quieter where the camera is
+ * The wind heard (weather.windSounds), kept quiet and occasional: a soft breeze that rises and falls with the gusts once
+ * the wind is up (none in calm weather), a howl over it only when the wind is strong (in a storm, high up, in a
+ * blizzard), and now and then a gust from upwind as a strong one picks up. All quieter where the camera is
  * sheltered (indoors, in woods, behind a wall, underground) and under water, at the Weather volume. The clips are made
  * by tools/wind/build_wind.py.
  */
@@ -43,21 +44,24 @@ public final class WindSounds {
 		float shelter = WindClient.exposure() * (client.player != null && client.player.isSubmergedInWater() ? 0.2F : 1.0F);
 		float level = WindClient.level();
 		float gust = Wind.gust(world, 1.0F);
-		breezeVolume = on ? MathHelper.clamp((level - 0.05F) * 1.4F, 0.0F, 0.6F) * shelter : 0.0F;
-		howlVolume = on ? MathHelper.clamp((level - 0.5F) * 1.6F, 0.0F, 0.7F) * shelter : 0.0F;
+		// The breeze only once the wind is properly up, and then mostly in its gusts (silent in the lulls between); the howl
+		// only in real storms. Both kept low: they're a background to the game's own sounds, not over them.
+		float swell = MathHelper.clamp((gust - 0.95F) / 0.6F, 0.0F, 1.0F);
+		breezeVolume = on ? MathHelper.clamp((level - 0.3F) * 0.5F, 0.0F, 0.15F) * swell * shelter : 0.0F;
+		howlVolume = on ? MathHelper.clamp((level - 0.75F) * 0.8F, 0.0F, 0.2F) * shelter : 0.0F;
 		breeze = keep(client, breeze, BREEZE, breezeVolume, 0.9F + 0.15F * (gust - 1.0F));
 		howl = keep(client, howl, HOWL, howlVolume, 0.85F + 0.2F * level);
 		// A gust picking up, where the wind is up and the camera is in it: heard from upwind.
 		if (gustCooldown > 0) {
 			gustCooldown--;
-		} else if (on && gust > 1.45F && lastGust <= 1.45F && level * shelter > 0.2F) {
+		} else if (on && gust > 1.6F && lastGust <= 1.6F && level * shelter > 0.35F) {
 			Vec3d at = client.gameRenderer.getCamera().getPos();
 			float from = WindClient.angle() + MathHelper.PI;
 			double x = at.x + MathHelper.cos(from) * 6.0;
 			double z = at.z + MathHelper.sin(from) * 6.0;
 			client.getSoundManager().play(new PositionedSoundInstance(GUST, SoundCategory.WEATHER,
-					MathHelper.clamp(level * shelter * 1.2F, 0.15F, 0.9F), 0.85F + RANDOM.nextFloat() * 0.3F, RANDOM, x, at.y + 2.0, z));
-			gustCooldown = 60;
+					MathHelper.clamp(level * shelter * 0.45F, 0.05F, 0.3F), 0.85F + RANDOM.nextFloat() * 0.3F, RANDOM, x, at.y + 2.0, z));
+			gustCooldown = 200 + RANDOM.nextInt(200);
 		}
 		lastGust = gust;
 	}
@@ -102,7 +106,7 @@ public final class WindSounds {
 		@Override
 		public void tick() {
 			this.age++;
-			this.volume += MathHelper.clamp(this.target - this.volume, -0.02F, 0.02F);
+			this.volume += MathHelper.clamp(this.target - this.volume, -0.01F, 0.01F);
 			this.pitch += (this.targetPitch - this.pitch) * 0.05F;
 			if (this.volume <= 0.005F && this.target <= 0.005F && this.age > 20) {
 				this.setDone();

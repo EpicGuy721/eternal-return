@@ -24,7 +24,7 @@ On top of that steady wind (code: `Wind`, the same on the server and in every pl
 
 What follows the wind:
 
-- **Sounds** (`windSounds`): a breeze that swells with the wind, a howl over it when the wind is strong (storms, high places, blizzards), and gusts heard coming from upwind as the wind picks up. All quieter where sheltered and under water, at the Weather volume. The clips are made by `tools/wind/build_wind.py`.
+- **Sounds** (`windSounds`): kept quiet and occasional. No wind is heard in calm weather; once the wind is properly up, a soft breeze rises and falls with its gusts (silent in the lulls), a low howl joins it only when the wind is strong (storms, high places, blizzards), and now and then a strong gust is heard coming from upwind. All quieter where the camera is sheltered (indoors, in woods, behind a wall, underground) and under water, at the Weather volume. The clips are made by `tools/wind/build_wind.py`.
 - **Drifting** (`windDrift`): falling maple leaves and cherry petals drift with it, and Particle Rain's rain, snow and dust blow its way (with Particle Rain installed).
 - **WindLink** (an optional client mod, in the owner's pack): its wind is held to blow the same way, so Euphoria Patches' swaying grass and leaves, Particle Rain and WindLink's own leaves, dust and smoke all go with the storms and clouds (README, compatibility notes).
 - **Wind vane** (crafted from four iron ingots over a smooth stone slab: ` I `, `III`, ` S `): its arrow turns into the wind, swinging a little, more in a strong wind. It gives a redstone signal of 15 when the wind blows the way its base's tongue points (the way its placer faced), less as the wind turns away (about 11 an eighth of a turn off), and 0 from the side, from behind or with no wind.
