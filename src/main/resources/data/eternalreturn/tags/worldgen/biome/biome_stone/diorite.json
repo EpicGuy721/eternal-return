@@ -15,6 +15,10 @@
     {
       "id": "eternalreturn:poplar_grove",
       "required": false
+    },
+    {
+      "id": "eternalreturn:golden_birch_forest",
+      "required": false
     }
   ]
 }

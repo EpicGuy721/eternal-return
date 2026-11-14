@@ -219,6 +219,8 @@
     {
       "id": "moderner_beta:early_release_taiga",
       "required": false
-    }
+    },
+    "eternalreturn:golden_birch_forest",
+    "eternalreturn:red_oak_forest"
   ]
 }

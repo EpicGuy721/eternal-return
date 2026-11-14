@@ -138,6 +138,10 @@
     "base": "minecraft:forest",
     "kind": "sub"
   },
+  "eternalreturn:red_oak_forest": {
+    "base": "minecraft:forest",
+    "kind": "sub"
+  },
   "eternalreturn:spooky_swamp": {
     "base": "moderner_beta:early_release_swampland",
     "kind": "sub"
@@ -161,6 +165,10 @@
     "boulders": 1.0
   },
   "eternalreturn:poplar_grove": {
+    "base": "minecraft:birch_forest",
+    "kind": "sub"
+  },
+  "eternalreturn:golden_birch_forest": {
     "base": "minecraft:birch_forest",
     "kind": "sub"
   },

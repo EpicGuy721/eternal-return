@@ -82,6 +82,10 @@
       "required": false
     },
     {
+      "id": "eternalreturn:golden_birch_forest",
+      "required": false
+    },
+    {
       "id": "eternalreturn:grand_fir_forest",
       "required": false
     },
@@ -159,6 +163,10 @@
     },
     {
       "id": "eternalreturn:pumpkin_plains",
+      "required": false
+    },
+    {
+      "id": "eternalreturn:red_oak_forest",
       "required": false
     },
     {

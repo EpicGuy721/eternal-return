@@ -1,0 +1,31 @@
+{
+  "biomes": [
+    "eternalreturn:red_oak_forest"
+  ],
+  "saplings": {
+    "minecraft:oak_sapling": {
+      "trees": [
+        {
+          "weight": 4,
+          "tree": "eternalreturn:tree/red_oak"
+        },
+        {
+          "weight": 2,
+          "tree": "eternalreturn:tree/great_red_oak"
+        },
+        {
+          "weight": 1,
+          "tree": "eternalreturn:tree/low_red_oak"
+        }
+      ]
+    },
+    "minecraft:birch_sapling": {
+      "trees": [
+        {
+          "weight": 1,
+          "tree": "eternalreturn:tree/golden_slim_birch"
+        }
+      ]
+    }
+  }
+}

@@ -123,6 +123,8 @@ CHERRY = (log('minecraft:cherry_log'), leaves('minecraft:cherry_leaves'))
 MAPLE = (log(f'{NS}:maple_log'), leaves(f'{NS}:maple_leaves'))
 AZALEA = (log(f'{NS}:azalea_log'), leaves('minecraft:azalea_leaves', 'minecraft:flowering_azalea_leaves'))
 PALE_OAK_COLOURS = ['red', 'orange', 'yellow']
+GOLDEN_BIRCH = (log('minecraft:birch_log'), leaves(f'{NS}:golden_birch_leaves'))
+RED_OAK = (log('minecraft:oak_log'), leaves(f'{NS}:red_oak_leaves'))
 
 # name -> (real tree it follows, configured feature). Mega trees grow from four saplings in a square.
 SPECIES = {
@@ -140,6 +142,15 @@ SPECIES = {
                   tree(*OAK, bending(2, 1, 1, 2, 1), blob(2, 3, 1), size(1, 0, 1))),
     'shrub_oak': ('Shrub oak: a knee-high thicket of oak on a single short stem',
                   tree(*OAK, straight(1), bush(2), size(0, 0, 0))),
+    # Red oak forest: oaks in scarlet autumn leaves
+    'red_oak': ('Red oak: a straight trunk under a big round crown of scarlet leaves',
+                tree(*RED_OAK, straight(5, 2, 1), blob(3, 3), size(1, 0, 2))),
+    'great_red_oak': ('Great red oak: an old oak, a tall branching trunk under a great spreading scarlet crown',
+                      tree(*RED_OAK, {'type': 'minecraft:fancy_trunk_placer', 'base_height': 6, 'height_rand_a': 6, 'height_rand_b': 2},
+                           {'type': 'minecraft:fancy_foliage_placer', 'radius': 3, 'offset': 4, 'height': 4},
+                           {'type': 'minecraft:two_layers_feature_size', 'limit': 0, 'lower_size': 0, 'upper_size': 0, 'min_clipped_height': 4})),
+    'low_red_oak': ('Low red oak: a short stout trunk under a wide, low scarlet crown',
+                    tree(*RED_OAK, straight(4, 1), blob(3, 3), size(1, 0, 2))),
     # Spruce
     'grand_fir': ('Grand fir: a tall, dense, broad cone of a tree',
                   tree(*SPRUCE, straight(10, 3, 2), spruce_foliage(uniform(3, 4), uniform(0, 1), uniform(1, 2)), size(2, 0, 3))),
@@ -160,6 +171,11 @@ SPECIES = {
                tree(*BIRCH, straight(9, 3), spruce_foliage(1, uniform(0, 1), uniform(2, 3)), size(2, 0, 1))),
     'weeping_birch': ('Silver birch: a light crown with long hanging twigs',
                       tree(*BIRCH, straight(6, 2), cherry_foliage(3, 5, 0.45, 0.5), size(1, 0, 2))),
+    # Golden birch forest: birches shaped like the alps' firs (a cone, a slim spire), in golden autumn leaves
+    'golden_spire_birch': ('Golden spire birch: a white trunk under a tall, broad cone of golden leaves, shaped like a fir',
+                           tree(*GOLDEN_BIRCH, straight(9, 3, 1), spruce_foliage(uniform(2, 3), uniform(0, 1), uniform(1, 2)), size(2, 0, 2))),
+    'golden_slim_birch': ('Golden slim birch: a narrow spire of golden leaves on a tall white trunk',
+                          tree(*GOLDEN_BIRCH, straight(8, 3), spruce_foliage(uniform(1, 2), uniform(0, 1), uniform(2, 3)), size(2, 0, 1))),
     'dwarf_birch': ('Dwarf birch: a knee-high, spreading birch shrub of the tundra',
                     tree(*BIRCH, straight(1), bush(2), size(0, 0, 0))),
     'river_birch': ('River birch: two or three leaning stems from one root, each with its own crown',
@@ -371,13 +387,13 @@ def prune(blocks):
     return {p: b for p, b in blocks.items() if not b.endswith('_leaves') or dist.get(p, 99) <= 6}
 
 
-def larch(seed, height):
-    """Larch (spruce): a straight trunk with open tiers of short level branches, gaps of bare trunk between them,
+def larch(seed, height, wood='minecraft:spruce_log', foliage='minecraft:spruce_leaves'):
+    """Larch (spruce, or the given log and leaves): a straight trunk with open tiers of short level branches, gaps of bare trunk between them,
     the tiers shrinking upward to a thin spire; needles in loose tufts along each branch, the tips drooping."""
     rng = random.Random(seed)
     b = {}
     for y in range(height):
-        b[(0, y, 0)] = 'minecraft:spruce_log'
+        b[(0, y, 0)] = wood
     tier = 3
     while tier < height - 2:
         reach = max(1, round(3.2 * (height - tier) / height + 0.4))
@@ -386,21 +402,21 @@ def larch(seed, height):
                 continue
             length = max(1, reach - rng.randint(0, 1))
             for k in range(1, length + 1):
-                b[(dx * k, tier, dz * k)] = 'minecraft:spruce_log'
+                b[(dx * k, tier, dz * k)] = wood
             for k in range(1, length + 2):
                 for side in (-1, 0, 1):
                     px, pz = dx * k + dz * side, dz * k + dx * side
                     if rng.random() < 0.8:
-                        b.setdefault((px, tier, pz), 'minecraft:spruce_leaves')
+                        b.setdefault((px, tier, pz), foliage)
                     if side == 0 or rng.random() < 0.4:
-                        b.setdefault((px, tier + 1, pz), 'minecraft:spruce_leaves')
-            b.setdefault((dx * (length + 1), tier - 1, dz * (length + 1)), 'minecraft:spruce_leaves')
+                        b.setdefault((px, tier + 1, pz), foliage)
+            b.setdefault((dx * (length + 1), tier - 1, dz * (length + 1)), foliage)
         tier += rng.choice((2, 3))
     for y in range(height - 2, height + 2):
         for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
             if (dx, dz) == (0, 0) or y < height:
-                b.setdefault((dx, y, dz), 'minecraft:spruce_leaves')
-    b[(0, height + 2, 0)] = 'minecraft:spruce_leaves'
+                b.setdefault((dx, y, dz), foliage)
+    b[(0, height + 2, 0)] = foliage
     return prune(b)
 
 
@@ -463,6 +479,10 @@ def column(height, shifts=()):
 TEMPLATES = {
     'larch': ('Larch (spruce): open tiers of short level branches with bare trunk between, drooping tips, a thin spire', lambda: larch(21, 15)),
     'larch_young': ('Young larch (spruce): the same open tiers on a shorter trunk', lambda: larch(22, 11)),
+    'golden_larch_birch': ('Golden tiered birch (birch): open larch-like tiers of level branches on a white trunk, in golden leaves',
+                           lambda: larch(41, 14, 'minecraft:birch_log', f'{NS}:golden_birch_leaves')),
+    'golden_larch_birch_young': ('Young golden tiered birch (birch): the same tiers on a shorter trunk',
+                                 lambda: larch(42, 10, 'minecraft:birch_log', f'{NS}:golden_birch_leaves')),
     'palm': ('Coconut palm (jungle): a tall straight trunk under a knob of frond bases and arching, drooping fronds',
              lambda: palm(31, column(9))),
     'palm_leaning': ('Leaning palm (jungle): a trunk slanting steadily to one side, as palms lean out over a beach',

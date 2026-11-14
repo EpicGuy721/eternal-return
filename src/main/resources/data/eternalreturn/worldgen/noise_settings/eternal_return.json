@@ -19054,6 +19054,7 @@
                   "eternalreturn:taiga_edge",
                   "eternalreturn:heathland",
                   "eternalreturn:webbed_forest",
+                  "eternalreturn:red_oak_forest",
                   "eternalreturn:redwood_forest",
                   "eternalreturn:larch_forest",
                   "eternalreturn:grand_fir_forest",
@@ -19076,7 +19077,8 @@
                   "minecraft:birch_forest",
                   "eternalreturn:birch_forest_peak",
                   "eternalreturn:birch_forest_dry_edge",
-                  "eternalreturn:poplar_grove"
+                  "eternalreturn:poplar_grove",
+                  "eternalreturn:golden_birch_forest"
                 ]
               },
               "then_run": {

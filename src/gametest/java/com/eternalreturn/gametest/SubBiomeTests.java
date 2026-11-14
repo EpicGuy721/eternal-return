@@ -147,7 +147,9 @@ public class SubBiomeTests implements FabricGameTest {
 			Map.entry("eternalreturn:pack_ice_ocean", 3), Map.entry("eternalreturn:iceberg_ocean", 3), Map.entry("eternalreturn:kelp_forest_ocean", 3),
 			Map.entry("eternalreturn:sea_stacks_ocean", 3),
 			// Batch 2: the plain and lukewarm seas (shallow only; the lagoon in a second round after the archipelago).
-			Map.entry("eternalreturn:seagrass_meadow_ocean", 3), Map.entry("eternalreturn:shoals_ocean", 3), Map.entry("eternalreturn:atoll_ocean", 4));
+			Map.entry("eternalreturn:seagrass_meadow_ocean", 3), Map.entry("eternalreturn:shoals_ocean", 3), Map.entry("eternalreturn:atoll_ocean", 4),
+			// The autumn forests.
+			Map.entry("eternalreturn:golden_birch_forest", 4), Map.entry("eternalreturn:red_oak_forest", 4));
 	// (The mangrove lagoon is only a strip along the shores of its cells, the owner's call: its share of the sea isn't checked.)
 	// Batch 3: the atolls (the deep seas' seamounts, vents and whale falls take parts of four deep seas, scaled down in the
 	// cold and frozen ones, so their share of one parent isn't checked; the blue holes are the sinkholes).
@@ -169,6 +171,8 @@ public class SubBiomeTests implements FabricGameTest {
 			Map.entry("eternalreturn:redwood_forest", List.of(new Sign("minecraft:podzol", 200), new Sign("minecraft:spruce_log", 100))),
 			Map.entry("eternalreturn:larch_forest", List.of(new Sign("minecraft:spruce_log", 60))),
 			Map.entry("eternalreturn:grand_fir_forest", List.of(new Sign("minecraft:spruce_log", 60))),
+			Map.entry("eternalreturn:golden_birch_forest", List.of(new Sign("eternalreturn:golden_birch_leaves", 150), new Sign("minecraft:sunflower", 4))),
+			Map.entry("eternalreturn:red_oak_forest", List.of(new Sign("eternalreturn:red_oak_leaves", 200))),
 			Map.entry("eternalreturn:poplar_grove", List.of(new Sign("minecraft:birch_log", 40), new Sign("eternalreturn:pale_oak_log", 10))),
 			Map.entry("eternalreturn:black_spruce_forest", List.of(new Sign("minecraft:spruce_log", 30))),
 			Map.entry("eternalreturn:palm_beach", List.of(new Sign("minecraft:jungle_log", 4))),

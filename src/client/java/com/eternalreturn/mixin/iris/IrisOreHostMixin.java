@@ -44,6 +44,9 @@ public abstract class IrisOreHostMixin {
 		eternalreturn$copyIds(ids, copy, eternalreturn$block("ruby_ore"), Blocks.REDSTONE_ORE);
 		eternalreturn$copyIds(ids, copy, eternalreturn$block("sapphire_ore"), Blocks.LAPIS_ORE);
 		eternalreturn$copyIds(ids, copy, eternalreturn$block("nether_ruby_ore"), Blocks.REDSTONE_ORE);
+		// Autumn leaves sway and shade as the pack's birch and oak leaves do.
+		eternalreturn$copyIds(ids, copy, eternalreturn$block("golden_birch_leaves"), Blocks.BIRCH_LEAVES);
+		eternalreturn$copyIds(ids, copy, eternalreturn$block("red_oak_leaves"), Blocks.OAK_LEAVES);
 		if (eternalreturn$packName().contains("Complementary")) {
 			// Complementary picks a glowing ore's pixels by colour, and rubies and sapphires fail vanilla ores' tests (the pale
 			// ruby highlights fail redstone's, every sapphire pixel lapis's: red equals green): they take its red and blue

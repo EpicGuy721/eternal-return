@@ -235,6 +235,8 @@
     {
       "id": "minecraft:lukewarm_ocean",
       "required": false
-    }
+    },
+    "eternalreturn:golden_birch_forest",
+    "eternalreturn:red_oak_forest"
   ]
 }

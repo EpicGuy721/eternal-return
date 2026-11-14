@@ -46,6 +46,10 @@
       "required": false
     },
     {
+      "id": "eternalreturn:red_oak_forest",
+      "required": false
+    },
+    {
       "id": "eternalreturn:redwood_forest",
       "required": false
     },

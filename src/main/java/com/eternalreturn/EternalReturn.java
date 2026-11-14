@@ -104,6 +104,7 @@ public class EternalReturn implements ModInitializer {
 		com.eternalreturn.blocks.WindBlocks.register();
 		com.eternalreturn.blocks.CactusArms.register();
 		com.eternalreturn.blocks.Foliage.register();
+		com.eternalreturn.blocks.AutumnLeaves.register();
 		com.eternalreturn.blocks.Geysers.register();
 		com.eternalreturn.blocks.StoneDripstones.register();
 		com.eternalreturn.blocks.CaveMushrooms.register();

@@ -62,6 +62,14 @@ public class EternalReturnClient implements ClientModInitializer {
 				com.eternalreturn.blocks.Foliage.flowerbeds().toArray(net.minecraft.block.Block[]::new));
 		net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, tintIndex) -> tintIndex == 0
 				? 0xFF000000 | net.minecraft.world.biome.GrassColors.getColor(0.5, 1.0) : -1, com.eternalreturn.blocks.Foliage.BUSH);
+		// Autumn leaves (AutumnLeaves): vanilla's birch and oak leaf textures tinted gold and red, cutout like vanilla's leaves.
+		net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlocks(net.minecraft.client.render.RenderLayer.getCutoutMipped(),
+				com.eternalreturn.blocks.AutumnLeaves.all().toArray(Block[]::new));
+		net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) ->
+				com.eternalreturn.blocks.AutumnLeaves.colour(state.getBlock(), pos), com.eternalreturn.blocks.AutumnLeaves.all().toArray(Block[]::new));
+		net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, tintIndex) -> 0xFF000000
+				| com.eternalreturn.blocks.AutumnLeaves.colour(((net.minecraft.item.BlockItem) stack.getItem()).getBlock(), null),
+				com.eternalreturn.blocks.AutumnLeaves.all().toArray(Block[]::new));
 		// Stone dripstone and the cave mushrooms: cutout too; the mushroom gas is drawn only by its particles.
 		com.eternalreturn.blocks.StoneDripstones.all().values().forEach(block -> net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(block,
 				net.minecraft.client.render.RenderLayer.getCutout()));

@@ -1,0 +1,27 @@
+{
+  "biomes": [
+    "eternalreturn:golden_birch_forest"
+  ],
+  "saplings": {
+    "minecraft:birch_sapling": {
+      "trees": [
+        {
+          "weight": 3,
+          "tree": "eternalreturn:tree/golden_spire_birch"
+        },
+        {
+          "weight": 2,
+          "template": "eternalreturn:tree/golden_larch_birch"
+        },
+        {
+          "weight": 1,
+          "template": "eternalreturn:tree/golden_larch_birch_young"
+        },
+        {
+          "weight": 2,
+          "tree": "eternalreturn:tree/golden_slim_birch"
+        }
+      ]
+    }
+  }
+}

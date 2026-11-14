@@ -663,5 +663,9 @@
 	"block.eternalreturn.wind_vane": "Wind Vane",
 	"block.eternalreturn.windmill": "Windmill",
 	"subtitles.eternalreturn.ambient.wind.howl": "Wind howls",
-	"subtitles.eternalreturn.ambient.wind.gust": "Wind gusts"
+	"subtitles.eternalreturn.ambient.wind.gust": "Wind gusts",
+	"block.eternalreturn.golden_birch_leaves": "Golden Birch Leaves",
+	"block.eternalreturn.red_oak_leaves": "Red Oak Leaves",
+	"biome.eternalreturn.red_oak_forest": "Red Oak Forest",
+	"biome.eternalreturn.golden_birch_forest": "Golden Birch Forest"
 }

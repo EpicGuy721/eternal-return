@@ -34,7 +34,15 @@
       "required": false
     },
     {
+      "id": "eternalreturn:golden_birch_forest",
+      "required": false
+    },
+    {
       "id": "eternalreturn:poplar_grove",
+      "required": false
+    },
+    {
+      "id": "eternalreturn:red_oak_forest",
       "required": false
     },
     {

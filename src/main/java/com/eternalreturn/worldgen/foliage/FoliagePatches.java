@@ -61,6 +61,8 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 	private static final int FOLIAGE = 410;
 	/** How far a patch spreads from its middle. */
 	private static final int SPREAD = 4;
+	/** How high up a log an "on": "logs" entry may grow: the ground's layer and the two above it. */
+	private static final int LOG_HEIGHT = 3;
 
 	/** One entry: a block and how many patches a chunk has (or, for the cactus flower, the chance a cactus top flowers). */
 	public record Entry(Block block, float amount, int tries, @org.jetbrains.annotations.Nullable net.minecraft.registry.tag.TagKey<Block> floor,
@@ -186,8 +188,9 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 	}
 
 	/**
-	 * A patch on logs: tries spots around a middle, each in the open air up to six blocks above the ground beside a log
-	 * (a trunk, or a fallen log on the ground), facing out from it, at a random stage of growth.
+	 * A patch on old wood: tries spots around a middle, each in the open air no more than two blocks above the ground
+	 * beside a log (a fallen log on the ground, or the foot of a trunk), facing out from it, at a random stage of growth.
+	 * Shelf mushrooms keep to the damp, rotting wood near the ground, not up the trees.
 	 */
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private boolean onLogs(StructureWorldAccess world, Random random, int x, int z, Entry entry) {
@@ -197,10 +200,10 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 			int px = x + random.nextInt(SPREAD + 1) - random.nextInt(SPREAD + 1);
 			int pz = z + random.nextInt(SPREAD + 1) - random.nextInt(SPREAD + 1);
 			int ground = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, px, pz);
-			// The lowest open spot up this column, up to six blocks above the ground, with a log beside it.
+			// The lowest open spot up this column, up to two blocks above the ground, with a log beside it.
 			BlockPos pos = null;
-			for (int dy = 0; dy < 6 && pos == null; dy++) {
-				BlockPos at = new BlockPos(px, ground + random.nextInt(6 - dy) + dy, pz);
+			for (int dy = 0; dy < LOG_HEIGHT && pos == null; dy++) {
+				BlockPos at = new BlockPos(px, ground + random.nextInt(LOG_HEIGHT - dy) + dy, pz);
 				if (!world.isAir(at)) {
 					continue;
 				}
@@ -236,11 +239,11 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 		return placed;
 	}
 
-	/** Another mod's flowerbed (Vanilla Backport's bushy wildflowers, not a FlowerbedBlock): 1 to 4 flowers, turned at random. */
+	/** Another mod's flowerbed (Vanilla Backport's bushy wildflowers and leaf litter, not FlowerbedBlocks): 1 to 4, turned at random. */
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static BlockState flowerbedLike(BlockState state, Random random) {
 		for (net.minecraft.state.property.Property<?> property : state.getProperties()) {
-			if (property.getName().equals("flower_amount") && property instanceof net.minecraft.state.property.IntProperty amount) {
+			if ((property.getName().equals("flower_amount") || property.getName().equals("segment_amount")) && property instanceof net.minecraft.state.property.IntProperty amount) {
 				int max = amount.getValues().stream().mapToInt(Integer::intValue).max().orElse(1);
 				state = state.with(amount, 1 + random.nextInt(max));
 			} else if (property.getName().equals("facing") && property.getValues().contains(Direction.NORTH)) {

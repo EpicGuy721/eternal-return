@@ -30,6 +30,12 @@
       "fallen_log",
       "mushroom_ring"
     ],
+    "eternalreturn:red_oak_forest": [
+      "fallen_log:minecraft:oak_log",
+      "mushroom_ring",
+      "mossy_boulders",
+      "podzol_patch"
+    ],
     "minecraft:birch_forest": [
       "fallen_log",
       "mushroom_ring",
@@ -39,6 +45,11 @@
       "fallen_log",
       "flower_pocket",
       "pond"
+    ],
+    "eternalreturn:golden_birch_forest": [
+      "fallen_log:minecraft:birch_log",
+      "pumpkin_cluster",
+      "flower_pocket"
     ],
     "minecraft:dark_forest": [
       "mushroom_ring",
