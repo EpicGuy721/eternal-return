@@ -173,6 +173,23 @@ public final class ChunkCarver {
 	}
 
 	/**
+	 * Carves one column of this chunk from y0 to y1 (inclusive) with the per-block water rule: a block next to water (or
+	 * lava above the lava level) is left standing. For shapes worked out column by column (the underground rivers).
+	 */
+	public boolean carveColumn(int x, int z, int y0, int y1) {
+		if (x < this.startX || x > this.startX + 15 || z < this.startZ || z > this.startZ + 15) {
+			return false;
+		}
+		boolean carved = false;
+		for (int by = Math.min(y1, this.maxY); by >= Math.max(y0, this.minY); by--) {
+			if (!this.touchesFluid(x, by, z)) {
+				carved |= this.carveBlock(x, by, z);
+			}
+		}
+		return carved;
+	}
+
+	/**
 	 * Release 1.6.4's check, widened by one block: water, or lava above the lava level, anywhere in the
 	 * box (in this chunk), or open water just across the chunk's edge beside the box.
 	 */

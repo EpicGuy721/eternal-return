@@ -34,6 +34,7 @@
 			"com.eternalreturn.gametest.OceanTests",
 			"com.eternalreturn.gametest.UndergroundBlockTests",
 			"com.eternalreturn.gametest.UndergroundBiomeTests",
+			"com.eternalreturn.gametest.UndergroundWaterTests",
 			"com.eternalreturn.gametest.LandmarkTests",
 			"com.eternalreturn.gametest.ClimateTests",
 			"com.eternalreturn.gametest.OuterEndTests",

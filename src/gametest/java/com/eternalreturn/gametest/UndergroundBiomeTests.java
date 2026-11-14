@@ -193,6 +193,25 @@ public class UndergroundBiomeTests implements FabricGameTest {
 		if (magma.getOrDefault("magma_block", 0) < 100 || magma.getOrDefault("lava", 0) < 10) {
 			problems.add("magma caves hold " + magma.getOrDefault("magma_block", 0) + " magma and " + magma.getOrDefault("lava", 0) + " lava");
 		}
+		// The mossy caves (2026-11-14): under land that isn't snowy, about 1 in 8 of the underground; moss over floors,
+		// walls and ceilings, moss carpet and ferns, mossy cobblestone, vines, glow lichen, small clay pools.
+		double mossy = share(under.biomes, under.underground, "mossy_caves");
+		EternalReturn.LOGGER.info("[underground] mossy caves {}% of the underground under warm land, {} samples under the cold",
+				String.format("%.1f", mossy * 100), frozen.biomes.getOrDefault("eternalreturn:mossy_caves", 0));
+		if (mossy < 0.05 || mossy > 0.25) {
+			problems.add(String.format("mossy caves are %.1f%% of the underground under warm land", mossy * 100));
+		}
+		if (frozen.biomes.getOrDefault("eternalreturn:mossy_caves", 0) > 0) {
+			problems.add("mossy caves under the cold");
+		}
+		Map<String, Integer> moss = under.blocks.getOrDefault("eternalreturn:mossy_caves", Map.of());
+		for (Object[] wanted : new Object[][]{{Blocks.MOSS_BLOCK, 300}, {Blocks.MOSS_CARPET, 30}, {Blocks.MOSSY_COBBLESTONE, 30}, {Blocks.VINE, 10},
+				{Blocks.GLOW_LICHEN, 5}, {Blocks.FERN, 5}, {Blocks.CLAY, 5}}) {
+			String name = Registries.BLOCK.getId((Block) wanted[0]).getPath();
+			if (moss.getOrDefault(name, 0) < (int) wanted[1]) {
+				problems.add("few " + name + " in mossy caves: " + moss.getOrDefault(name, 0));
+			}
+		}
 		int dripstone = under.dripstone + frozen.dripstone;
 		int wrong = under.dripstoneWrong + frozen.dripstoneWrong;
 		if (dripstone < 30 || wrong * 50 > dripstone) {

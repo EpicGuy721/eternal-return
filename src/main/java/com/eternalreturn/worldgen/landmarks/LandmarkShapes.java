@@ -228,15 +228,6 @@ final class LandmarkShapes {
 		this.set(x, y, z, this.nearWater(x, y, z) ? Blocks.OBSIDIAN.getDefaultState() : Blocks.LAVA.getDefaultState());
 	}
 
-	/** An ore of the landmark's stone (the stone's own ore variant), weighted toward the common ores. */
-	private BlockState ore(int x, int y, int z) {
-		double c = this.chance(x, y, z, 7);
-		BlockState vanilla = c < 0.34 ? Blocks.COAL_ORE.getDefaultState() : c < 0.62 ? Blocks.IRON_ORE.getDefaultState()
-				: c < 0.82 ? Blocks.COPPER_ORE.getDefaultState() : c < 0.89 ? Blocks.GOLD_ORE.getDefaultState()
-				: c < 0.95 ? Blocks.REDSTONE_ORE.getDefaultState() : c < 0.985 ? Blocks.LAPIS_ORE.getDefaultState() : Blocks.DIAMOND_ORE.getDefaultState();
-		return OreVariants.variantFor(vanilla, this.stone);
-	}
-
 	// ------------------------------------------------------------------ rock arch
 
 	/**
@@ -385,14 +376,22 @@ final class LandmarkShapes {
 	// ------------------------------------------------------------------ crater
 
 	/**
-	 * A shallow bowl (size: its radius) with bare stone inside and a raised rim of rubble: stone, gravel, cobblestone and
-	 * ores of the local stone, which also show in the bowl's upper walls.
+	 * A shallow bowl (size: its radius) with bare stone inside and a raised rim of rubble (stone, gravel, cobblestone), and
+	 * at its middle the asteroid that made it (worldgen.asteroids): a lumpy ball about a third sunk in the floor, of one ore (iron,
+	 * copper or gold, as the local stone's variant) with that ore's raw blocks through it. The rim held scattered ore until
+	 * the asteroids came (the owner's call, 2026-11-14: the asteroid is the crater's ore now).
 	 */
 	private void crater() {
 		double radius = this.piece.size;
 		double depth = Math.max(4, radius * 0.45);
 		double rimWidth = radius * 0.45;
 		double rimHeight = 2 + radius / 8.0;
+		boolean asteroid = com.eternalreturn.config.EternalReturnConfig.get().worldgen.asteroids;
+		double rockRadius = 2.5 + radius * 0.12;
+		double rockY = this.cy - 1 - Math.round(depth) + 0.5 + rockRadius * 0.4;
+		double kind = this.chance(this.cx, 0, this.cz, 11);
+		BlockState ore = OreVariants.variantFor((kind < 0.45 ? Blocks.IRON_ORE : kind < 0.8 ? Blocks.COPPER_ORE : Blocks.GOLD_ORE).getDefaultState(), this.stone);
+		BlockState raw = (kind < 0.45 ? Blocks.RAW_IRON_BLOCK : kind < 0.8 ? Blocks.RAW_COPPER_BLOCK : Blocks.RAW_GOLD_BLOCK).getDefaultState();
 		for (int x = this.box.getMinX(); x <= this.box.getMaxX(); x++) {
 			for (int z = this.box.getMinZ(); z <= this.box.getMaxZ(); z++) {
 				double dx = x + 0.5 - this.cx;
@@ -411,6 +410,9 @@ final class LandmarkShapes {
 						boolean wall = d > radius * 0.65;
 						this.set(x, y, z, wall ? this.rubble(x, y, z) : this.chance(x, y, z, 1) < 0.25 ? Blocks.GRAVEL.getDefaultState() : this.stone);
 					}
+					if (asteroid) {
+						this.asteroidColumn(x, z, rockY, rockRadius, ore, raw);
+					}
 				} else {
 					int top = ground - 1 + (int) Math.round(rimHeight * (1 - (d - radius) / rimWidth));
 					for (int y = ground - 2; y <= top; y++) {
@@ -423,7 +425,25 @@ final class LandmarkShapes {
 
 	private BlockState rubble(int x, int y, int z) {
 		double c = this.chance(x, y, z, 2);
-		return c < 0.04 ? this.ore(x, y, z) : c < 0.25 ? Blocks.GRAVEL.getDefaultState() : c < 0.33 ? Blocks.COBBLESTONE.getDefaultState() : this.stone;
+		return c < 0.21 ? Blocks.GRAVEL.getDefaultState() : c < 0.29 ? Blocks.COBBLESTONE.getDefaultState() : this.stone;
+	}
+
+	/** One column of the crater's asteroid: a ball of radius about r round (cx, y, cz), lumpy with noise; 6 in 10 ore, a quarter raw blocks, the rest stone. */
+	private void asteroidColumn(int x, int z, double y, double r, BlockState ore, BlockState raw) {
+		double dx = x + 0.5 - this.cx;
+		double dz = z + 0.5 - this.cz;
+		if (dx * dx + dz * dz > (r * 1.3) * (r * 1.3)) {
+			return;
+		}
+		for (int by = (int) Math.floor(y - r * 1.3); by <= (int) Math.ceil(y + r * 1.3); by++) {
+			double dy = by + 0.5 - y;
+			double edge = r * (1 + 0.22 * this.n3(x * 0.35, by * 0.35, z * 0.35));
+			if (dx * dx + dy * dy + dz * dz >= edge * edge) {
+				continue;
+			}
+			double c = this.chance(x, by, z, 12);
+			this.set(x, by, z, c < 0.6 ? ore : c < 0.85 ? raw : this.stone);
+		}
 	}
 
 	// ------------------------------------------------------------------ lava flow

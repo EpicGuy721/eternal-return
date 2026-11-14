@@ -2943,7 +2943,8 @@
         {
           "depth": 0.75,
           "rain": 0.5,
-          "temp": 0.2917
+          "temp": 0.2917,
+          "biome": "eternalreturn:mossy_caves"
         },
         {
           "depth": 0.25,
@@ -2970,7 +2971,8 @@
         {
           "depth": 0.25,
           "rain": 0.5,
-          "temp": 0.7083
+          "temp": 0.7083,
+          "biome": "eternalreturn:mossy_caves"
         },
         {
           "depth": 0.75,

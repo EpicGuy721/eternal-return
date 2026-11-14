@@ -130,7 +130,40 @@ public class CaveSystemCarver extends Carver<CarverConfig> {
 		}
 		current = new ChunkCarver(chunk, mask, state -> state.isIn(config.replaceable), minY, maxY, config.lavaLevel.getY(context), seaLevel, water);
 		CURRENT.set(current);
+		if (generator != null && EternalReturnConfig.get().worldgen.undergroundRivers && EternalReturnConfig.get().worldgen.caves.enabled) {
+			carveRivers(current, generator, context.getNoiseConfig());
+		}
 		return current;
+	}
+
+	/**
+	 * The underground rivers' tunnels in this chunk, before any other cave (the water comes later, CaveWaterFeature): each
+	 * column of a river's tunnel opened from its ledges (or, in the channel, from the water) to its roof, and the head's
+	 * shaft up to just under the bed of the river above it (or to 4 blocks under the ground where there is no water over it).
+	 */
+	private static void carveRivers(ChunkCarver target, NoiseChunkGenerator generator, net.minecraft.world.gen.noise.NoiseConfig noiseConfig) {
+		int x0 = target.startX();
+		int z0 = target.startZ();
+		Chunk chunk = target.chunk();
+		for (UndergroundRivers.River river : UndergroundRivers.near(noiseConfig, generator.getBiomeSource(), x0, z0, x0 + 15, z0 + 15)) {
+			int[] candidates = UndergroundRivers.candidates(river, x0, z0, x0 + 15, z0 + 15);
+			for (int x = x0; x < x0 + 16; x++) {
+				for (int z = z0; z < z0 + 16; z++) {
+					if (candidates.length > 0) {
+						UndergroundRivers.Spot spot = UndergroundRivers.spot(river, candidates, x, z);
+						if (spot != null) {
+							int[] span = UndergroundRivers.span(river, spot);
+							target.carveColumn(x, z, span[0], span[1]);
+						}
+					}
+					if (UndergroundRivers.inShaft(river, x, z)) {
+						int floorTop = chunk.sampleHeightmap(Heightmap.Type.OCEAN_FLOOR_WG, x & 15, z & 15) + 1;
+						boolean wet = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE_WG, x & 15, z & 15) + 1 > floorTop;
+						target.carveColumn(x, z, river.bed()[0] + 1, wet ? floorTop - 1 : floorTop - 5);
+					}
+				}
+			}
+		}
 	}
 
 	/** Distance from x to the nearest block of the 16 starting at start. */

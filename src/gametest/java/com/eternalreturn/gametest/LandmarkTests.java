@@ -157,9 +157,21 @@ public class LandmarkTests implements FabricGameTest {
 							bowl++;
 						}
 					}
-					int ores = count(world, centre, piece.size * 3 / 2 + 2, 12, 8, s -> s.getBlock().getTranslationKey().contains("ore"));
-					what = bowl + " open blocks in the bowl, " + ores + " ores";
-					ok = bowl >= 20 && ores >= 3;
+					// The asteroid a third sunk in the middle of its floor (2026-11-14): one ore and that ore's raw blocks (natural
+					// ore in the rock round it may add a few of another kind). The rim's rubble holds no ore any more.
+					java.util.Map<String, Integer> asteroidKinds = new java.util.TreeMap<>();
+					BlockPos rock = centre.down(1 + (int) Math.round(Math.max(4, piece.size * 0.45)));
+					for (BlockPos p : BlockPos.iterate(rock.add(-7, -7, -7), rock.add(7, 10, 7))) {
+						String path = net.minecraft.registry.Registries.BLOCK.getId(world.getBlockState(p).getBlock()).getPath();
+						if (path.contains("_ore") || path.startsWith("raw_")) {
+							asteroidKinds.merge(path.contains("iron") ? "iron" : path.contains("copper") ? "copper" : path.contains("gold") ? "gold" : path, 1, Integer::sum);
+						}
+					}
+					int all = asteroidKinds.values().stream().mapToInt(Integer::intValue).sum();
+					int main = asteroidKinds.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+					int raw = count(world, rock, 7, 7, 10, s -> net.minecraft.registry.Registries.BLOCK.getId(s.getBlock()).getPath().startsWith("raw_"));
+					what = bowl + " open blocks in the bowl, asteroid " + asteroidKinds + " (" + raw + " raw blocks)";
+					ok = bowl >= 20 && main >= 40 && main * 10 >= all * 8 && raw >= 8;
 				}
 				case "islets" -> {
 					// Land above the sea: grass and sand beaches.
