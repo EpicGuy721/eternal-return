@@ -89,6 +89,7 @@
 			"com.eternalreturn.gametest.SpearTests",
 			"com.eternalreturn.gametest.SystemTests",
 			"com.eternalreturn.gametest.WeatherTests",
+			"com.eternalreturn.gametest.WindTests",
 			"com.eternalreturn.gametest.BirdTests",
 			"com.eternalreturn.gametest.FishSchoolTests",
 			"com.eternalreturn.gametest.SlabTests",

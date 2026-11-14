@@ -43,6 +43,7 @@ public class EternalReturnClient implements ClientModInitializer {
 		SwimKeyClient.register();
 		DamageNumbers.register();
 		com.eternalreturn.client.weather.ClientWeather.register();
+		com.eternalreturn.client.weather.WindClient.register();
 		com.eternalreturn.client.climate.ClientFog.register();
 		com.eternalreturn.client.personality.ClientPersonality.register();
 		// Icicles and ice crystals: cross models with see-through pixels.

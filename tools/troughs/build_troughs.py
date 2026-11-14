@@ -13,7 +13,7 @@ Writes (all under src/main/resources):
 - textures trough_carrots and trough_seeds: piles of carrots and of seeds, drawn in the colours of vanilla's carrot
   and wheat seeds icons;
 - loot tables (the trough drops itself), recipes (five of the wood's slabs in a U: a trough), the tags
-  eternalreturn:troughs (blocks and items), and minecraft:mineable/axe (#eternalreturn:troughs).
+  eternalreturn:troughs (blocks and items), and minecraft:mineable/axe (#eternalreturn:troughs, and the cave mushroom blocks' tag and the windmill).
 
 Do not hand-edit the generated files; change this script and rerun it.
 """
@@ -179,7 +179,7 @@ def main():
     write_json(f'data/{NS}/tags/block/troughs.json', {'values': troughs})
     write_json(f'data/{NS}/tags/item/troughs.json', {'values': troughs})
     # The cave mushrooms' cap blocks (tools/mushrooms/build_mushrooms.py) share this vanilla tag.
-    write_json('data/minecraft/tags/block/mineable/axe.json', {'replace': False, 'values': [f'#{NS}:troughs', f'#{NS}:cave_mushroom_blocks']})
+    write_json('data/minecraft/tags/block/mineable/axe.json', {'replace': False, 'values': [f'#{NS}:troughs', f'#{NS}:cave_mushroom_blocks', f'{NS}:windmill']})
 
 
 if __name__ == '__main__':

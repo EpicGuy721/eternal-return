@@ -37,6 +37,18 @@ public class ParticleRainMixinPlugin implements IMixinConfigPlugin {
 		if (!FabricLoader.getInstance().isModLoaded("particlerain")) {
 			return false;
 		}
+		if (mixinClassName.endsWith("ParticleRainWindMixin")) {
+			// Its wind comes from ParticleRain.getWind(x, y, z); without it, its particles keep their own wind.
+			try {
+				ClassNode node = MixinService.getService().getBytecodeProvider().getClassNode(targetClassName);
+				if (node.methods.stream().anyMatch(method -> method.name.equals("getWind") && method.desc.equals("(DDD)Lorg/joml/Vector3f;"))) {
+					return true;
+				}
+			} catch (Exception ignored) {
+			}
+			LOGGER.warn("Eternal Return: Particle Rain has changed (no ParticleRain.getWind), so its rain and snow keep their own wind.");
+			return false;
+		}
 		int calls = 0;
 		try {
 			ClassNode node = MixinService.getService().getBytecodeProvider().getClassNode(targetClassName);

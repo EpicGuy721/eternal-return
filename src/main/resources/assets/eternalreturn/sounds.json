@@ -140,5 +140,24 @@
       "eternalreturn:block/ice_crystal/ambient19",
       "eternalreturn:block/ice_crystal/ambient20"
     ]
+  },
+  "ambient.wind.breeze": {
+    "sounds": [
+      "eternalreturn:ambient/wind/breeze"
+    ]
+  },
+  "ambient.wind.howl": {
+    "subtitle": "subtitles.eternalreturn.ambient.wind.howl",
+    "sounds": [
+      "eternalreturn:ambient/wind/howl"
+    ]
+  },
+  "ambient.wind.gust": {
+    "subtitle": "subtitles.eternalreturn.ambient.wind.gust",
+    "sounds": [
+      "eternalreturn:ambient/wind/gust1",
+      "eternalreturn:ambient/wind/gust2",
+      "eternalreturn:ambient/wind/gust3"
+    ]
   }
 }

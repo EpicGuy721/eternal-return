@@ -101,6 +101,7 @@ public class EternalReturn implements ModInitializer {
 		WorldgenFeatures.register();
 		HardenedBlocks.register();
 		com.eternalreturn.blocks.IceBlocks.register();
+		com.eternalreturn.blocks.WindBlocks.register();
 		com.eternalreturn.blocks.CactusArms.register();
 		com.eternalreturn.blocks.Foliage.register();
 		com.eternalreturn.blocks.Geysers.register();

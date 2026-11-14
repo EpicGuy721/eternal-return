@@ -373,6 +373,10 @@ dependencies {
 	compatMods "maven.modrinth:iris:${project.iris_version}"
 	// Rain and snow as particles (README, compatibility notes: storms decide where they fall).
 	compatMods "maven.modrinth:particle-rain:${project.particle_rain_version}"
+	// One wind for the shader pack's swaying grass and leaves, Particle Rain and blowing leaves and dust (README, compatibility
+	// notes: WindLinkCompat holds its wind to this mod's), and PlunderEngine, the library it needs.
+	compatMods "maven.modrinth:windlink:${project.windlink_version}"
+	compatMods "maven.modrinth:plunderengine:${project.plunderengine_version}"
 	// Small blocks sharing one space (README, compatibility notes: this mod keeps its own mixed slabs).
 	compatMods "maven.modrinth:olafs-relatively-placed-blocks:${project.relative_blocks_version}"
 	// Hostile mobs dig out of the ground when they spawn (README, compatibility notes: this mod's zombies, skeletons and spiders too).
