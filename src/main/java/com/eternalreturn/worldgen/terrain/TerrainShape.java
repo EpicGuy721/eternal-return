@@ -13,9 +13,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Reshapes Eternal Return terrain where Moderner Beta works out each terrain column's height (its depth
@@ -59,6 +57,8 @@ public final class TerrainShape {
 	 * the first 1,024, each one a blue hole).
 	 */
 	public static final int SINKHOLE_CELL = 324;
+	/** The widest a sinkhole is planned (plannedSinkhole: 42 to this). */
+	static final int MAX_SINKHOLE_RADIUS = 58;
 	public static final double SINKHOLE_CHANCE = 0.35;
 	/** Most sinkholes are in the sea: one planned on land is kept only this often (never on a river or beach). */
 	public static final double SINKHOLE_LAND_CHANCE = 0.2;
@@ -84,18 +84,11 @@ public final class TerrainShape {
 		/** Whether biomeAt takes (x, y, z), a biome provider's, rather than a chunk provider's (x, z). */
 		final boolean threeArgs;
 		final SimplexNoiseSampler noise;
-		final Map<Long, float[]> regions = new LinkedHashMap<>(64, 0.75F, true) {
-			@Override
-			protected boolean removeEldestEntry(Map.Entry<Long, float[]> eldest) {
-				return this.size() > 256;
-			}
-		};
-		final Map<Long, List<Sinkhole>> sinkholes = new LinkedHashMap<>(64, 0.75F, true) {
-			@Override
-			protected boolean removeEldestEntry(Map.Entry<Long, List<Sinkhole>> eldest) {
-				return this.size() > 256;
-			}
-		};
+		// Shared by the world generation threads without locks (CellCache); a region field is 27 KB, so 256 of them.
+		final CellCache<float[]> regions = new CellCache<>(256);
+		final CellCache<List<Sinkhole>> sinkholes = new CellCache<>(1024);
+		// Whether each biome column lies in a blue hole: asked for every block height of every column as chunks generate.
+		final CellCache<Boolean> blueHoles = new CellCache<>(8192);
 		final Object provider;
 
 		private State(Object provider) {
@@ -204,6 +197,22 @@ public final class TerrainShape {
 		return state == null || !state.eternalReturn ? -1 : coastDistance(state, quartX, quartZ);
 	}
 
+	/**
+	 * Whether this biome column (its centre block) lies in a blue hole, within BLUE_HOLE_RIM of a sinkhole's edge; false
+	 * outside an Eternal Return world. Remembered per column, as the biome lookups ask it again for every block height.
+	 */
+	public static boolean inBlueHole(State state, int quartX, int quartZ) {
+		if (state == null || !state.eternalReturn) {
+			return false;
+		}
+		Boolean cached = state.blueHoles.get(quartX, quartZ);
+		if (cached == null) {
+			cached = !Double.isNaN(sinkholeEdgeOffset(state, quartX * 4 + 2, quartZ * 4 + 2));
+			state.blueHoles.put(quartX, quartZ, cached);
+		}
+		return cached;
+	}
+
 	/** How far beyond a sinkhole's edge its blue hole (the biome) reaches: the rim, ringed with coral. */
 	public static final int BLUE_HOLE_RIM = 12;
 
@@ -218,9 +227,17 @@ public final class TerrainShape {
 		}
 		int cellX = Math.floorDiv(blockX, SINKHOLE_CELL);
 		int cellZ = Math.floorDiv(blockZ, SINKHOLE_CELL);
+		// A neighbouring cell's hole can only reach this far into this cell: its centre lies at least 64 blocks inside its own.
+		int reach = (int) Math.ceil(MAX_SINKHOLE_RADIUS * 1.1) + BLUE_HOLE_RIM - 64;
+		int inX = Math.floorMod(blockX, SINKHOLE_CELL);
+		int inZ = Math.floorMod(blockZ, SINKHOLE_CELL);
+		int fromX = inX < reach ? -1 : 0;
+		int toX = inX >= SINKHOLE_CELL - reach ? 1 : 0;
+		int fromZ = inZ < reach ? -1 : 0;
+		int toZ = inZ >= SINKHOLE_CELL - reach ? 1 : 0;
 		double best = Double.NaN;
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
+		for (int dx = fromX; dx <= toX; dx++) {
+			for (int dz = fromZ; dz <= toZ; dz++) {
 				for (Sinkhole hole : sinkholes(state, cellX + dx, cellZ + dz)) {
 					double ox = blockX + 0.5 - hole.x();
 					double oz = blockZ + 0.5 - hole.z();
@@ -315,12 +332,9 @@ public final class TerrainShape {
 	}
 
 	private static float[] region(State state, int regionX, int regionZ) {
-		long key = ((long) regionX << 32) ^ (regionZ & 0xFFFFFFFFL);
-		synchronized (state.regions) {
-			float[] cached = state.regions.get(key);
-			if (cached != null) {
-				return cached;
-			}
+		float[] cached = state.regions.get(regionX, regionZ);
+		if (cached != null) {
+			return cached;
 		}
 		float[] field = new float[GRID * GRID];
 		int originX = regionX * REGION - MARGIN * STEP;
@@ -356,9 +370,7 @@ public final class TerrainShape {
 		for (int i = 0; i < field.length; i++) {
 			field[i] = Math.min(field[i] * blocksPerSample, FAR);
 		}
-		synchronized (state.regions) {
-			state.regions.put(key, field);
-		}
+		state.regions.put(regionX, regionZ, field);
 		return field;
 	}
 
@@ -373,19 +385,16 @@ public final class TerrainShape {
 		int margin = 64;
 		int x = cellX * SINKHOLE_CELL + margin + random.nextInt(SINKHOLE_CELL - 2 * margin);
 		int z = cellZ * SINKHOLE_CELL + margin + random.nextInt(SINKHOLE_CELL - 2 * margin);
-		int radius = 42 + random.nextInt(17);
+		int radius = 42 + random.nextInt(MAX_SINKHOLE_RADIUS - 42 + 1);
 		long seed = random.nextLong();
 		return new Sinkhole(x, z, radius, seed, random.nextDouble() < SINKHOLE_LAND_CHANCE);
 	}
 
 	/** The sinkholes of a cell: in the sea, or (onLand) on land, never with their centre on a river or beach. */
 	private static List<Sinkhole> sinkholes(State state, int cellX, int cellZ) {
-		long key = ((long) cellX << 32) ^ (cellZ & 0xFFFFFFFFL);
-		synchronized (state.sinkholes) {
-			List<Sinkhole> cached = state.sinkholes.get(key);
-			if (cached != null) {
-				return cached;
-			}
+		List<Sinkhole> cached = state.sinkholes.get(cellX, cellZ);
+		if (cached != null) {
+			return cached;
 		}
 		List<Sinkhole> found = new ArrayList<>();
 		Sinkhole planned = plannedSinkhole(state.seed, cellX, cellZ);
@@ -395,9 +404,7 @@ public final class TerrainShape {
 				found.add(planned);
 			}
 		}
-		synchronized (state.sinkholes) {
-			state.sinkholes.put(key, found);
-		}
+		state.sinkholes.put(cellX, cellZ, List.copyOf(found));
 		return found;
 	}
 

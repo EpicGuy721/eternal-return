@@ -3,6 +3,10 @@
   "values": [
     "eternalreturn:icicle",
     "#eternalreturn:stone_dripstones",
-    "#eternalreturn:cave_mushrooms"
+    "#eternalreturn:cave_mushrooms",
+    {
+      "id": "minecraft:shelf_mushroom",
+      "required": false
+    }
   ]
 }

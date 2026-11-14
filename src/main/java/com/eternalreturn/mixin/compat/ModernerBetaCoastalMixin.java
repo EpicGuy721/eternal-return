@@ -67,7 +67,7 @@ public abstract class ModernerBetaCoastalMixin implements com.eternalreturn.worl
 		if (!state.eternalReturn()) {
 			return null;
 		}
-		if (!Double.isNaN(TerrainShape.sinkholeEdgeOffset(state, quartX * 4 + 2, quartZ * 4 + 2))) {
+		if (TerrainShape.inBlueHole(state, quartX, quartZ)) {
 			try {
 				return this.getBiomeHolderFromId(BLUE_HOLE);
 			} catch (RuntimeException e) {

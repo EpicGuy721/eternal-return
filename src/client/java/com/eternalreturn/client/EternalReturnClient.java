@@ -26,6 +26,8 @@ public class EternalReturnClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.WEB, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
 		EntityRendererRegistry.register(ModEntities.DYNAMITE, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
 		ForestRendering.register();
+		// Chunk sections drawn while ColorLight (optional) was still lighting them, drawn again once it is done.
+		com.eternalreturn.client.compat.ColorLightRebuilds.register();
 		NewMobRendering.register();
 		HardenedBlockModels.register();
 		OreVariantRendering.register();

@@ -187,6 +187,10 @@ tasks.register("runClientCompat", net.fabricmc.loom.task.prod.ClientProductionRu
 	if (project.hasProperty("hiddenWindow")) {
 		jvmArgs.add("-Deternalreturn.hiddenWindow=true")
 	}
+	// -Pprofile=<file.jfr>: records a Java Flight Recorder profile of the session, for finding what's slow.
+	if (project.hasProperty("profile")) {
+		jvmArgs.add("-XX:StartFlightRecording=filename=" + project.property("profile").toString() + ",settings=profile,dumponexit=true")
+	}
 }
 // -PhiddenWindow (runClient or runClientCompat): the game window stays hidden, for scripted screenshot checks that
 // shouldn't pop up over whatever else is on screen (HiddenWindowMixin).
