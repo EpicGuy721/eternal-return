@@ -1,0 +1,4 @@
+{
+  "_comment": "Read after every language file (TranslationStorageMixin), so these win over other mods: names Eternal Return gives to other mods' blocks and items.",
+  "block.minecraft.wildflowers": "Bushy Wildflowers"
+}

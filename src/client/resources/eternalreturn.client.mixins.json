@@ -6,6 +6,7 @@
 		"AbstractBlockOpacityInvoker",
 		"OldLightingOpacityMixin",
 		"AnvilScreenMixin",
+		"TranslationStorageMixin",
 		"BeaconLevelTwoButtonMixin",
 		"BeaconScreenMixin",
 		"BlizzardFogMixin",

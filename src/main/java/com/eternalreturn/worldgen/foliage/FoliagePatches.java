@@ -104,7 +104,10 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 							JsonObject entry = element.getAsJsonObject();
 							Identifier id = Identifier.of(entry.get("block").getAsString());
 							if (!Registries.BLOCK.containsId(id)) {
-								EternalReturn.LOGGER.warn("Foliage table: no block {} (biome {})", id, biome.getKey());
+								// "optional": another mod's block (Vanilla Backport's bushy wildflowers), skipped quietly without it.
+								if (!entry.has("optional") || !entry.get("optional").getAsBoolean()) {
+									EternalReturn.LOGGER.warn("Foliage table: no block {} (biome {})", id, biome.getKey());
+								}
 								continue;
 							}
 							Block block = Registries.BLOCK.get(id);
@@ -179,6 +182,20 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 		return placed;
 	}
 
+	/** Another mod's flowerbed (Vanilla Backport's bushy wildflowers, not a FlowerbedBlock): 1 to 4 flowers, turned at random. */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static BlockState flowerbedLike(BlockState state, Random random) {
+		for (net.minecraft.state.property.Property<?> property : state.getProperties()) {
+			if (property.getName().equals("flower_amount") && property instanceof net.minecraft.state.property.IntProperty amount) {
+				int max = amount.getValues().stream().mapToInt(Integer::intValue).max().orElse(1);
+				state = state.with(amount, 1 + random.nextInt(max));
+			} else if (property.getName().equals("facing") && property.getValues().contains(Direction.NORTH)) {
+				state = state.with((net.minecraft.state.property.Property) property, Direction.Type.HORIZONTAL.random(random));
+			}
+		}
+		return state;
+	}
+
 	/** One patch: tries spots around a middle, each on the ground there, kept where the block can stand in open air. */
 	private boolean patch(StructureWorldAccess world, Random random, int x, int z, Entry entry) {
 		boolean placed = false;
@@ -189,6 +206,8 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 			BlockState state = entry.block().getDefaultState();
 			if (entry.block() instanceof FlowerbedBlock) {
 				state = state.with(FlowerbedBlock.FLOWER_AMOUNT, 1 + random.nextInt(4)).with(FlowerbedBlock.FACING, Direction.Type.HORIZONTAL.random(random));
+			} else {
+				state = flowerbedLike(state, random);
 			}
 			if (world.isAir(pos) && world.getFluidState(pos.down()).isEmpty() && (entry.floor() == null || world.getBlockState(pos.down()).isIn(entry.floor()))
 					&& state.canPlaceAt(world, pos)) {

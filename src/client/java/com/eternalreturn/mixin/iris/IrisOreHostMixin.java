@@ -37,6 +37,9 @@ public abstract class IrisOreHostMixin {
 			Block vanilla = eternalreturn$vanillaFor(variant.ore().name(), variant.ore().vanilla());
 			eternalreturn$copyIds(ids, copy, variant.block(), vanilla);
 		}
+		// The snow logged in a plant is drawn with the plant's id unless told otherwise (SodiumOreFacesMixin): snow layers' id.
+		BlockState snow = Blocks.SNOW.getDefaultState();
+		com.eternalreturn.client.compat.ShaderOreFaces.setSnowId(ids.containsKey(snow) ? ids.getInt(snow) : 0);
 		eternalreturn$copyIds(ids, copy, eternalreturn$block("ruby_ore"), Blocks.REDSTONE_ORE);
 		eternalreturn$copyIds(ids, copy, eternalreturn$block("sapphire_ore"), Blocks.LAPIS_ORE);
 		eternalreturn$copyIds(ids, copy, eternalreturn$block("nether_ruby_ore"), Blocks.REDSTONE_ORE);
