@@ -181,18 +181,31 @@ public class GimpTests implements FabricGameTest {
 	}
 
 	/** A player nearby: the gimp whose atropal lives goes for them, the one whose atropal is dead leaves them be. */
-	@GameTest(templateName = ARENA, batchId = "gimp_neutral", tickLimit = 200)
+	@GameTest(templateName = ARENA, batchId = "gimp_neutral", tickLimit = 400)
 	public void neutralOnceFreed(TestContext ctx) {
 		GimpEntity bound = pair(ctx, new BlockPos(4, 2, 12));
 		GimpEntity freed = pair(ctx, new BlockPos(12, 2, 12));
 		freed.getAtropal().kill();
 		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(8, 2, 16));
-		ctx.runAtTick(100, () -> {
-			ctx.assertTrue(bound.getTarget() == player, "the bound gimp hunts the player");
-			ctx.assertTrue(freed.getTarget() == null, "the freed one doesn't: " + freed.getTarget());
-			FishingTests.disconnect(player);
-			ctx.killAllEntities();
-			ctx.complete();
+		// Target goals pick at random intervals: wait for the bound one to take the player (by the deadline),
+		// watching the freed one every tick, and give the freed one at least minWatch ticks to show it won't.
+		final int minWatch = 100, deadline = 360;
+		int[] tick = {0};
+		boolean[] hunted = {false}, done = {false};
+		ctx.runAtEveryTick(() -> {
+			if (done[0]) return;
+			tick[0]++;
+			ctx.assertTrue(freed.getTarget() == null, "the freed one leaves the player be, but at tick " + tick[0] + " targets " + freed.getTarget());
+			hunted[0] |= bound.getTarget() == player;
+			if (hunted[0] && tick[0] >= minWatch) {
+				done[0] = true;
+				FishingTests.disconnect(player);
+				ctx.killAllEntities();
+				ctx.complete();
+			} else if (tick[0] >= deadline) {
+				done[0] = true;
+				ctx.assertTrue(hunted[0], "the bound gimp hunts the player within " + deadline + " ticks; it targets " + bound.getTarget());
+			}
 		});
 	}
 }
