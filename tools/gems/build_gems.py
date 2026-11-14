@@ -88,7 +88,9 @@ write_json('data/c/tags/item/gems.json', {'replace': False, 'values': [f'#c:gems
 diamond_loot = json.dumps(vanilla('data/minecraft/loot_table/blocks/diamond_ore.json'))
 # Ores drawn as two layers (host texture, then the overlay that tools/ores/build_ores.py writes to
 # textures/block/ore_overlay), like the ore variants, instead of one baked texture.
-TWO_LAYER = {'nether_ruby_ore'}
+# All of them: a shader pack can then give the stone and the spots their own ids (SodiumOreFacesMixin), and a resource
+# pack's stone shows round the spots.
+TWO_LAYER = {'nether_ruby_ore', 'ruby_ore', 'sapphire_ore'}
 for ore, (gem, base) in ORES.items():
     baked = os.path.join(TEX, 'block', f'{ore}.png')
     if ore in TWO_LAYER:

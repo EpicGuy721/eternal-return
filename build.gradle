@@ -404,8 +404,9 @@ dependencies {
 	compatMods "maven.modrinth:entityculling:${project.entityculling_version}"
 	compatMods "maven.modrinth:better-block-entities:${project.better_block_entities_version}"
 	compatMods "maven.modrinth:debugify:${project.debugify_version}"
-	// On trial: mob positions sent every tick in singleplayer, so movement and knockback are instant (README, compatibility notes).
-	compatMods "maven.modrinth:anti-smooth:${project.anti_smooth_version}"
+	// Anti-Smooth (mob positions sent every tick in singleplayer, unsmoothed) was tried and taken out on 2026-11-13: mobs moved
+	// in 20-a-second steps, the happy ghast and Spawn Animations' dig-up most of all (README, compatibility notes).
+	// compatMods "maven.modrinth:anti-smooth:${project.anti_smooth_version}"
 	compatMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 

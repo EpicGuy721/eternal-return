@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  * Gives this mod's ores the shader id the active pack gives the matching vanilla ore, so packs such as Complementary
  * (the owner's, with Euphoria Patches) give them the vanilla ore's glow and coloured light: every ore variant its
  * vanilla ore's id (redstone lit or unlit as the block is), rubies unlit redstone ore's (red) and sapphires lapis
- * ore's (blue), as no vanilla ore matches them. The variants' host stone faces get id 0 (SodiumOreFacesMixin), so only
+ * ore's (blue), as no vanilla ore matches them; under Complementary, rubies and sapphires its red and blue emissive
+ * blocks' ids instead, so every spot pixel glows. The variants' host stone faces get id 0 (SodiumOreFacesMixin), so only
  * the ore spots glow; the Nether ruby ore is drawn in two layers too, so its red netherrack isn't taken for rubies. A
  * pack that has no id for the vanilla ore leaves ours as they are. The pack itself is
  * untouched (Complementary's license forbids changes). Applied only when Iris is installed and the method is still
@@ -44,10 +45,46 @@ public abstract class IrisOreHostMixin {
 		eternalreturn$copyIds(ids, copy, eternalreturn$block("sapphire_ore"), Blocks.LAPIS_ORE);
 		eternalreturn$copyIds(ids, copy, eternalreturn$block("nether_ruby_ore"), Blocks.REDSTONE_ORE);
 		if (eternalreturn$packName().contains("Complementary")) {
+			// Complementary picks a glowing ore's pixels by colour, and rubies and sapphires fail vanilla ores' tests (the pale
+			// ruby highlights fail redstone's, every sapphire pixel lapis's: red equals green): they take its red and blue
+			// emissive ids instead, which light every pixel and give red and blue light. Only the spot faces keep the id
+			// (SodiumOreFacesMixin), so only the spots glow.
+			for (OreVariants.Variant variant : OreVariants.variants()) {
+				eternalreturn$setId(copy, variant.block(), eternalreturn$gemId(variant.ore().name()));
+			}
+			eternalreturn$setId(copy, eternalreturn$block("ruby_ore"), RED_EMISSIVE);
+			eternalreturn$setId(copy, eternalreturn$block("nether_ruby_ore"), RED_EMISSIVE);
+			eternalreturn$setId(copy, eternalreturn$block("sapphire_ore"), BLUE_EMISSIVE);
 			// Light blocks borrow the id of the pack's light block nearest their ColorLight colour.
 			com.eternalreturn.client.compat.ShaderLightColors.apply(ids, copy);
 		}
 		return copy;
+	}
+
+	/** Complementary's "Red Emissive Blocks" and "Blue Emissive Blocks" ids (every pixel glows; red and blue light). */
+	@Unique
+	private static final int RED_EMISSIVE = 21030;
+	@Unique
+	private static final int BLUE_EMISSIVE = 21044;
+
+	/** Complementary's id for a gem ore's spots, or -1 to keep the vanilla ore's. */
+	@Unique
+	private static int eternalreturn$gemId(String ore) {
+		return switch (ore) {
+			case "ruby" -> RED_EMISSIVE;
+			case "sapphire" -> BLUE_EMISSIVE;
+			default -> -1;
+		};
+	}
+
+	@Unique
+	private static void eternalreturn$setId(Object2IntMap<BlockState> copy, Block block, int id) {
+		if (block == null || id < 0) {
+			return;
+		}
+		for (BlockState state : block.getStateManager().getStates()) {
+			copy.put(state, id);
+		}
 	}
 
 	/** The vanilla ore whose shader id an ore of this name borrows. */

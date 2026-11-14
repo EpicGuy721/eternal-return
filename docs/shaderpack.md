@@ -12,7 +12,9 @@ isn't what they play. Findings with Complementary in the compat client (Iris 1.8
   host stone and ore spots, and a pack gives a block one id, so the stone layer went through the ore's colour test
   too: speckled and pale stones (andesite, diorite, packed ice, the sandstones) lit up outside the spots. Now:
   - IrisOreHostMixin gives each of our ores the id the pack gives the matching vanilla ore (rubies unlit redstone
-    ore's, sapphires lapis ore's), so they get its glow and its coloured light;
+    ore's, sapphires lapis ore's), so they get its glow and its coloured light; under Complementary rubies and
+    sapphires take its red and blue emissive blocks' ids (21030, 21044) instead, since its colour tests for redstone
+    and lapis ore miss most of their pixels;
   - SodiumOreFacesMixin (through Iris's own per-face override, ShaderOreFaces) gives the host stone faces id 0, an
     ordinary block that Complementary also leaves out of its light, so only the spot faces glow and give light. The
     Nether ruby ore is drawn in two layers too (tools/gems/build_gems.py), so its red netherrack isn't taken for rubies.

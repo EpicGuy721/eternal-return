@@ -33,6 +33,13 @@ public final class ShaderOreFaces {
 				blocks.add(variant.block());
 			}
 			blocks.add(netherRubyOre());
+			// The plain ruby and sapphire ores are two layers too (tools/gems/build_gems.py).
+			for (String gem : new String[]{"ruby_ore", "sapphire_ore"}) {
+				net.minecraft.util.Identifier id = net.minecraft.util.Identifier.of("eternalreturn", gem);
+				if (net.minecraft.registry.Registries.BLOCK.containsId(id)) {
+					blocks.add(net.minecraft.registry.Registries.BLOCK.get(id));
+				}
+			}
 			twoLayer = blocks;
 		}
 		return blocks.contains(block);
