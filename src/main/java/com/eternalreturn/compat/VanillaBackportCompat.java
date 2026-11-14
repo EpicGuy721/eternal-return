@@ -68,7 +68,7 @@ public final class VanillaBackportCompat {
 			names.add(c + "_harness");
 		}
 		names.addAll(List.of("copper_torch", "copper_nugget", "copper_golem_spawn_egg", "happy_ghast_spawn_egg", "dried_ghast",
-				"straw_bed", "leaf_litter", "netherite_horse_armor", "wildflowers"));
+				"straw_bed", "leaf_litter", "netherite_horse_armor", "wildflowers", "shelf_mushroom"));
 		Set<Identifier> ids = new HashSet<>();
 		names.forEach(name -> ids.add(Identifier.ofVanilla(name)));
 		KEPT_ITEMS = Set.copyOf(ids);

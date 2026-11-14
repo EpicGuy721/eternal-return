@@ -63,7 +63,8 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 	private static final int SPREAD = 4;
 
 	/** One entry: a block and how many patches a chunk has (or, for the cactus flower, the chance a cactus top flowers). */
-	public record Entry(Block block, float amount, int tries, @org.jetbrains.annotations.Nullable net.minecraft.registry.tag.TagKey<Block> floor) {
+	public record Entry(Block block, float amount, int tries, @org.jetbrains.annotations.Nullable net.minecraft.registry.tag.TagKey<Block> floor,
+			boolean onLogs) {
 	}
 
 	public static final FoliagePatches FEATURE = Registry.register(Registries.FEATURE, EternalReturn.id("foliage_patches"), new FoliagePatches());
@@ -112,10 +113,12 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 							}
 							Block block = Registries.BLOCK.get(id);
 							float amount = entry.get(block == Foliage.CACTUS_FLOWER ? "chance" : "per_chunk").getAsFloat();
-							int tries = entry.has("tries") ? entry.get("tries").getAsInt() : defaultTries(block);
+							// "on": "logs": grows on the side of a tree trunk or fallen log (Vanilla Backport's shelf mushroom).
+							boolean onLogs = entry.has("on") && entry.get("on").getAsString().equals("logs");
+							int tries = entry.has("tries") ? entry.get("tries").getAsInt() : onLogs ? 24 : defaultTries(block);
 							net.minecraft.registry.tag.TagKey<Block> floor = entry.has("floor")
 									? net.minecraft.registry.tag.TagKey.of(RegistryKeys.BLOCK, Identifier.of(entry.get("floor").getAsString().replace("#", ""))) : null;
-							entries.add(new Entry(block, amount, tries, floor));
+							entries.add(new Entry(block, amount, tries, floor, onLogs));
 						}
 						loaded.put(biome.getKey(), List.copyOf(entries));
 					}
@@ -182,6 +185,57 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 		return placed;
 	}
 
+	/**
+	 * A patch on logs: tries spots around a middle, each in the open air up to six blocks above the ground beside a log
+	 * (a trunk, or a fallen log on the ground), facing out from it, at a random stage of growth.
+	 */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private boolean onLogs(StructureWorldAccess world, Random random, int x, int z, Entry entry) {
+		boolean placed = false;
+		List<Direction> sides = new ArrayList<>(4);
+		for (int i = 0; i < entry.tries(); i++) {
+			int px = x + random.nextInt(SPREAD + 1) - random.nextInt(SPREAD + 1);
+			int pz = z + random.nextInt(SPREAD + 1) - random.nextInt(SPREAD + 1);
+			int ground = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, px, pz);
+			// The lowest open spot up this column, up to six blocks above the ground, with a log beside it.
+			BlockPos pos = null;
+			for (int dy = 0; dy < 6 && pos == null; dy++) {
+				BlockPos at = new BlockPos(px, ground + random.nextInt(6 - dy) + dy, pz);
+				if (!world.isAir(at)) {
+					continue;
+				}
+				sides.clear();
+				for (Direction side : Direction.Type.HORIZONTAL) {
+					if (world.getBlockState(at.offset(side)).isIn(net.minecraft.registry.tag.BlockTags.LOGS)) {
+						sides.add(side);
+					}
+				}
+				if (!sides.isEmpty()) {
+					pos = at;
+				}
+			}
+			if (pos == null) {
+				continue;
+			}
+			Direction side = sides.get(random.nextInt(sides.size()));
+			BlockState state = entry.block().getDefaultState();
+			for (net.minecraft.state.property.Property<?> property : state.getProperties()) {
+				if (property.getName().equals("facing") && property.getValues().contains(side.getOpposite())) {
+					state = state.with((net.minecraft.state.property.Property) property, side.getOpposite());
+				} else if (property.getName().equals("age") && property instanceof net.minecraft.state.property.IntProperty age) {
+					List<Integer> ages = new ArrayList<>(age.getValues());
+					state = state.with(age, ages.get(random.nextInt(ages.size())));
+				}
+			}
+			if (state.canPlaceAt(world, pos)) {
+				world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
+				PLACED.computeIfAbsent(entry.block(), block -> new AtomicInteger()).incrementAndGet();
+				placed = true;
+			}
+		}
+		return placed;
+	}
+
 	/** Another mod's flowerbed (Vanilla Backport's bushy wildflowers, not a FlowerbedBlock): 1 to 4 flowers, turned at random. */
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static BlockState flowerbedLike(BlockState state, Random random) {
@@ -198,6 +252,9 @@ public class FoliagePatches extends Feature<DefaultFeatureConfig> {
 
 	/** One patch: tries spots around a middle, each on the ground there, kept where the block can stand in open air. */
 	private boolean patch(StructureWorldAccess world, Random random, int x, int z, Entry entry) {
+		if (entry.onLogs()) {
+			return this.onLogs(world, random, x, z, entry);
+		}
 		boolean placed = false;
 		for (int i = 0; i < entry.tries(); i++) {
 			int px = x + random.nextInt(SPREAD + 1) - random.nextInt(SPREAD + 1);
