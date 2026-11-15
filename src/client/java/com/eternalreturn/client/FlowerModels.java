@@ -50,12 +50,19 @@ public final class FlowerModels {
 		});
 	}
 
-	/** A column's angle, in radians (the same every frame and after reloads). */
+	/** The most a flower is turned either way from vanilla's diagonal cross: 22.5°, halfway to the block grid. */
+	private static final float MOST = MathHelper.PI / 8.0F;
+
+	/**
+	 * A column's angle, in radians (the same every frame and after reloads). Kept within {@link #MOST} of vanilla's diagonal:
+	 * a cross turned onto the block grid shows one of its planes edge-on (a thin flat card) to someone looking along the
+	 * rows, and that flat look flips from plane to plane as they walk round it.
+	 */
 	static float angle(BlockPos pos) {
 		long hash = MathHelper.hashCode(pos.getX(), 0, pos.getZ());
 		// Different bits from the ones vanilla's offset uses, so the turn doesn't follow the shift.
 		int bits = (int) (hash >>> 24) & 0xFFFF;
-		return bits / 65536.0F * MathHelper.TAU;
+		return (bits / 65535.0F * 2.0F - 1.0F) * MOST;
 	}
 
 	static final class TurnedModel extends ForwardingBakedModel {
