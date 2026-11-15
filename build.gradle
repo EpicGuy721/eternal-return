@@ -166,7 +166,8 @@ tasks.matching { it.name == "runGametestNoModernerBeta" }.configureEach {
 }
 
 // A client with Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME, Particle Rain, Olaf's Relatively Placed Blocks,
-// Spawn Animations, Do a Barrel Roll and Mod Menu (and the libraries they need: Architectury, CICADA, YACL), to check this mod
+// Spawn Animations, Do a Barrel Roll, Mod Menu, Reese's Sodium Options, Basic Storage, Inmis, Vehicle Upgrade, Easy Shulker Boxes and
+// others (and the libraries they need: Architectury, CICADA, YACL, Cloth Config, Puzzles Lib), to check this mod
 // alongside them: ./gradlew runClientCompat. It runs as a player's game does, from this mod's released jar and the
 // mods' own jars (Sodium can't run in the development setup, whose names differ from the released game's), in the
 // usual run folder; -PquickPlay=<save> opens a world straight away. Nothing else (runClient, the tests) loads them.
@@ -177,7 +178,7 @@ configurations {
 }
 tasks.register("runClientCompat", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	group = "fabric"
-	description = "Runs the released jar in a client with the owner's pack: Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME, Moderner Beta, Particle Rain, Olaf's Relatively Placed Blocks, Spawn Animations, Do a Barrel Roll and Mod Menu."
+	description = "Runs the released jar in a client with the owner's pack: Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME, Moderner Beta, Particle Rain, Olaf's Relatively Placed Blocks, Spawn Animations, Do a Barrel Roll, Mod Menu, the storage mods and others (README)."
 	mods.from(configurations.compatMods)
 	mods.from(tasks.named("remapJar"))
 	runDir = file("run")
@@ -408,6 +409,19 @@ dependencies {
 	compatMods "maven.modrinth:entityculling:${project.entityculling_version}"
 	compatMods "maven.modrinth:better-block-entities:${project.better_block_entities_version}"
 	compatMods "maven.modrinth:debugify:${project.debugify_version}"
+	// Sodium's video settings in a larger, tabbed screen.
+	compatMods "maven.modrinth:reeses-sodium-options:${project.reeses_sodium_options_version}"
+	// Storage and quality of life (README, compatibility notes): Basic Storage's crates, Inmis's backpacks (with Cloth Config,
+	// which it needs) and Inmis Addon, Vehicle Upgrade (boats and minecarts) and Easy Shulker Boxes (open shulker boxes and
+	// ender chests from the inventory), and Puzzles Lib and Forge Config API Port, which the last two need.
+	compatMods "maven.modrinth:basicstorage:${project.basicstorage_version}"
+	compatMods "maven.modrinth:inmis:${project.inmis_version}"
+	compatMods "maven.modrinth:cloth-config:${project.cloth_config_version}"
+	compatMods "maven.modrinth:inmisaddon:${project.inmisaddon_version}"
+	compatMods "maven.modrinth:vehicle-upgrade:${project.vehicle_upgrade_version}"
+	compatMods "maven.modrinth:easy-shulker-boxes:${project.easy_shulker_boxes_version}"
+	compatMods "maven.modrinth:puzzles-lib:${project.puzzles_lib_version}"
+	compatMods "maven.modrinth:forge-config-api-port:${project.forge_config_api_port_version}"
 	// Anti-Smooth (mob positions sent every tick in singleplayer, unsmoothed) was tried and taken out on 2026-11-13: mobs moved
 	// in 20-a-second steps, the happy ghast and Spawn Animations' dig-up most of all (README, compatibility notes).
 	// compatMods "maven.modrinth:anti-smooth:${project.anti_smooth_version}"
