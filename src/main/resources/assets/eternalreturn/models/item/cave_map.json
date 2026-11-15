@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "eternalreturn:item/cave_map"
+    "layer0": "minecraft:item/map"
   }
 }

@@ -418,7 +418,7 @@ public class Batch13Tests implements FabricGameTest {
 				}
 			}
 			ctx.assertTrue(left == 1 && ctx.getBlockState(new BlockPos(1, 3, 5)).isOf(Blocks.OBSIDIAN), "the drill took the square but the obsidian: " + left + " left");
-			ctx.assertTrue(drill.getDamage() == 8, "a point of wear for each of the 8 blocks: " + drill.getDamage());
+			ctx.assertTrue(drill.getDamage() == 1, "only the block aimed at wears the drill: " + drill.getDamage());
 
 			ctx.setBlockState(5, 1, 1, Blocks.STONE);
 			ctx.setBlockState(5, 2, 1, Blocks.STONE);
@@ -442,7 +442,7 @@ public class Batch13Tests implements FabricGameTest {
 				ctx.assertTrue(!ctx.getBlockState(new BlockPos(6, y, 6)).isOf(Blocks.OAK_LOG), "the chainsaw felled the trunk (log left at y " + y + ")");
 			}
 			ctx.assertTrue(!ctx.getBlockState(new BlockPos(5, 5, 7)).isOf(Blocks.OAK_LOG), "and the branch, corner to corner");
-			ctx.assertTrue(chainsaw.getDamage() == 6, "six logs, six points of wear: " + chainsaw.getDamage());
+			ctx.assertTrue(chainsaw.getDamage() == 1, "only the log cut wears the chainsaw: " + chainsaw.getDamage());
 			player.interactionManager.tryBreakBlock(ctx.getAbsolutePos(new BlockPos(1, 1, 1)));
 			ctx.assertTrue(ctx.getBlockState(new BlockPos(1, 2, 1)).isOf(Blocks.OAK_LOG), "a pillar without leaves isn't a tree: one log");
 
@@ -501,9 +501,12 @@ public class Batch13Tests implements FabricGameTest {
 
 	// ---------- maps ----------
 
-	/** A cave map draws the level it was made at: rock dark, open space blue-grey, lit open space cream, the light itself yellow. */
+	/**
+	 * A cave map maps the open space joined to the holder, from above: dark floor where unlit, full colour where lit, the light
+	 * itself yellow, rock round it as a black outline. (The test world lies below sea level, so it all counts as cave.)
+	 */
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = BATCH, tickLimit = 300)
-	public void caveMapDrawsItsLevel(TestContext ctx) {
+	public void caveMapMapsTheCave(TestContext ctx) {
 		ServerWorld world = ctx.getWorld();
 		floor(ctx, Blocks.STONE);
 		for (int x = 0; x <= 7; x++) {
@@ -511,41 +514,80 @@ public class Batch13Tests implements FabricGameTest {
 				ctx.setBlockState(x, 1, z, Blocks.STONE);
 			}
 		}
-		ctx.setBlockState(1, 2, 1, Blocks.STONE);
+		for (int y = 2; y <= 8; y++) {
+			ctx.setBlockState(1, y, 1, Blocks.STONE);
+		}
 		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(4, 2, 4));
-		ItemStack empty = new ItemStack(CaveMaps.CAVE_MAP);
-		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, empty);
+		player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(CaveMaps.CAVE_MAP));
 		ItemStack map = CaveMaps.CAVE_MAP.use(world, player, net.minecraft.util.Hand.MAIN_HAND).getValue();
-		ctx.assertTrue(map.isOf(Items.FILLED_MAP) && map.get(CaveMaps.CAVE_LEVEL) == player.getBlockY(), "using it makes a filled map of this level: " + map);
+		ctx.assertTrue(map.isOf(Items.FILLED_MAP) && CaveMaps.isCaveMap(map), "using it makes a filled cave map: " + map);
 		player.getInventory().selectedSlot = 0;
 		player.getInventory().setStack(0, map);
 		MapState state = FilledMapItem.getMapState(map, world);
 		ctx.assertTrue(state != null, "it has a map");
-		Runnable sweep = () -> {
-			for (int i = 0; i < 16; i++) {
-				map.inventoryTick(world, player, 0, true);
-			}
-		};
 		java.util.function.Function<BlockPos, Byte> pixel = rel -> {
 			BlockPos at = ctx.getAbsolutePos(rel);
-			int x = Math.floorDiv(at.getX() - state.centerX, 1) + 64;
-			int z = Math.floorDiv(at.getZ() - state.centerZ, 1) + 64;
-			return state.colors[x + z * 128];
+			return state.colors[(at.getX() - state.centerX + 64) + (at.getZ() - state.centerZ + 64) * 128];
 		};
-		sweep.run();
-		ctx.assertTrue(pixel.apply(new BlockPos(1, 2, 1)) == MapColor.STONE_GRAY.getRenderColorByte(MapColor.Brightness.LOW), "rock dark");
-		ctx.assertTrue(pixel.apply(new BlockPos(6, 2, 6)) == MapColor.LIGHT_BLUE_GRAY.getRenderColorByte(MapColor.Brightness.NORMAL), "dark open space blue-grey");
-		ctx.setBlockState(5, 2, 5, Blocks.TORCH);
-		ctx.runAtTick(40, () -> {
-			sweep.run();
+		// Carried for a while (it searches every few ticks): the dark cave drawn.
+		ctx.runAtEveryTick(() -> map.inventoryTick(world, player, 0, true));
+		ctx.runAtTick(30, () -> {
+			ctx.assertTrue(pixel.apply(new BlockPos(6, 2, 6)) == MapColor.STONE_GRAY.getRenderColorByte(MapColor.Brightness.LOWEST),
+					"unlit cave floor dark: " + pixel.apply(new BlockPos(6, 2, 6)));
+			ctx.assertTrue(pixel.apply(new BlockPos(1, 2, 1)) == MapColor.BLACK.getRenderColorByte(MapColor.Brightness.LOW), "the rock pillar outlined black");
+			ctx.setBlockState(5, 2, 5, Blocks.TORCH);
+		});
+		ctx.runAtTick(80, () -> {
 			try {
 				ctx.assertTrue(pixel.apply(new BlockPos(5, 2, 5)) == MapColor.YELLOW.getRenderColorByte(MapColor.Brightness.HIGH), "the torch yellow");
-				ctx.assertTrue(pixel.apply(new BlockPos(6, 2, 6)) == MapColor.PALE_YELLOW.getRenderColorByte(MapColor.Brightness.HIGH), "lit open space cream");
+				ctx.assertTrue(pixel.apply(new BlockPos(6, 2, 6)) == MapColor.STONE_GRAY.getRenderColorByte(MapColor.Brightness.NORMAL),
+						"lit floor in full colour: " + pixel.apply(new BlockPos(6, 2, 6)));
 			} finally {
 				FishingTests.disconnect(player);
 			}
 			ctx.complete();
 		});
+	}
+
+	/** Flowers, carpets and torches between an enchanting table and its bookshelves don't block them; a full block still does. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = BATCH)
+	public void plantsAndCarpetsLetBookshelvesThrough(TestContext ctx) {
+		ServerWorld world = ctx.getWorld();
+		floor(ctx, Blocks.STONE);
+		BlockPos table = ctx.getAbsolutePos(new BlockPos(3, 1, 3));
+		ctx.setBlockState(3, 1, 3, Blocks.ENCHANTING_TABLE);
+		List<Block> between = List.of(Blocks.POPPY, Blocks.WHITE_CARPET, Blocks.TORCH, Blocks.COBBLESTONE);
+		BlockPos[] offsets = {new BlockPos(2, 0, 0), new BlockPos(-2, 0, 0), new BlockPos(0, 0, 2), new BlockPos(0, 0, -2)};
+		for (int i = 0; i < 4; i++) {
+			BlockPos shelf = table.add(offsets[i]);
+			world.setBlockState(shelf, Blocks.BOOKSHELF.getDefaultState());
+			world.setBlockState(table.add(offsets[i].getX() / 2, 0, offsets[i].getZ() / 2), between.get(i).getDefaultState());
+			boolean reaches = net.minecraft.block.EnchantingTableBlock.canAccessPowerProvider(world, table, offsets[i]);
+			ctx.assertTrue(reaches == (between.get(i) != Blocks.COBBLESTONE), between.get(i) + " between: power " + (reaches ? "reaches" : "blocked"));
+		}
+		ctx.complete();
+	}
+
+	/** A pottery sherd ringed by four bricks (sides only) copies itself; the sherd stays in the grid. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = BATCH)
+	public void sherdsCopyWithBricks(TestContext ctx) {
+		ServerWorld world = ctx.getWorld();
+		List<ItemStack> grid = new ArrayList<>(Collections.nCopies(9, ItemStack.EMPTY));
+		for (int i : new int[]{1, 3, 5, 7}) {
+			grid.set(i, new ItemStack(Items.BRICK));
+		}
+		grid.set(4, new ItemStack(Items.SKULL_POTTERY_SHERD));
+		CraftingRecipeInput input = CraftingRecipeInput.create(3, 3, grid);
+		var recipe = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, input, world);
+		ctx.assertTrue(recipe.isPresent(), "four bricks round a sherd is a recipe");
+		ItemStack copy = recipe.get().value().craft(input, world.getRegistryManager());
+		ctx.assertTrue(copy.isOf(Items.SKULL_POTTERY_SHERD) && copy.getCount() == 1, "it makes a copy: " + copy);
+		ctx.assertTrue(recipe.get().value().getRemainder(input).get(4).isOf(Items.SKULL_POTTERY_SHERD), "and the sherd stays");
+		grid.set(0, new ItemStack(Items.BRICK));
+		ctx.assertTrue(world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, CraftingRecipeInput.create(3, 3, grid), world)
+				.map(r -> !r.value().craft(CraftingRecipeInput.create(3, 3, grid), world.getRegistryManager()).isOf(Items.SKULL_POTTERY_SHERD)).orElse(true),
+				"a brick in a corner breaks it");
+		ctx.complete();
 	}
 
 	/** In a world of one biome a cartographer has no biome to sell a map to (the maps themselves: Batch13WorldTests). */

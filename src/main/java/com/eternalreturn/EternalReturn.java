@@ -68,6 +68,7 @@ public class EternalReturn implements ModInitializer {
 		com.eternalreturn.blocks.MixedSlabs.register();
 		com.eternalreturn.blocks.Snowlogging.register();
 		com.eternalreturn.items.DiscCopyRecipe.register();
+		com.eternalreturn.items.SherdCopyRecipe.register();
 		com.eternalreturn.mobs.SpawnTweaks.register();
 		com.eternalreturn.logic.Curses.register();
 		com.eternalreturn.blocks.CopperRail.register();

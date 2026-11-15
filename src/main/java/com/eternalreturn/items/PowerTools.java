@@ -49,7 +49,8 @@ import java.util.Set;
  * <li>the chainsaw (an axe's blocks) fells a whole tree from one log: every log joined to it, sideways and corner to corner
  * too, up to MAX_LOGS, as long as the logs touch natural leaves (so a log house comes down a log at a time).</li>
  * </ul>
- * Sneaking breaks just the one block. Every block broken costs a point of durability. They mine a little slower than a
+ * Sneaking breaks just the one block. Only the block aimed at wears the tool (a point each time), not the others it
+ * takes with it. They mine a little slower than a
  * pickaxe or axe of their material (iron 4, diamond 6), so Haste speeds them up as it does any tool. They can't be
  * enchanted (no enchantability, in no enchantable tag, so no table, anvil or book takes). Crafted, and found in dungeon,
  * mineshaft and stronghold chests (the diamond ones far rarer).
@@ -189,6 +190,10 @@ public final class PowerTools {
 
 		@Override
 		public boolean postMine(ItemStack stack, World world, BlockState state, BlockPos pos, LivingEntity miner) {
+			if (BREAKING.get()) {
+				// One of the extra blocks: no wear (only the block aimed at wears the tool).
+				return true;
+			}
 			boolean result = super.postMine(stack, world, state, pos, miner);
 			if (!world.isClient && miner instanceof ServerPlayerEntity player && !player.isSneaking() && !BREAKING.get()) {
 				List<BlockPos> more = this.kind == Kind.DRILL ? drillArea(player, world, state, pos, stack) : tree(world, state, pos);

@@ -70,7 +70,6 @@
 	"item.eternalreturn.diamond_chainsaw": "Diamond Chainsaw",
 	"item.eternalreturn.cave_map": "Empty Cave Map",
 	"item.eternalreturn.filled_cave_map": "Cave Map",
-	"tooltip.eternalreturn.cave_level": "Level: y %s",
 	"filled_map.eternalreturn.biome": "%s Map",
 	"enchantment.eternalreturn.anti_aerial": "Anti-Aerial",
 	"enchantment.eternalreturn.aberration_slayer": "Aberration Slayer",
