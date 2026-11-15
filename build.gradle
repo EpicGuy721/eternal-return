@@ -424,6 +424,11 @@ dependencies {
 	compatMods "maven.modrinth:forge-config-api-port:${project.forge_config_api_port_version}"
 	// Jade: the name, mod and state of the block or mob in view, at the top of the screen (README, compatibility notes).
 	compatMods "maven.modrinth:jade:${project.jade_version}"
+	// Copper pipes and fittings that carry items, and FrozenLib, the library they need; the copper hopper, a hopper that
+	// only takes the items in its filter slots (README, compatibility notes).
+	compatMods "maven.modrinth:simple-copper-pipes:${project.simple_copper_pipes_version}"
+	compatMods "maven.modrinth:frozenlib:${project.frozenlib_version}"
+	compatMods "maven.modrinth:copper-hopper:${project.copper_hopper_version}"
 	// Anti-Smooth (mob positions sent every tick in singleplayer, unsmoothed) was tried and taken out on 2026-11-13: mobs moved
 	// in 20-a-second steps, the happy ghast and Spawn Animations' dig-up most of all (README, compatibility notes).
 	// compatMods "maven.modrinth:anti-smooth:${project.anti_smooth_version}"
