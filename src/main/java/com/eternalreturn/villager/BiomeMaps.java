@@ -1,7 +1,6 @@
 package com.eternalreturn.villager;
 
 import com.eternalreturn.EternalReturn;
-import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
@@ -38,9 +37,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Cartographers sell maps to biomes: one at journeyman level (12 emeralds and a compass), another at expert level (14),
+ * Cartographers sell maps to biomes: one at each level from novice to expert (8, 10, 12 and 14 emeralds, and a compass),
  * each to a biome picked at random from those within SEARCH_RADIUS blocks of the cartographer (sampled every STEP blocks at
- * sea level), other than the one it stands in, its two maps to different biomes. The search takes about a second in an
+ * sea level), other than the one it stands in, each map to a different biome. The search takes about a second in an
  * Eternal Return world, once per 256-block square (remembered after). The map is an explorer map of the nearest
  * spot of that biome with a red X on it, named for the biome ("Badlands Map"); the biome is kept on the map (component
  * eternalreturn:map_biome). Rivers and beaches aren't offered. No biome found: no offer, as a structure map that finds
@@ -79,9 +78,25 @@ public final class BiomeMaps {
 	private BiomeMaps() {
 	}
 
+	/** Emeralds a biome map costs at each cartographer level, 1 to 4 (with a compass). */
+	public static final int[] PRICES = {8, 10, 12, 14};
+
 	public static void register() {
-		TradeOfferHelper.registerVillagerOffers(VillagerProfession.CARTOGRAPHER, 3, factories -> factories.add(new Factory(12)));
-		TradeOfferHelper.registerVillagerOffers(VillagerProfession.CARTOGRAPHER, 4, factories -> factories.add(new Factory(14)));
+	}
+
+	/**
+	 * A cartographer reaching a level from novice to expert adds a biome map to his trades (VillagerEntityMixin, after the
+	 * level's own trades), always, besides whatever he picked from the pool.
+	 */
+	public static void levelUp(net.minecraft.entity.passive.VillagerEntity villager) {
+		int level = villager.getVillagerData().getLevel();
+		if (villager.getWorld().isClient || villager.getVillagerData().getProfession() != VillagerProfession.CARTOGRAPHER || level < 1 || level > PRICES.length) {
+			return;
+		}
+		TradeOffer offer = new Factory(PRICES[level - 1]).create(villager, villager.getRandom());
+		if (offer != null) {
+			villager.getOffers().add(offer);
+		}
 	}
 
 	/**

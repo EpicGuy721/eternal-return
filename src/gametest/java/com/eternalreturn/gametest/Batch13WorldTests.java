@@ -97,4 +97,25 @@ public class Batch13WorldTests implements FabricGameTest {
 		villager.discard();
 		ctx.complete();
 	}
+
+	/** A novice cartographer already sells a biome map, and each level up to expert adds another, each to a different biome. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = BATCH, tickLimit = 2000)
+	public void biomeMapsAtEveryLevel(TestContext ctx) {
+		VillagerEntity villager = ctx.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 1, 3));
+		villager.setVillagerData(villager.getVillagerData().withProfession(VillagerProfession.CARTOGRAPHER).withLevel(1));
+		java.util.Set<Identifier> biomes = new java.util.HashSet<>();
+		java.util.function.IntSupplier count = () -> (int) villager.getOffers().stream().filter(o -> o.getSellItem().contains(BiomeMaps.MAP_BIOME))
+				.peek(o -> biomes.add(o.getSellItem().get(BiomeMaps.MAP_BIOME))).count();
+		ctx.assertTrue(count.getAsInt() == 1, "a novice sells one biome map: " + villager.getOffers().size() + " offers");
+		ctx.assertTrue(villager.getOffers().stream().filter(o -> o.getSellItem().contains(BiomeMaps.MAP_BIOME)).findFirst()
+				.map(o -> o.getOriginalFirstBuyItem().getCount() == 8).orElse(false), "for 8 emeralds");
+		for (int level = 2; level <= 4; level++) {
+			villager.setVillagerData(villager.getVillagerData().withLevel(level));
+			BiomeMaps.levelUp(villager);
+			ctx.assertTrue(count.getAsInt() == level, "level " + level + ": " + level + " biome maps");
+		}
+		ctx.assertTrue(biomes.size() == 4, "four different biomes: " + biomes);
+		villager.discard();
+		ctx.complete();
+	}
 }

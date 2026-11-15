@@ -1,9 +1,12 @@
 package com.eternalreturn.items;
 
 import com.eternalreturn.EternalReturn;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.MapColor;
 import net.minecraft.component.ComponentType;
@@ -19,8 +22,10 @@ import net.minecraft.item.map.MapState;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -29,44 +34,57 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.Unit;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 /**
- * The cave map, after TMCW's cave maps and Cave Survey's: an empty map and a torch make an empty one; used, it becomes a
- * map of the 128 x 128 blocks round you (as an empty map does) that maps the caves you can reach rather than the surface.
- * While you hold it, about every half second it searches the open space joined to where you stand (through air, water and
- * blocks you can walk through, never through rock: what's on the far side of a wall stays blank), up to REACH blocks
- * across and LEVELS up or down, and draws it from above:
+ * The cave map, drawn the way TheMasterCaver's World (TMCW) draws its cave maps. An empty map and a torch make an empty
+ * one (it looks like a normal map); used, it becomes a map of the 128 x 128 blocks round you. As you carry it, it sweeps
+ * the columns within REACH blocks of you as a normal map sweeps the surface (a sixteenth of them a tick), and each column
+ * is either:
  * <ul>
- * <li>a cave's floor in its own block's colour, lighter where it rises above your level and darker where it drops below,
- * so slopes and shafts read; each column shows the layer nearest your height, so caves stacked over each other show the
- * one you're in;</li>
- * <li>the floor dim where no light reaches (block light under LIT), full colour where torches have lit it, so what you've
- * lit up is what you've explored; the lights themselves bright (torches yellow, lava its own red);</li>
- * <li>water blue, and the rock round the open space as a dark outline;</li>
- * <li>open space out under the sky above sea level is left off (as in TMCW), so the surface round a cave mouth isn't mapped.</li>
+ * <li>a mapped cave: going down from the column's roof (its highest solid block that isn't wood or leaves, or sea level if
+ * that is lower), the first open spot lit to LIT or more by block light, standing on a block that shows on maps, and joined
+ * to a light (block tag eternalreturn:cave_map_lights: torches, lanterns, campfires) within TORCH_REACH blocks walking
+ * through anything that isn't a full solid block. It is drawn in its floor's map colour (water blue, lava red); torches,
+ * plants and other things without a solid shape aren't drawn, so the floor under them shows;</li>
+ * <li>or black: explored, but no lit cave found there.</li>
  * </ul>
- * What it has drawn stays (moving on leaves the map filled in behind you), as a normal map's does. It is vanilla's filled
- * map with a marker on the item (component eternalreturn:cave_map), so it looks like a map, and copying, locking, zooming
- * and item frames work as for any map (CaveMapColorsMixin swaps in the drawing).
+ * Each map pixel takes the commonest colour of the columns under it (a mapped one wins over black more easily), and is
+ * shaded as the surface map shades hills: lighter where the cave floor rises toward the north, darker where it falls, with a
+ * dither. The ring at the edge of the sweep fills in a checkerboard first, as TMCW's does. What it has drawn stays as you
+ * move on. It is vanilla's filled map with a marker on the item (component eternalreturn:cave_map), so copying, locking,
+ * zooming and item frames work as for any map (CaveMapColorsMixin swaps in the drawing).
  */
 public final class CaveMaps {
 	public static final ComponentType<Unit> CAVE_MAP_MARK = Registry.register(Registries.DATA_COMPONENT_TYPE, EternalReturn.id("cave_map"),
 			ComponentType.<Unit>builder().codec(Unit.CODEC).packetCodec(PacketCodec.unit(Unit.INSTANCE)).build());
 	public static final Item CAVE_MAP = Registry.register(Registries.ITEM, EternalReturn.id("cave_map"), new CaveMapItem(new Item.Settings()));
-	/** How far round the holder the search goes, sideways and up or down. */
+	public static final TagKey<Block> LIGHTS = TagKey.of(RegistryKeys.BLOCK, EternalReturn.id("cave_map_lights"));
+	/** How far round the holder the sweep reaches (TMCW: 32). */
 	public static final int REACH = 32;
-	public static final int LEVELS = 16;
-	/** The most open blocks one search visits. */
-	public static final int BUDGET = 60_000;
-	/** Block light from this up counts as lit (TMCW's threshold, a little under where monsters stop spawning). */
+	/** How far (walking, sideways and up and down added up) a mapped spot may be from a light (TMCW: 8). */
+	public static final int TORCH_REACH = 8;
+	/** Block light from this up counts as lit (TMCW's threshold). */
 	public static final int LIT = 6;
-	/** Ticks between searches. */
-	public static final int INTERVAL = 10;
+	/** Ticks the lit spots found round a holder are kept before they're looked for again. */
+	public static final int REFRESH = 16;
+
+	/** The lit spots joined to a light round each holder, by column (x, z), with their heights. */
+	private record Lit(long time, BlockPos centre, Long2ObjectOpenHashMap<IntArrayList> columns) {
+	}
+
+	private static final Map<PlayerEntity, Lit> LIT_SPOTS = new WeakHashMap<>();
 
 	private CaveMaps() {
 	}
@@ -112,143 +130,213 @@ public final class CaveMaps {
 		}
 	}
 
-	/** Open space the search goes through: anything without a full collision box (air, water, plants, torches, carpets). */
-	static boolean open(BlockState state, ServerWorld world, BlockPos pos) {
-		return !state.isOf(net.minecraft.block.Blocks.LAVA) && state.getCollisionShape(world, pos).isEmpty()
-				|| state.getFluidState().isIn(FluidTags.WATER) && !state.isSolidBlock(world, pos);
+	/** Blocks that show on the map (a floor): solid ones with a map colour, and water and lava. */
+	static boolean shows(BlockState state, ServerWorld world, BlockPos pos) {
+		if (state.getFluidState().isIn(FluidTags.WATER) || state.getFluidState().isIn(FluidTags.LAVA)) {
+			return true;
+		}
+		return state.getMapColor(world, pos) != MapColor.CLEAR && !state.getCollisionShape(world, pos).isEmpty();
+	}
+
+	/** Wood and leaves don't make a roof (so trees don't count as cover). */
+	private static boolean roofing(BlockState state, ServerWorld world, BlockPos pos) {
+		return state.isOpaqueFullCube(world, pos) && !state.isIn(BlockTags.LOGS) && !state.isIn(BlockTags.LEAVES) && !state.isIn(BlockTags.PLANKS);
+	}
+
+	/** In place of FilledMapItem.updateColors for a cave map. */
+	public static void updateColors(World world, Entity entity, MapState state) {
+		if (!(world instanceof ServerWorld server) || world.getRegistryKey() != state.dimension || !(entity instanceof PlayerEntity player)) {
+			return;
+		}
+		Lit lit = LIT_SPOTS.get(player);
+		if (lit == null || world.getTime() - lit.time() >= REFRESH || world.getTime() < lit.time()
+				|| lit.centre().getSquaredDistance(player.getBlockPos()) > 64) {
+			lit = new Lit(world.getTime(), player.getBlockPos(), litSpots(server, player.getBlockPos()));
+			LIT_SPOTS.put(player, lit);
+		}
+		MapState.PlayerUpdateTracker tracker = state.getPlayerSyncData(player);
+		tracker.field_131++;
+		sweep(server, state, player.getBlockX(), player.getBlockZ(), lit.columns(), tracker.field_131 & 15);
 	}
 
 	/**
-	 * The column's roof: the highest solid block in it that isn't part of a tree (scanning down from the top), below which
-	 * open space counts as cave.
+	 * Every spot joined to a light near this spot: from each light (eternalreturn:cave_map_lights) in the chunks round it, a
+	 * walk of TORCH_REACH steps through anything that isn't a full solid block.
 	 */
-	static int roof(ServerWorld world, int x, int z) {
-		BlockPos.Mutable at = new BlockPos.Mutable(x, world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
-		for (; at.getY() > world.getBottomY(); at.move(Direction.DOWN)) {
-			BlockState state = world.getBlockState(at);
-			if (state.isOpaqueFullCube(world, at) && !state.isIn(BlockTags.LOGS) && !state.isIn(BlockTags.LEAVES)) {
-				return at.getY();
-			}
-		}
-		return world.getBottomY();
-	}
-
-	/** Whether an open block is cave: below sea level, or under its column's roof. */
-	static boolean underground(ServerWorld world, BlockPos pos, it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap roofs) {
-		if (pos.getY() < world.getSeaLevel()) {
-			return true;
-		}
-		long column = net.minecraft.util.math.ChunkPos.toLong(pos.getX(), pos.getZ());
-		int roof = roofs.computeIfAbsent(column, c -> roof(world, pos.getX(), pos.getZ()));
-		return pos.getY() < roof;
-	}
-
-	/** In place of FilledMapItem.updateColors for a cave map (every INTERVAL ticks): searches round the holder and draws it. */
-	public static void updateColors(World world, Entity entity, MapState state) {
-		if (!(world instanceof ServerWorld server) || world.getRegistryKey() != state.dimension || !(entity instanceof PlayerEntity)
-				|| (world.getTime() + entity.getId()) % INTERVAL != 0) {
-			return;
-		}
-		draw(server, state, entity.getBlockPos());
-	}
-
-	/** One search from this spot, and its drawing. */
-	public static void draw(ServerWorld world, MapState state, BlockPos from) {
-		int scale = 1 << state.scale;
-		int level = from.getY();
-		// For each map pixel: the nearest-to-level open cave block found under it (y), and whether any rock bordered the search there.
-		int[] best = new int[128 * 128];
-		long[] floor = new long[128 * 128];
-		boolean[] wall = new boolean[128 * 128];
-		java.util.Arrays.fill(best, Integer.MIN_VALUE);
+	static Long2ObjectOpenHashMap<IntArrayList> litSpots(ServerWorld world, BlockPos centre) {
+		Long2ObjectOpenHashMap<IntArrayList> columns = new Long2ObjectOpenHashMap<>();
 		LongOpenHashSet seen = new LongOpenHashSet();
-		it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap roofs = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
-		LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
+		int chunks = (REACH + TORCH_REACH + 15) >> 4;
+		ChunkPos home = new ChunkPos(centre);
 		BlockPos.Mutable at = new BlockPos.Mutable();
 		BlockPos.Mutable next = new BlockPos.Mutable();
-		BlockPos start = from;
-		if (!open(world.getBlockState(start), world, start)) {
-			start = start.up();
-		}
-		queue.enqueue(start.asLong());
-		seen.add(start.asLong());
-		while (!queue.isEmpty() && seen.size() < BUDGET) {
-			at.set(queue.dequeueLong());
-			int pixel = pixel(state, scale, at.getX(), at.getZ());
-			if (pixel >= 0 && underground(world, at, roofs)) {
-				int old = best[pixel];
-				if (old == Integer.MIN_VALUE || Math.abs(at.getY() - level) < Math.abs(old - level)) {
-					best[pixel] = at.getY();
-					floor[pixel] = at.asLong();
-				}
-			}
-			for (Direction side : Direction.values()) {
-				next.set(at, side);
-				if (Math.abs(next.getX() - from.getX()) > REACH || Math.abs(next.getZ() - from.getZ()) > REACH || Math.abs(next.getY() - level) > LEVELS
-						|| !loaded(world, next) || seen.contains(next.asLong())) {
+		for (int cx = home.x - chunks; cx <= home.x + chunks; cx++) {
+			for (int cz = home.z - chunks; cz <= home.z + chunks; cz++) {
+				WorldChunk chunk = world.getChunkManager().getWorldChunk(cx, cz);
+				if (chunk == null) {
 					continue;
 				}
-				if (open(world.getBlockState(next), world, next)) {
-					seen.add(next.asLong());
-					queue.enqueue(next.asLong());
-				} else if (side.getAxis().isHorizontal()) {
-					int beside = pixel(state, scale, next.getX(), next.getZ());
-					if (beside >= 0 && underground(world, at, roofs)) {
-						wall[beside] = true;
+				ChunkSection[] sections = chunk.getSectionArray();
+				for (int s = 0; s < sections.length; s++) {
+					ChunkSection section = sections[s];
+					if (section.isEmpty() || !section.hasAny(block -> block.isIn(LIGHTS))) {
+						continue;
+					}
+					int baseY = ChunkSectionPos.getBlockCoord(chunk.sectionIndexToCoord(s));
+					for (int i = 0; i < 4096; i++) {
+						int x = i & 15;
+						int z = (i >> 4) & 15;
+						int y = i >> 8;
+						if (!section.getBlockState(x, y, z).isIn(LIGHTS)) {
+							continue;
+						}
+						BlockPos light = new BlockPos(chunk.getPos().getStartX() + x, baseY + y, chunk.getPos().getStartZ() + z);
+						walk(world, light, seen, columns, at, next);
 					}
 				}
 			}
 		}
-		for (int i = 0; i < best.length; i++) {
-			if (best[i] != Integer.MIN_VALUE) {
-				state.putColor(i % 128, i / 128, colour(world, BlockPos.fromLong(floor[i]), level));
-			} else if (wall[i]) {
-				state.putColor(i % 128, i / 128, MapColor.BLACK.getRenderColorByte(MapColor.Brightness.LOW));
+		for (IntArrayList heights : columns.values()) {
+			heights.sort((a, b) -> Integer.compare(b, a));
+		}
+		return columns;
+	}
+
+	private static void walk(ServerWorld world, BlockPos light, LongOpenHashSet seen, Long2ObjectOpenHashMap<IntArrayList> columns, BlockPos.Mutable at,
+			BlockPos.Mutable next) {
+		LongOpenHashSet here = new LongOpenHashSet();
+		LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
+		queue.enqueue(light.asLong());
+		here.add(light.asLong());
+		while (!queue.isEmpty()) {
+			at.set(queue.dequeueLong());
+			if (seen.add(at.asLong())) {
+				columns.computeIfAbsent(ChunkPos.toLong(at.getX(), at.getZ()), c -> new IntArrayList()).add(at.getY());
+			}
+			for (Direction side : Direction.values()) {
+				next.set(at, side);
+				if (light.getManhattanDistance(next) > TORCH_REACH || next.getY() <= world.getBottomY() || next.getY() >= world.getTopY()
+						|| !here.add(next.asLong())) {
+					continue;
+				}
+				WorldChunk chunk = world.getChunkManager().getWorldChunk(next.getX() >> 4, next.getZ() >> 4);
+				if (chunk != null && !chunk.getBlockState(next).isOpaqueFullCube(world, next)) {
+					queue.enqueue(next.asLong());
+				}
 			}
 		}
 	}
 
-	private static boolean loaded(ServerWorld world, BlockPos pos) {
-		if (pos.getY() <= world.getBottomY() || pos.getY() >= world.getTopY()) {
-			return false;
+	/** One pass of the sweep: the map's columns whose x falls on this tick's sixteenth, within REACH of the holder. */
+	static void sweep(ServerWorld world, MapState state, int holderX, int holderZ, Long2ObjectOpenHashMap<IntArrayList> lit, int phase) {
+		int scale = 1 << Math.min(state.scale, 4);
+		int px = Math.floorDiv(holderX - state.centerX, scale) + 64;
+		int pz = Math.floorDiv(holderZ - state.centerZ, scale) + 64;
+		int reach = REACH / scale;
+		int outer = (reach + 1) * (reach + 1);
+		int inner = state.scale >= 3 ? reach * reach : (reach - 1) * (reach - 1);
+		int black = MapColor.BLACK.id;
+		int[] counts = new int[64];
+		BlockPos.Mutable at = new BlockPos.Mutable();
+		for (int x = px - reach + 1; x < px + reach; x++) {
+			if ((x & 15) != phase || x < 0 || x >= 128) {
+				continue;
+			}
+			double previous = 0.0;
+			for (int z = pz - reach; z < pz + reach; z++) {
+				if (z < -1 || z >= 128) {
+					continue;
+				}
+				boolean checker = ((x + z) & 1) != 0;
+				int distance = (x - px) * (x - px) + (z - pz) * (z - pz);
+				if (distance > outer) {
+					continue;
+				}
+				int blockX0 = (state.centerX / scale + x - 64) * scale;
+				int blockZ0 = (state.centerZ / scale + z - 64) * scale;
+				WorldChunk chunk = world.getChunkManager().getWorldChunk(blockX0 >> 4, blockZ0 >> 4);
+				if (chunk == null || chunk.isEmpty()) {
+					continue;
+				}
+				java.util.Arrays.fill(counts, 0);
+				double height = 0.0;
+				boolean mapped = false;
+				for (int dx = 0; dx < scale; dx++) {
+					for (int dz = 0; dz < scale; dz++) {
+						int colour = black;
+						int y = column(world, chunk, blockX0 + dx, blockZ0 + dz, lit, at);
+						if (y != Integer.MIN_VALUE) {
+							MapColor floor = floorColour(world, at.set(blockX0 + dx, y - 1, blockZ0 + dz));
+							colour = floor.id;
+							mapped = true;
+						} else {
+							y = world.getBottomY();
+						}
+						height += (double) y / (scale * scale);
+						counts[colour]++;
+					}
+				}
+				if (mapped) {
+					counts[black] >>= 1;
+				}
+				int best = black;
+				for (int c = 0; c < counts.length; c++) {
+					if (counts[c] > counts[best]) {
+						best = c;
+					}
+				}
+				if (z >= 0 && distance < outer && (distance <= inner || checker)) {
+					double slope = (height - previous) * 4.0 / (scale + 4) + ((checker ? 1 : 0) - 0.5) * 0.4;
+					MapColor.Brightness shade = slope > 0.6 ? MapColor.Brightness.HIGH : slope < -0.6 ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
+					state.putColor(x, z, MapColor.get(best).getRenderColorByte(shade));
+				}
+				previous = height;
+			}
 		}
-		WorldChunk chunk = world.getChunkManager().getWorldChunk(ChunkSectionPos.getSectionCoord(pos.getX()), ChunkSectionPos.getSectionCoord(pos.getZ()));
-		return chunk != null && !chunk.isEmpty();
 	}
 
-	/** The map pixel (x + z * 128) over this block, or -1 off the map. */
-	static int pixel(MapState state, int scale, int x, int z) {
-		int px = Math.floorDiv(x - state.centerX, scale) + 64;
-		int pz = Math.floorDiv(z - state.centerZ, scale) + 64;
-		return px < 0 || pz < 0 || px >= 128 || pz >= 128 ? -1 : px + pz * 128;
+	/** The height of the mapped spot in this column (at is left on its floor's column), or MIN_VALUE for none. */
+	static int column(ServerWorld world, WorldChunk chunk, int x, int z, Long2ObjectOpenHashMap<IntArrayList> lit, BlockPos.Mutable at) {
+		IntArrayList heights = lit.get(ChunkPos.toLong(x, z));
+		if (heights == null) {
+			return Integer.MIN_VALUE;
+		}
+		WorldChunk here = (x >> 4) == chunk.getPos().x && (z >> 4) == chunk.getPos().z ? chunk : world.getChunkManager().getWorldChunk(x >> 4, z >> 4);
+		if (here == null) {
+			return Integer.MIN_VALUE;
+		}
+		// The roof: down from the top to the first solid block that isn't wood, but no lower than sea level.
+		int floorLimit = world.getSeaLevel() - 1;
+		int y = MathHelper.clamp(here.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x & 15, z & 15), floorLimit, world.getTopY() - 1);
+		if (y > floorLimit) {
+			y--;
+		}
+		while (y > floorLimit && !roofing(here.getBlockState(at.set(x, y, z)), world, at)) {
+			y--;
+		}
+		for (int i = 0; i < heights.size(); i++) {
+			int spot = heights.getInt(i);
+			if (spot > y) {
+				continue;
+			}
+			BlockState open = here.getBlockState(at.set(x, spot, z));
+			if (world.getLightLevel(LightType.BLOCK, at) < LIT || shows(open, world, at)) {
+				continue;
+			}
+			at.setY(spot - 1);
+			if (shows(here.getBlockState(at), world, at)) {
+				return spot;
+			}
+		}
+		return Integer.MIN_VALUE;
 	}
 
-	/** Colour of an open cave block seen from above: a light, water, or the floor under it, shaded for height and light. */
-	public static byte colour(ServerWorld world, BlockPos pos, int level) {
-		BlockState state = world.getBlockState(pos);
-		boolean lit = world.getLightLevel(LightType.BLOCK, pos) >= LIT;
-		if (state.getLuminance() > 0) {
-			MapColor own = state.getMapColor(world, pos);
-			return (own == MapColor.CLEAR ? MapColor.YELLOW : own).getRenderColorByte(MapColor.Brightness.HIGH);
+	private static MapColor floorColour(ServerWorld world, BlockPos pos) {
+		BlockState floor = world.getBlockState(pos);
+		if (floor.getFluidState().isIn(FluidTags.WATER)) {
+			return MapColor.WATER_BLUE;
 		}
-		if (state.getFluidState().isIn(FluidTags.WATER)) {
-			return MapColor.WATER_BLUE.getRenderColorByte(lit ? MapColor.Brightness.NORMAL : MapColor.Brightness.LOW);
-		}
-		BlockPos below = pos.down();
-		BlockState ground = world.getBlockState(below);
-		if (ground.getLuminance() > 0) {
-			MapColor own = ground.getMapColor(world, below);
-			return (own == MapColor.CLEAR ? MapColor.YELLOW : own).getRenderColorByte(MapColor.Brightness.HIGH);
-		}
-		MapColor own = ground.getMapColor(world, below);
-		if (own == MapColor.CLEAR) {
-			own = MapColor.STONE_GRAY;
-		}
-		if (!lit) {
-			return own.getRenderColorByte(MapColor.Brightness.LOWEST);
-		}
-		int rise = pos.getY() - level;
-		MapColor.Brightness shade = rise >= 2 ? MapColor.Brightness.HIGH : rise <= -2 ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
-		return own.getRenderColorByte(shade);
+		MapColor colour = floor.getMapColor(world, pos);
+		return colour == MapColor.CLEAR ? MapColor.STONE_GRAY : colour;
 	}
 }

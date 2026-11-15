@@ -157,6 +157,8 @@ public abstract class VillagerEntityMixin implements NeedyVillager, com.eternalr
 	@Inject(method = "fillRecipes", at = @At("TAIL"))
 	private void eternalreturn$fishermanTrades(CallbackInfo ci) {
 		com.eternalreturn.villager.FishermanTrades.topUp((VillagerEntity) (Object) this);
+		// And the cartographer's biome map for this level (BiomeMaps).
+		com.eternalreturn.villager.BiomeMaps.levelUp((VillagerEntity) (Object) this);
 	}
 
 	/** And topped up when a player opens his trades, so fishermen from before them get them too. */
