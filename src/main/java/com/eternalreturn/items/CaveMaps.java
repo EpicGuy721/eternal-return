@@ -56,9 +56,12 @@ import java.util.WeakHashMap;
  * <li>a mapped cave: going down from the column's roof (its highest solid block that isn't wood or leaves, or sea level if
  * that is lower), the first open spot lit to LIT or more by block light, standing on a block that shows on maps, and joined
  * to a light (block tag eternalreturn:cave_map_lights: torches, lanterns, campfires) within TORCH_REACH blocks walking
- * through anything that isn't a full solid block. It is drawn in its floor's map colour (water blue, lava red); torches,
- * plants and other things without a solid shape aren't drawn, so the floor under them shows;</li>
- * <li>or black: explored, but no lit cave found there.</li>
+ * through anything that isn't a full solid block. It is drawn in its floor's map colour (water blue, lava red), and the
+ * light itself as a bright yellow dot; plants and other things without a solid shape aren't drawn;</li>
+ * <li>a dark cave (the owner's wish beyond TMCW, so the map shows caves still to explore): failing a lit one, the open spot
+ * on a floor nearest the holder's height (within DARK_DEPTH) under the roof, drawn in its floor's colour at the darkest
+ * shade;</li>
+ * <li>or black: solid rock.</li>
  * </ul>
  * Each map pixel takes the commonest colour of the columns under it (a mapped one wins over black more easily), and is
  * shaded as the surface map shades hills: lighter where the cave floor rises toward the north, darker where it falls, with a
@@ -156,7 +159,7 @@ public final class CaveMaps {
 		}
 		MapState.PlayerUpdateTracker tracker = state.getPlayerSyncData(player);
 		tracker.field_131++;
-		sweep(server, state, player.getBlockX(), player.getBlockZ(), lit.columns(), tracker.field_131 & 15);
+		sweep(server, state, player.getBlockX(), player.getBlockY(), player.getBlockZ(), lit.columns(), tracker.field_131 & 15);
 	}
 
 	/**
@@ -228,7 +231,7 @@ public final class CaveMaps {
 	}
 
 	/** One pass of the sweep: the map's columns whose x falls on this tick's sixteenth, within REACH of the holder. */
-	static void sweep(ServerWorld world, MapState state, int holderX, int holderZ, Long2ObjectOpenHashMap<IntArrayList> lit, int phase) {
+	static void sweep(ServerWorld world, MapState state, int holderX, int holderY, int holderZ, Long2ObjectOpenHashMap<IntArrayList> lit, int phase) {
 		int scale = 1 << Math.min(state.scale, 4);
 		int px = Math.floorDiv(holderX - state.centerX, scale) + 64;
 		int pz = Math.floorDiv(holderZ - state.centerZ, scale) + 64;
@@ -236,7 +239,9 @@ public final class CaveMaps {
 		int outer = (reach + 1) * (reach + 1);
 		int inner = state.scale >= 3 ? reach * reach : (reach - 1) * (reach - 1);
 		int black = MapColor.BLACK.id;
-		int[] counts = new int[64];
+		// Counted by colour and kind: colour + 64 x (LIT_FLOOR, DARK_FLOOR or LIGHT).
+		int[] counts = new int[64 * 3];
+		int[] kind = new int[1];
 		BlockPos.Mutable at = new BlockPos.Mutable();
 		for (int x = px - reach + 1; x < px + reach; x++) {
 			if ((x & 15) != phase || x < 0 || x >= 128) {
@@ -261,74 +266,115 @@ public final class CaveMaps {
 				java.util.Arrays.fill(counts, 0);
 				double height = 0.0;
 				boolean mapped = false;
+				boolean light = false;
 				for (int dx = 0; dx < scale; dx++) {
 					for (int dz = 0; dz < scale; dz++) {
-						int colour = black;
-						int y = column(world, chunk, blockX0 + dx, blockZ0 + dz, lit, at);
+						int key = black;
+						int y = column(world, chunk, blockX0 + dx, blockZ0 + dz, holderY, lit, at, kind);
 						if (y != Integer.MIN_VALUE) {
-							MapColor floor = floorColour(world, at.set(blockX0 + dx, y - 1, blockZ0 + dz));
-							colour = floor.id;
+							key = (kind[0] == LIGHT ? MapColor.YELLOW.id : floorColour(world, at.set(blockX0 + dx, y - 1, blockZ0 + dz)).id) + 64 * kind[0];
 							mapped = true;
+							light |= kind[0] == LIGHT;
 						} else {
 							y = world.getBottomY();
 						}
 						height += (double) y / (scale * scale);
-						counts[colour]++;
+						counts[key]++;
 					}
 				}
 				if (mapped) {
 					counts[black] >>= 1;
 				}
-				int best = black;
-				for (int c = 0; c < counts.length; c++) {
+				// A light anywhere under the pixel shows as its dot; else the commonest.
+				int best = light ? MapColor.YELLOW.id + 64 * LIGHT : black;
+				for (int c = 0; c < counts.length && !light; c++) {
 					if (counts[c] > counts[best]) {
 						best = c;
 					}
 				}
 				if (z >= 0 && distance < outer && (distance <= inner || checker)) {
-					double slope = (height - previous) * 4.0 / (scale + 4) + ((checker ? 1 : 0) - 0.5) * 0.4;
-					MapColor.Brightness shade = slope > 0.6 ? MapColor.Brightness.HIGH : slope < -0.6 ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
-					state.putColor(x, z, MapColor.get(best).getRenderColorByte(shade));
+					MapColor.Brightness shade;
+					if (best / 64 == LIGHT) {
+						shade = MapColor.Brightness.HIGH;
+					} else if (best / 64 == DARK_FLOOR) {
+						shade = MapColor.Brightness.LOWEST;
+					} else {
+						double slope = (height - previous) * 4.0 / (scale + 4) + ((checker ? 1 : 0) - 0.5) * 0.4;
+						shade = slope > 0.6 ? MapColor.Brightness.HIGH : slope < -0.6 ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
+					}
+					state.putColor(x, z, MapColor.get(best % 64).getRenderColorByte(shade));
 				}
 				previous = height;
 			}
 		}
 	}
 
-	/** The height of the mapped spot in this column (at is left on its floor's column), or MIN_VALUE for none. */
-	static int column(ServerWorld world, WorldChunk chunk, int x, int z, Long2ObjectOpenHashMap<IntArrayList> lit, BlockPos.Mutable at) {
-		IntArrayList heights = lit.get(ChunkPos.toLong(x, z));
-		if (heights == null) {
-			return Integer.MIN_VALUE;
-		}
+	/** Kinds of mapped spot: a lit floor joined to a light, a floor in the dark, a light (torch, lantern, campfire). */
+	static final int LIT_FLOOR = 0;
+	static final int DARK_FLOOR = 1;
+	static final int LIGHT = 2;
+	/** How far above and below the holder the dark caves are looked for. */
+	public static final int DARK_DEPTH = 32;
+
+	/**
+	 * The height of the mapped spot in this column (at is left on its column), or MIN_VALUE for none; kind[0] says which
+	 * kind it is. A lit spot joined to a light wins (the highest under the roof); else the open spot on a floor nearest the
+	 * holder's height, within DARK_DEPTH, is a dark one.
+	 */
+	static int column(ServerWorld world, WorldChunk chunk, int x, int z, int holderY, Long2ObjectOpenHashMap<IntArrayList> lit, BlockPos.Mutable at,
+			int[] kind) {
 		WorldChunk here = (x >> 4) == chunk.getPos().x && (z >> 4) == chunk.getPos().z ? chunk : world.getChunkManager().getWorldChunk(x >> 4, z >> 4);
 		if (here == null) {
 			return Integer.MIN_VALUE;
 		}
 		// The roof: down from the top to the first solid block that isn't wood, but no lower than sea level.
 		int floorLimit = world.getSeaLevel() - 1;
-		int y = MathHelper.clamp(here.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x & 15, z & 15), floorLimit, world.getTopY() - 1);
-		if (y > floorLimit) {
-			y--;
+		int roof = MathHelper.clamp(here.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x & 15, z & 15), floorLimit, world.getTopY() - 1);
+		if (roof > floorLimit) {
+			roof--;
 		}
-		while (y > floorLimit && !roofing(here.getBlockState(at.set(x, y, z)), world, at)) {
-			y--;
+		while (roof > floorLimit && !roofing(here.getBlockState(at.set(x, roof, z)), world, at)) {
+			roof--;
 		}
-		for (int i = 0; i < heights.size(); i++) {
-			int spot = heights.getInt(i);
-			if (spot > y) {
-				continue;
-			}
-			BlockState open = here.getBlockState(at.set(x, spot, z));
-			if (world.getLightLevel(LightType.BLOCK, at) < LIT || shows(open, world, at)) {
-				continue;
-			}
-			at.setY(spot - 1);
-			if (shows(here.getBlockState(at), world, at)) {
-				return spot;
+		IntArrayList heights = lit.get(ChunkPos.toLong(x, z));
+		if (heights != null) {
+			for (int i = 0; i < heights.size(); i++) {
+				int spot = heights.getInt(i);
+				if (spot > roof) {
+					continue;
+				}
+				BlockState open = here.getBlockState(at.set(x, spot, z));
+				if (world.getLightLevel(LightType.BLOCK, at) < LIT || shows(open, world, at)) {
+					continue;
+				}
+				kind[0] = open.isIn(LIGHTS) ? LIGHT : LIT_FLOOR;
+				at.setY(spot - 1);
+				if (shows(here.getBlockState(at), world, at)) {
+					return spot;
+				}
 			}
 		}
-		return Integer.MIN_VALUE;
+		// No lit cave: the dark one nearest the holder's height.
+		int best = Integer.MIN_VALUE;
+		int top = Math.min(roof, holderY + DARK_DEPTH);
+		int bottom = Math.max(world.getBottomY() + 1, holderY - DARK_DEPTH);
+		boolean openShows = shows(here.getBlockState(at.set(x, top, z)), world, at);
+		for (int y = top; y > bottom; y--) {
+			BlockState open = here.getBlockState(at.set(x, y, z));
+			boolean empty = !openShows && open.getCollisionShape(world, at).isEmpty();
+			// The block below: the next spot up the loop, so read once.
+			openShows = shows(here.getBlockState(at.set(x, y - 1, z)), world, at);
+			if (empty && openShows
+					&& (best == Integer.MIN_VALUE || Math.abs(y - holderY) < Math.abs(best - holderY))) {
+				best = y;
+			}
+		}
+		if (best == Integer.MIN_VALUE) {
+			return best;
+		}
+		kind[0] = here.getBlockState(at.set(x, best, z)).isIn(LIGHTS) ? LIGHT : DARK_FLOOR;
+		at.setY(best - 1);
+		return best;
 	}
 
 	private static MapColor floorColour(ServerWorld world, BlockPos pos) {

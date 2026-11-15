@@ -502,8 +502,8 @@ public class Batch13Tests implements FabricGameTest {
 	// ---------- maps ----------
 
 	/**
-	 * A cave map draws as TMCW's do: under a roof, the sweep round the holder is black until a torch lights the cave, then the
-	 * lit floor joined to the torch shows in its own colour; rock (here a pillar) stays black.
+	 * A cave map draws as TMCW's do, and shows the dark caves too: under a roof, an unlit cave shows dark, a torch lights it to
+	 * its floor's own colour and shows as a bright yellow dot; rock (here a pillar) is black.
 	 */
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = BATCH, tickLimit = 300)
 	public void caveMapMapsTheCave(TestContext ctx) {
@@ -515,7 +515,8 @@ public class Batch13Tests implements FabricGameTest {
 				ctx.setBlockState(x, 5, z, Blocks.STONE);
 			}
 		}
-		for (int y = 2; y <= 4; y++) {
+		// A pillar of rock, up past the test's ceiling (the flat test world lies below sea level, so open air anywhere counts as cave).
+		for (int y = 2; y <= 40; y++) {
 			ctx.setBlockState(1, y, 1, Blocks.STONE);
 		}
 		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(4, 2, 4));
@@ -530,15 +531,23 @@ public class Batch13Tests implements FabricGameTest {
 			BlockPos at = ctx.getAbsolutePos(rel);
 			return (state.colors[(at.getX() - state.centerX + 64) + (at.getZ() - state.centerZ + 64) * 128] & 0xFF) >> 2;
 		};
+		java.util.function.Function<BlockPos, Byte> pixel = rel -> {
+			BlockPos at = ctx.getAbsolutePos(rel);
+			return state.colors[(at.getX() - state.centerX + 64) + (at.getZ() - state.centerZ + 64) * 128];
+		};
 		ctx.runAtEveryTick(() -> map.inventoryTick(world, player, 0, true));
 		ctx.runAtTick(40, () -> {
-			ctx.assertTrue(colour.apply(new BlockPos(6, 2, 6)) == MapColor.BLACK.id, "an unlit cave is black: " + colour.apply(new BlockPos(6, 2, 6)));
+			ctx.assertTrue(pixel.apply(new BlockPos(6, 2, 6)) == MapColor.STONE_GRAY.getRenderColorByte(MapColor.Brightness.LOWEST),
+					"an unlit cave shows dark: " + pixel.apply(new BlockPos(6, 2, 6)));
+			ctx.assertTrue(colour.apply(new BlockPos(1, 2, 1)) == MapColor.BLACK.id, "solid rock is black: " + pixel.apply(new BlockPos(1, 2, 1)));
 			ctx.setBlockState(5, 2, 5, Blocks.TORCH);
 		});
 		ctx.runAtTick(120, () -> {
 			try {
 				ctx.assertTrue(colour.apply(new BlockPos(6, 2, 6)) == MapColor.STONE_GRAY.id, "lit by the torch, its stone floor: " + colour.apply(new BlockPos(6, 2, 6)));
-				ctx.assertTrue(colour.apply(new BlockPos(5, 2, 5)) == MapColor.STONE_GRAY.id, "the torch itself isn't drawn, the floor under it is");
+				ctx.assertTrue(colour.apply(new BlockPos(6, 2, 6)) == MapColor.STONE_GRAY.id
+						&& pixel.apply(new BlockPos(6, 2, 6)) != MapColor.STONE_GRAY.getRenderColorByte(MapColor.Brightness.LOWEST), "no longer dark");
+				ctx.assertTrue(pixel.apply(new BlockPos(5, 2, 5)) == MapColor.YELLOW.getRenderColorByte(MapColor.Brightness.HIGH), "the torch a bright yellow dot");
 				ctx.assertTrue(colour.apply(new BlockPos(1, 2, 1)) == MapColor.BLACK.id, "solid rock stays black");
 			} finally {
 				FishingTests.disconnect(player);
