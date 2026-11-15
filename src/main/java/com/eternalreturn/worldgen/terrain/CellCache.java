@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
  * behind each other as they did behind a synchronized map. A value is only ever computed from the world seed and the
  * biome layout, so two threads computing the same cell at once get equal values and either may win.
  */
-final class CellCache<V> {
+public final class CellCache<V> {
 	private record Entry<V>(int x, int z, V value) {
 	}
 
@@ -17,7 +17,7 @@ final class CellCache<V> {
 	private final int mask;
 
 	/** @param size the number of slots, a power of two */
-	CellCache(int size) {
+	public CellCache(int size) {
 		if (Integer.bitCount(size) != 1) {
 			throw new IllegalArgumentException("size must be a power of two");
 		}
@@ -26,12 +26,12 @@ final class CellCache<V> {
 	}
 
 	/** The cached value of this cell, or null. */
-	V get(int x, int z) {
+	public V get(int x, int z) {
 		Entry<V> entry = this.slots.get(this.slot(x, z));
 		return entry != null && entry.x == x && entry.z == z ? entry.value : null;
 	}
 
-	void put(int x, int z, V value) {
+	public void put(int x, int z, V value) {
 		this.slots.set(this.slot(x, z), new Entry<>(x, z, value));
 	}
 

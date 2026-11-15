@@ -142,6 +142,10 @@
       "required": false
     },
     {
+      "id": "eternalreturn:mossy_caves",
+      "required": false
+    },
+    {
       "id": "eternalreturn:mushroom_caves",
       "required": false
     },

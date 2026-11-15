@@ -3,6 +3,7 @@ package com.eternalreturn.client;
 import com.eternalreturn.EternalReturn;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.block.AbstractChestBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.ChestType;
@@ -12,6 +13,9 @@ import net.minecraft.registry.Registries;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.Identifier;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.List;
@@ -79,6 +83,38 @@ public final class OldCopperChests {
 				return replacement == null ? model : context.getOrLoadModel(replacement);
 			});
 		});
+	}
+
+	private static final MethodHandle IS_OLD_STATE = findIsOldState();
+
+	private static MethodHandle findIsOldState() {
+		if (!FabricLoader.getInstance().isModLoaded("nostalgic_tweaks")) {
+			return null;
+		}
+		try {
+			return MethodHandles.publicLookup().findStatic(Class.forName("mod.adrenix.nostalgic.helper.candy.block.ChestHelper"), "isOld",
+					MethodType.methodType(boolean.class, BlockState.class));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			EternalReturn.LOGGER.warn("Eternal Return: couldn't find Nostalgic Tweaks' old chest check; Better Block Entities may draw "
+					+ "a second chest over its old chests", e);
+			return null;
+		}
+	}
+
+	/**
+	 * Whether Nostalgic Tweaks draws this chest (any chest or ender chest, modded ones included) as its old full block, as
+	 * it is set now. Such a chest is a plain block model in the terrain, so nothing else should draw it
+	 * (BetterBlockEntitiesSignMixin).
+	 */
+	public static boolean isOldChest(BlockState state) {
+		if (IS_OLD_STATE == null || !(state.getBlock() instanceof AbstractChestBlock<?>)) {
+			return false;
+		}
+		try {
+			return (boolean) IS_OLD_STATE.invokeExact(state);
+		} catch (Throwable e) {
+			return false;
+		}
 	}
 
 	/** Whether Nostalgic Tweaks draws this chest the old way (ChestHelper.isOld, read by reflection). */

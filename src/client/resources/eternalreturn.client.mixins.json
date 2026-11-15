@@ -18,6 +18,7 @@
 		"FogTintMixin",
 		"EnchantmentScreenMixin",
 		"HiddenWindowMixin",
+		"MutedTestRunMixin",
 		"NoExperimentalWarningMixin",
 		"HungerBarMixin",
 		"ItemFrameEntityRendererMixin",

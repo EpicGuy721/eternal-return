@@ -668,6 +668,22 @@ public final class EternalReturnConfig {
 		 */
 		public boolean caveMushrooms = true;
 		/**
+		 * Asteroids: every crater holds the asteroid that made it, a ball half sunk in its floor of one ore (iron, copper
+		 * or gold) with that ore's raw blocks through it. Off: bare craters. Eternal Return worlds only.
+		 */
+		public boolean asteroids = true;
+		/**
+		 * Underground rivers: rare long, low tunnels with a stream flowing along a channel in their floor, stepping down
+		 * in small falls, some fed by a waterfall from a river above. Newly generated chunks only. Eternal Return worlds only.
+		 */
+		public boolean undergroundRivers = true;
+		/**
+		 * Subterranean seas: under about a third of the world the caves are flooded below a deep water table (between
+		 * y -50 and -28, one level per region), so the bottom of the cave network is a wide underground sea; rock walls
+		 * hold the water back where regions meet. Newly generated chunks only. Eternal Return worlds only.
+		 */
+		public boolean subterraneanSeas = true;
+		/**
 		 * Small clusters of stone dripstone (pointed dripstone of the stone it hangs from or stands on) in caves, the
 		 * Nether's too. Eternal Return worlds only.
 		 */

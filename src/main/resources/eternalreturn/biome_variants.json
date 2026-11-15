@@ -332,5 +332,9 @@
   "eternalreturn:magma_caves": {
     "base": "moderner_beta:late_beta_plains",
     "kind": "cave"
+  },
+  "eternalreturn:mossy_caves": {
+    "base": "moderner_beta:late_beta_plains",
+    "kind": "cave"
   }
 }

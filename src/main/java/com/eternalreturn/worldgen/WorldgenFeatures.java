@@ -61,6 +61,10 @@ public final class WorldgenFeatures {
 		// The magma caves' lava pools (their placed features are in the cave biome, eternalreturn:sub/magma_cave_pools).
 		com.eternalreturn.worldgen.caves.MagmaPoolFeature.register();
 		com.eternalreturn.worldgen.caves.CaveSurfacePlacement.register();
+		// The caves' water: subterranean seas and underground rivers (Eternal Return worlds only), last of the lakes step.
+		com.eternalreturn.worldgen.caves.CaveWaterFeature.register();
+		// The mossy caves' hanging vines.
+		com.eternalreturn.worldgen.caves.HangingVinesFeature.register();
 		// Terrain landmarks: arches, spires, pillars, craters, lava flows, volcanoes, glaciers, ice walls (structures).
 		com.eternalreturn.worldgen.landmarks.Landmarks.register();
 		com.eternalreturn.worldgen.structures.ShipwreckTreasure.register();
