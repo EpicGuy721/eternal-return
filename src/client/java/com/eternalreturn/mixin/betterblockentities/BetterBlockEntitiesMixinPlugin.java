@@ -55,7 +55,7 @@ public class BetterBlockEntitiesMixinPlugin implements IMixinConfigPlugin {
 		}
 		if (!found) {
 			LOGGER.warn("Eternal Return: Better Block Entities has changed ({} no longer looks up block entities as 1.3.4 did), so invisible "
-					+ "signs show their board while its sign optimisation is on.", targetClassName);
+					+ "signs show their board while its sign optimisation is on, and old-style chests are drawn twice.", targetClassName);
 		}
 		return found;
 	}
