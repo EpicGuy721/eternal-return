@@ -87,6 +87,7 @@ public final class ShaderLightColors {
 			return;
 		}
 		java.util.Map<String, String> chosen = new java.util.TreeMap<>();
+		java.util.Set<String> uncoloured = new java.util.TreeSet<>();
 		for (Block block : Registries.BLOCK) {
 			String path = Registries.BLOCK.getId(block).getPath();
 			if (path.endsWith("_ore") || !block.getDefaultState().getFluidState().isEmpty()) {
@@ -94,6 +95,12 @@ public final class ShaderLightColors {
 			}
 			BlockSettings settings = ColorLightBlockRegistry.get(block);
 			if (settings == null || !settings.enable) {
+				for (BlockState state : block.getStateManager().getStates()) {
+					if (state.getLuminance() > 0 && !ids.containsKey(state)) {
+						uncoloured.add(Registries.BLOCK.getId(block).toString());
+						break;
+					}
+				}
 				continue;
 			}
 			float r = settings.r / 255.0F;
@@ -145,5 +152,9 @@ public final class ShaderLightColors {
 			}
 		}
 		LOGGER.info("Eternal Return: shader pack light colours from ColorLight: {}", chosen);
+		if (!uncoloured.isEmpty()) {
+			// Light blocks neither the pack nor ColorLight knows: they keep the pack's near-white default.
+			LOGGER.info("Eternal Return: light blocks with no shader pack light colour: {}", uncoloured);
+		}
 	}
 }

@@ -27,7 +27,10 @@ isn't what they play. Findings with Complementary in the compat client (Iris 1.8
   vanilla lights the owner recoloured in ColorLight, the id of the pack's light block whose light comes closest to
   the block's ColorLight colour (ColorLight's own table, the owner's colours and colorlight_follow.json included). The
   candidates' light colours were measured in game; the pack's coloured candles and glow lichen all cast the same warm
-  light with the owner's settings, so they aren't used. Measured difference from the ColorLight colour (degrees of
+  light with the owner's settings, so they aren't used. Checked 2026-11-15 with the whole pack (Vanilla Backport, batch 13): the
+  pack has its own ids for the backported copper torches and lanterns (10984, 10988), so they keep its own light, and
+  no light block was left with neither a pack id nor a ColorLight colour. The log line "light blocks with no shader
+  pack light colour" lists any that are, for when a new light block comes in. Measured difference from the ColorLight colour (degrees of
   colour direction, light on a white floor): green mushroom 7 -> 3, its cap block 18 -> 3, ice crystal 29 -> 13, sea
   lantern 31 -> 12, glow lichen 51 -> 39; torch, soul torch, shroomlight and the dyed lamp were already within 10,
   glowstone stays 19 (the pack has no pure yellow light). Borrowing an id also borrows how the pack draws the block
