@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "terracotta_tile_wall",
+  "key": {
+    "#": {
+      "item": "eternalreturn:yellow_terracotta_tiles"
+    }
+  },
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 6,
+    "id": "eternalreturn:yellow_terracotta_tile_wall"
+  }
+}

@@ -40,6 +40,8 @@ public class BearHabitTests implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "bears")
 	public void bearsRaidHives(TestContext ctx) {
 		ServerWorld world = ctx.getWorld();
+		// On a block: a hive with nothing beside it falls (FallingBeehives).
+		ctx.setBlockState(new BlockPos(6, 0, 6), Blocks.STONE);
 		ctx.setBlockState(new BlockPos(6, 1, 6), Blocks.BEEHIVE.getDefaultState().with(BeehiveBlock.HONEY_LEVEL, 5));
 		BlockPos hive = ctx.getAbsolutePos(new BlockPos(6, 1, 6));
 		BearEntity bear = bear(ctx, new BlockPos(1, 1, 1));

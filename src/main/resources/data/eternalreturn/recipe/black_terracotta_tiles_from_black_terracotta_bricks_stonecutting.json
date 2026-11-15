@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "eternalreturn:black_terracotta_bricks"
+  },
+  "result": {
+    "count": 1,
+    "id": "eternalreturn:black_terracotta_tiles"
+  }
+}

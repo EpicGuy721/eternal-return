@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "terracotta_brick_stairs",
+  "key": {
+    "#": {
+      "item": "eternalreturn:terracotta_bricks"
+    }
+  },
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "result": {
+    "count": 4,
+    "id": "eternalreturn:terracotta_brick_stairs"
+  }
+}

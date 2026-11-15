@@ -5,10 +5,11 @@ import com.eternalreturn.config.EternalReturnConfig;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
@@ -20,10 +21,13 @@ import java.util.Map;
  * full set of it takes away, split over the pieces (helmet 15%, chestplate 40%, leggings 30%, boots 15%
  * of the set's weight). A full diamond set takes 30%, as much as Slowness II; netherite and iron 15%
  * (Slowness I); gold 20%; chainmail 8%; leather and turtle 3%. Weightless on a piece makes it weigh
- * nothing. Applied to players as one speed modifier, updated when their armor changes.
+ * nothing. Applied to players and to mobs wearing armor (not horses, whose armor is their own) as one speed modifier,
+ * updated when their armor changes. Weight also steadies: knockback is cut by the same share as the speed (a full
+ * diamond set takes 30% off it), on top of netherite's own knockback resistance (survival.armorWeightKnockback).
  */
 public final class ArmorWeight {
 	public static final Identifier MODIFIER_ID = EternalReturn.id("armor_weight");
+	public static final Identifier KNOCKBACK_ID = EternalReturn.id("armor_weight_knockback");
 	public static final Identifier WEIGHTLESS = EternalReturn.id("weightless");
 	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
@@ -57,30 +61,38 @@ public final class ArmorWeight {
 		return enchantments.getEnchantments().stream().anyMatch(entry -> entry.matchesId(WEIGHTLESS));
 	}
 
-	public static double total(PlayerEntity player) {
+	public static double total(LivingEntity entity) {
+		if (entity instanceof AbstractHorseEntity) {
+			return 0.0;
+		}
 		double total = 0.0;
 		for (EquipmentSlot slot : SLOTS) {
-			total += weight(player.getEquippedStack(slot));
+			total += weight(entity.getEquippedStack(slot));
 		}
 		return Math.min(total, 0.9);
 	}
 
-	/** Server side, each tick: brings the speed modifier in line with the armor worn. */
-	public static void update(PlayerEntity player) {
-		EntityAttributeInstance speed = player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-		if (speed == null) {
+	/** Server side, each tick for players, every few for mobs: brings the speed and knockback modifiers in line with the armor worn. */
+	public static void update(LivingEntity entity) {
+		double weight = total(entity);
+		set(entity.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED), MODIFIER_ID, -weight, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		double steady = EternalReturnConfig.get().survival.armorWeightKnockback ? weight : 0.0;
+		set(entity.getAttributeInstance(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE), KNOCKBACK_ID, steady, EntityAttributeModifier.Operation.ADD_VALUE);
+	}
+
+	private static void set(EntityAttributeInstance attribute, Identifier id, double value, EntityAttributeModifier.Operation operation) {
+		if (attribute == null) {
 			return;
 		}
-		double weight = total(player);
-		EntityAttributeModifier current = speed.getModifier(MODIFIER_ID);
-		if (current != null && current.value() == -weight) {
+		EntityAttributeModifier current = attribute.getModifier(id);
+		if (current != null && current.value() == value) {
 			return;
 		}
 		if (current != null) {
-			speed.removeModifier(MODIFIER_ID);
+			attribute.removeModifier(id);
 		}
-		if (weight > 0.0) {
-			speed.addTemporaryModifier(new EntityAttributeModifier(MODIFIER_ID, -weight, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		if (value != 0.0) {
+			attribute.addTemporaryModifier(new EntityAttributeModifier(id, value, operation));
 		}
 	}
 }

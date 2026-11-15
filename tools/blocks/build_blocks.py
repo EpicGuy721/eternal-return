@@ -13,6 +13,14 @@ Writes (all under src/main/resources):
 - ice brick stairs, slabs and walls (registered by com.eternalreturn.blocks.IceBlocks; the ice bricks themselves come
   from tools/ice/build_ice.py): the same resources, crafted from ice bricks or stonecut from packed ice, polished ice
   or ice bricks;
+- terracotta bricks and terracotta tiles in plain terracotta's colour and the 16 dyed ones (the owner's textures in
+  tools/blocks/textures/, copied over), and stairs, slabs and walls of terracotta, terracotta bricks and terracotta
+  tiles in every colour (all registered by com.eternalreturn.blocks.TerracottaBlocks, whose colour list must match
+  TERRACOTTA_COLORS): blockstates, models, loot tables, recipes (crafting and the stonecutter), tags and names;
+- bookshelves and ladders of every other wood (com.eternalreturn.blocks.WoodVariants; WOODS must match its list): their
+  textures (the owner's, from tools/blocks/textures/), blockstates, models, loot tables, recipes and tags (the axe's
+  through tools/troughs/build_troughs.py), and vanilla's bookshelf and ladder recipes made from oak planks alone (a
+  ladder is six sticks round a plank of its wood, making 16);
 - layered carpets (com.eternalreturn.blocks.CarpetLayers, CarpetBlockMixin): vanilla's carpet
   blockstates with a variant per layer count, a model per carpet and layer count (2 to 16; one layer
   keeps vanilla's model), and vanilla's carpet loot tables dropping one carpet per layer.
@@ -21,6 +29,7 @@ Do not hand-edit the generated files; change this script and rerun it.
 """
 import json
 import os
+import shutil
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'main', 'resources')
 NS = 'eternalreturn'
@@ -253,13 +262,172 @@ for kind, category, pattern, count in [('stairs', 'building', ['#  ', '## ', '##
 stone_cut.extend(ice_cut.values())
 more_stairs.append(ice_cut['stairs'])
 
+# ---------------------------------------------------------------- terracotta
+
+TEXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'textures')
+# '' is plain terracotta. Must match TerracottaBlocks.COLORS.
+TERRACOTTA_COLORS = [''] + COLORS
+
+
+def copy_texture(name):
+    shutil.copyfile(os.path.join(TEXTURES, name + '.png'), os.path.join(ROOT, 'assets', NS, 'textures', 'block', name + '.png'))
+
+
+def title(words):
+    return ' '.join(w.capitalize() for w in words.split('_'))
+
+
+def cut_block_resources(prefix, base_id, texture, name, family, stonecut_from):
+    """Stairs, slab and wall of a block (base_id, drawn with texture): ids {prefix}_stairs, _slab, _wall."""
+    made = {}
+    sides = {'bottom': texture, 'top': texture, 'side': texture}
+    for kind in ['stairs', 'slab', 'wall']:
+        made[kind] = f'{NS}:{prefix}_{kind}'
+        names[f'block.{NS}.{prefix}_{kind}'] = f'{name} {kind.capitalize()}'
+    stairs, slab, wall = f'{prefix}_stairs', f'{prefix}_slab', f'{prefix}_wall'
+    for suffix, parent in [('', 'stairs'), ('_inner', 'inner_stairs'), ('_outer', 'outer_stairs')]:
+        write_json(f'assets/{NS}/models/block/{stairs}{suffix}.json', {'parent': f'minecraft:block/{parent}', 'textures': sides})
+    write_json(f'assets/{NS}/blockstates/{stairs}.json', stairs_blockstate(f'{NS}:block/{stairs}'))
+    write_json(f'assets/{NS}/models/block/{slab}.json', {'parent': 'minecraft:block/slab', 'textures': sides})
+    write_json(f'assets/{NS}/models/block/{slab}_top.json', {'parent': 'minecraft:block/slab_top', 'textures': sides})
+    namespace, path = base_id.split(':')
+    write_json(f'assets/{NS}/blockstates/{slab}.json', {'variants': {
+        'type=bottom': {'model': f'{NS}:block/{slab}'},
+        'type=double': {'model': f'{namespace}:block/{path}'},
+        'type=top': {'model': f'{NS}:block/{slab}_top'},
+    }})
+    for suffix, parent in [('_post', 'template_wall_post'), ('_side', 'template_wall_side'), ('_side_tall', 'template_wall_side_tall'),
+                           ('_inventory', 'wall_inventory')]:
+        write_json(f'assets/{NS}/models/block/{wall}{suffix}.json', {'parent': f'minecraft:block/{parent}', 'textures': {'wall': texture}})
+    write_json(f'assets/{NS}/blockstates/{wall}.json', wall_blockstate(f'{NS}:block/{wall}'))
+    write_json(f'assets/{NS}/models/item/{stairs}.json', {'parent': f'{NS}:block/{stairs}'})
+    write_json(f'assets/{NS}/models/item/{slab}.json', {'parent': f'{NS}:block/{slab}'})
+    write_json(f'assets/{NS}/models/item/{wall}.json', {'parent': f'{NS}:block/{wall}_inventory'})
+    write_json(f'data/{NS}/loot_table/blocks/{stairs}.json', simple_loot(made['stairs']))
+    write_json(f'data/{NS}/loot_table/blocks/{slab}.json', slab_loot(made['slab']))
+    write_json(f'data/{NS}/loot_table/blocks/{wall}.json', simple_loot(made['wall']))
+    for kind, category, pattern, count in [('stairs', 'building', ['#  ', '## ', '###'], 4), ('slab', 'building', ['###'], 6),
+                                           ('wall', 'misc', ['###', '###'], 6)]:
+        write_json(f'data/{NS}/recipe/{prefix}_{kind}.json', {
+            'type': 'minecraft:crafting_shaped', 'category': category, 'group': f'{family}_{kind}', 'key': {'#': {'item': base_id}},
+            'pattern': pattern, 'result': {'count': count, 'id': made[kind]}})
+        for source in stonecut_from:
+            write_json(f'data/{NS}/recipe/{prefix}_{kind}_from_{source.split(":")[1]}_stonecutting.json', {
+                'type': 'minecraft:stonecutting', 'ingredient': {'item': source},
+                'result': {'count': 2 if kind == 'slab' else 1, 'id': made[kind]}})
+    return made
+
+
+terracotta_blocks = []
+terracotta_cut = {'stairs': [], 'slab': [], 'wall': []}
+for color in TERRACOTTA_COLORS:
+    lead = f'{color}_' if color else ''
+    terracotta = f'minecraft:{lead}terracotta'
+    bricks = f'{lead}terracotta_bricks'
+    tiles = f'{lead}terracotta_tiles'
+    colour_name = title(color) + ' ' if color else ''
+    for block, kind in [(bricks, 'Bricks'), (tiles, 'Tiles')]:
+        copy_texture(block)
+        terracotta_blocks.append(f'{NS}:{block}')
+        names[f'block.{NS}.{block}'] = f'{colour_name}Terracotta {kind}'
+        write_json(f'assets/{NS}/models/block/{block}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'{NS}:block/{block}'}})
+        write_json(f'assets/{NS}/blockstates/{block}.json', {'variants': {'': {'model': f'{NS}:block/{block}'}}})
+        write_json(f'assets/{NS}/models/item/{block}.json', {'parent': f'{NS}:block/{block}'})
+        write_json(f'data/{NS}/loot_table/blocks/{block}.json', simple_loot(f'{NS}:{block}'))
+    # Four terracotta make four bricks, four bricks four tiles; the stonecutter makes either from terracotta, tiles from bricks.
+    for block, source, group in [(bricks, terracotta, 'terracotta_bricks'), (tiles, f'{NS}:{bricks}', 'terracotta_tiles')]:
+        write_json(f'data/{NS}/recipe/{block}.json', {
+            'type': 'minecraft:crafting_shaped', 'category': 'building', 'group': group, 'key': {'#': {'item': source}},
+            'pattern': ['##', '##'], 'result': {'count': 4, 'id': f'{NS}:{block}'}})
+    write_json(f'data/{NS}/recipe/{bricks}_from_{lead}terracotta_stonecutting.json', {
+        'type': 'minecraft:stonecutting', 'ingredient': {'item': terracotta}, 'result': {'count': 1, 'id': f'{NS}:{bricks}'}})
+    for source in [terracotta, f'{NS}:{bricks}']:
+        write_json(f'data/{NS}/recipe/{tiles}_from_{source.split(":")[1]}_stonecutting.json', {
+            'type': 'minecraft:stonecutting', 'ingredient': {'item': source}, 'result': {'count': 1, 'id': f'{NS}:{tiles}'}})
+    for made in [
+        cut_block_resources(f'{lead}terracotta', terracotta, f'minecraft:block/{lead}terracotta', f'{colour_name}Terracotta', 'terracotta',
+                            [terracotta]),
+        cut_block_resources(f'{lead}terracotta_brick', f'{NS}:{bricks}', f'{NS}:block/{bricks}', f'{colour_name}Terracotta Brick',
+                            'terracotta_brick', [terracotta, f'{NS}:{bricks}']),
+        cut_block_resources(f'{lead}terracotta_tile', f'{NS}:{tiles}', f'{NS}:block/{tiles}', f'{colour_name}Terracotta Tile',
+                            'terracotta_tile', [terracotta, f'{NS}:{bricks}', f'{NS}:{tiles}']),
+    ]:
+        for kind, block in made.items():
+            terracotta_cut[kind].append(block)
+            terracotta_blocks.append(block)
+# Pickaxe blocks (data/minecraft/tags/block/mineable/pickaxe.json lists this tag), and vanilla's terracotta tag.
+write_json(f'data/{NS}/tags/block/terracotta_blocks.json', {'values': terracotta_blocks})
+more_stairs += terracotta_cut['stairs']
+
+# ---------------------------------------------------------------- bookshelves and ladders
+
+# Wood -> its planks. Must match WoodVariants.WOODS.
+WOODS = {wood: f'minecraft:{wood}_planks' for wood in ['spruce', 'birch', 'jungle', 'acacia', 'dark_oak', 'mangrove', 'cherry', 'crimson', 'warped']}
+WOODS.update({wood: f'{NS}:{wood}_planks' for wood in ['maple', 'pale_oak', 'azalea']})
+NETHER_WOODS = ['crimson', 'warped']
+bookshelves, ladders = [], []
+for wood, planks in WOODS.items():
+    shelf, ladder = f'{wood}_bookshelf', f'{wood}_ladder'
+    bookshelves.append(f'{NS}:{shelf}')
+    ladders.append(f'{NS}:{ladder}')
+    names[f'block.{NS}.{shelf}'] = f'{title(wood)} Bookshelf'
+    names[f'block.{NS}.{ladder}'] = f'{title(wood)} Ladder'
+    copy_texture(shelf)
+    copy_texture(ladder)
+    planks_texture = planks.replace(':', ':block/')
+    write_json(f'assets/{NS}/models/block/{shelf}.json', {'parent': 'minecraft:block/cube_column',
+                                                          'textures': {'end': planks_texture, 'side': f'{NS}:block/{shelf}'}})
+    write_json(f'assets/{NS}/blockstates/{shelf}.json', {'variants': {'': {'model': f'{NS}:block/{shelf}'}}})
+    write_json(f'assets/{NS}/models/item/{shelf}.json', {'parent': f'{NS}:block/{shelf}'})
+    write_json(f'assets/{NS}/models/block/{ladder}.json', {'parent': 'minecraft:block/ladder',
+                                                           'textures': {'particle': f'{NS}:block/{ladder}', 'texture': f'{NS}:block/{ladder}'}})
+    write_json(f'assets/{NS}/blockstates/{ladder}.json', {'variants': {
+        f'facing={facing}': dict({'model': f'{NS}:block/{ladder}'}, **({'y': y} if y else {}))
+        for facing, y in [('east', 90), ('north', 0), ('south', 180), ('west', 270)]}})
+    write_json(f'assets/{NS}/models/item/{ladder}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:block/{ladder}'}})
+    # As vanilla's bookshelf: three books, or itself with Silk Touch.
+    write_json(f'data/{NS}/loot_table/blocks/{shelf}.json', {
+        'type': 'minecraft:block',
+        'pools': [{'rolls': 1.0, 'bonus_rolls': 0.0, 'entries': [{'type': 'minecraft:alternatives', 'children': [
+            {'type': 'minecraft:item', 'name': f'{NS}:{shelf}', 'conditions': [{'condition': 'minecraft:match_tool', 'predicate': {
+                'predicates': {'minecraft:enchantments': [{'enchantments': 'minecraft:silk_touch', 'levels': {'min': 1}}]}}}]},
+            {'type': 'minecraft:item', 'name': 'minecraft:book', 'functions': [
+                {'function': 'minecraft:set_count', 'count': 3.0, 'add': False}, {'function': 'minecraft:explosion_decay'}]}]}]}],
+        'random_sequence': f'{NS}:blocks/{shelf}'})
+    write_json(f'data/{NS}/loot_table/blocks/{ladder}.json', simple_loot(f'{NS}:{ladder}'))
+    write_json(f'data/{NS}/recipe/{shelf}.json', {
+        'type': 'minecraft:crafting_shaped', 'category': 'building', 'group': 'bookshelf',
+        'key': {'#': {'item': planks}, 'X': {'item': 'minecraft:book'}}, 'pattern': ['###', 'XXX', '###'],
+        'result': {'count': 1, 'id': f'{NS}:{shelf}'}})
+    write_json(f'data/{NS}/recipe/{ladder}.json', {
+        'type': 'minecraft:crafting_shaped', 'category': 'misc', 'group': 'ladder',
+        'key': {'#': {'item': 'minecraft:stick'}, 'P': {'item': planks}}, 'pattern': ['# #', '#P#', '# #'],
+        'result': {'count': 16, 'id': f'{NS}:{ladder}'}})
+write_json('data/minecraft/recipe/bookshelf.json', {
+    'type': 'minecraft:crafting_shaped', 'category': 'building', 'group': 'bookshelf',
+    'key': {'#': {'item': 'minecraft:oak_planks'}, 'X': {'item': 'minecraft:book'}}, 'pattern': ['###', 'XXX', '###'],
+    'result': {'count': 1, 'id': 'minecraft:bookshelf'}})
+write_json('data/minecraft/recipe/ladder.json', {
+    'type': 'minecraft:crafting_shaped', 'category': 'misc', 'group': 'ladder',
+    'key': {'#': {'item': 'minecraft:stick'}, 'P': {'item': 'minecraft:oak_planks'}}, 'pattern': ['# #', '#P#', '# #'],
+    'result': {'count': 16, 'id': 'minecraft:ladder'}})
+for kind in ['block', 'item']:
+    write_json(f'data/{NS}/tags/{kind}/bookshelves.json', {'values': bookshelves})
+    write_json(f'data/{NS}/tags/{kind}/ladders.json', {'values': ladders})
+for tag, values in [('enchantment_power_provider', [f'#{NS}:bookshelves']), ('climbable', [f'#{NS}:ladders']),
+                    ('terracotta', [f'#{NS}:terracotta_blocks'])]:
+    write_json(f'data/minecraft/tags/block/{tag}.json', {'replace': False, 'values': values})
+# Crimson and warped don't burn (vanilla's non_flammable_wood item tag keeps them out of furnaces).
+write_json('data/minecraft/tags/item/non_flammable_wood.json', {'replace': False, 'values': [
+    f'{NS}:{wood}_{kind}' for wood in NETHER_WOODS for kind in ['bookshelf', 'ladder']]})
+
 # Pickaxe blocks (data/minecraft/tags/block/mineable/pickaxe.json lists this tag).
 write_json(f'data/{NS}/tags/block/stone_cut_blocks.json', {'values': stone_cut})
-stone_walls = [f'{NS}:{wall}' for wall in STONE_WALLS] + [ice_cut['wall']]
+stone_walls = [f'{NS}:{wall}' for wall in STONE_WALLS] + [ice_cut['wall']] + terracotta_cut['wall']
 for kind in ['block', 'item']:
     write_json(f'data/minecraft/tags/{kind}/stairs.json', {'replace': False, 'values': all_stairs + more_stairs})
     write_json(f'data/minecraft/tags/{kind}/walls.json', {'replace': False, 'values': stone_walls})
-    write_json(f'data/minecraft/tags/{kind}/slabs.json', {'replace': False, 'values': all_slabs + [ice_cut['slab']]})
+    write_json(f'data/minecraft/tags/{kind}/slabs.json', {'replace': False, 'values': all_slabs + [ice_cut['slab']] + terracotta_cut['slab']})
 
 lang_file = os.path.join(ROOT, 'assets', NS, 'lang', 'en_us.json')
 with open(lang_file, encoding='utf-8') as f:
@@ -312,4 +480,4 @@ for carpet, texture in CARPETS:
     })
 
 print(f'wrote {len(COLORS) * len(MATERIALS)} stairs and slabs, {len(STONE_WALLS)} stone walls, {len(MORE_STAIRS)} more stairs '
-      f'and {len(CARPETS)} layered carpets')
+      f', {len(TERRACOTTA_COLORS)} colours of terracotta blocks, {len(WOODS)} bookshelves and ladders and {len(CARPETS)} layered carpets')

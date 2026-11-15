@@ -3,6 +3,8 @@
   "values": [
     "#eternalreturn:troughs",
     "#eternalreturn:cave_mushroom_blocks",
-    "eternalreturn:windmill"
+    "eternalreturn:windmill",
+    "#eternalreturn:bookshelves",
+    "#eternalreturn:ladders"
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/ladder",
+  "textures": {
+    "particle": "eternalreturn:block/maple_ladder",
+    "texture": "eternalreturn:block/maple_ladder"
+  }
+}

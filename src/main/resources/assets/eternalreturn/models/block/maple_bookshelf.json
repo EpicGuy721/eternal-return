@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "eternalreturn:block/maple_planks",
+    "side": "eternalreturn:block/maple_bookshelf"
+  }
+}

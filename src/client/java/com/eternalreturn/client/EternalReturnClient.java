@@ -51,6 +51,9 @@ public class EternalReturnClient implements ClientModInitializer {
 		// Icicles and ice crystals: cross models with see-through pixels.
 		net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlocks(net.minecraft.client.render.RenderLayer.getCutout(),
 				com.eternalreturn.blocks.IceBlocks.ICICLE, com.eternalreturn.blocks.IceBlocks.ICE_CRYSTAL, com.eternalreturn.blocks.CactusArms.CACTUS_ARM);
+		// The wood ladders (WoodVariants): cutout, as vanilla's.
+		com.eternalreturn.blocks.WoodVariants.LADDERS.forEach(block -> net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(block,
+				net.minecraft.client.render.RenderLayer.getCutout()));
 		// The foliage (Foliage): cutout; the bush takes the grass colour (its item the plains' grass colour).
 		com.eternalreturn.blocks.Foliage.all().forEach(block -> net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(block,
 				net.minecraft.client.render.RenderLayer.getCutout()));
@@ -120,6 +123,12 @@ public class EternalReturnClient implements ClientModInitializer {
 				return;
 			}
 			List<Text> extra = new ArrayList<>();
+
+			// Cave maps: the level they draw (CaveMaps).
+			Integer caveLevel = stack.get(com.eternalreturn.items.CaveMaps.CAVE_LEVEL);
+			if (caveLevel != null) {
+				extra.add(Text.translatable("tooltip.eternalreturn.cave_level", caveLevel).formatted(Formatting.GRAY));
+			}
 
 			// Food: how much it heals and how fast, and its effects (Meals).
 			com.eternalreturn.survival.Meals.Heal heal = com.eternalreturn.survival.Meals.enabled() ? com.eternalreturn.survival.Meals.heal(stack) : null;

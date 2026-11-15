@@ -18,6 +18,8 @@
     "eternalreturn:gale_step",
     "eternalreturn:marking",
     "eternalreturn:defense",
-    "eternalreturn:swiftness"
+    "eternalreturn:swiftness",
+    "eternalreturn:anti_aerial",
+    "eternalreturn:aberration_slayer"
   ]
 }

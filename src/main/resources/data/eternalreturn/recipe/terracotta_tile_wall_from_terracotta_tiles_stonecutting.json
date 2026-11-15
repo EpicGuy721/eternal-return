@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "eternalreturn:terracotta_tiles"
+  },
+  "result": {
+    "count": 1,
+    "id": "eternalreturn:terracotta_tile_wall"
+  }
+}

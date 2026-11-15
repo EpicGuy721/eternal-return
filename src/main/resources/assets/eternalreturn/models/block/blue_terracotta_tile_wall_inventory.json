@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "eternalreturn:block/blue_terracotta_tiles"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "terracotta_brick_wall",
+  "key": {
+    "#": {
+      "item": "eternalreturn:purple_terracotta_bricks"
+    }
+  },
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 6,
+    "id": "eternalreturn:purple_terracotta_brick_wall"
+  }
+}

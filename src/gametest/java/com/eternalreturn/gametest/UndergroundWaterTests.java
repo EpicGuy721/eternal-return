@@ -216,12 +216,23 @@ public class UndergroundWaterTests implements FabricGameTest {
 		int openBelow = 0;
 		int lavaBelow = 0;
 		int openAbove = 0;
+		int prismarine = 0;
+		int prismarineByWater = 0;
 		BlockPos example = null;
 		BlockPos.Mutable pos = new BlockPos.Mutable();
 		for (int x = (centre.x - 2) * 16; x < (centre.x + 3) * 16; x++) {
 			for (int z = (centre.z - 2) * 16; z < (centre.z + 3) * 16; z++) {
 				for (int y = world.getBottomY() + 1; y <= spot.getY() + 12; y++) {
 					BlockState state = world.getBlockState(pos.set(x, y, z));
+					if (state.isOf(Blocks.PRISMARINE) || state.isOf(Blocks.DARK_PRISMARINE)) {
+						prismarine++;
+						for (net.minecraft.util.math.Direction side : net.minecraft.util.math.Direction.values()) {
+							if (world.getBlockState(pos.offset(side)).getFluidState().isIn(FluidTags.WATER)) {
+								prismarineByWater++;
+								break;
+							}
+						}
+					}
 					if (y <= spot.getY()) {
 						if (state.getFluidState().isIn(FluidTags.WATER)) {
 							water++;
@@ -243,6 +254,11 @@ public class UndergroundWaterTests implements FabricGameTest {
 				spot.toShortString(), spot.getY(), water, openBelow, lavaBelow, openAbove, example == null ? "-" : example.getX() + " " + (example.getY() + 1) + " " + example.getZ());
 		if (water < 500 || openBelow * 50 > water || lavaBelow * 100 > water) {
 			problems.add("flooded spot " + spot.toShortString() + ": " + water + " water, " + openBelow + " open, " + lavaBelow + " lava below the level");
+		}
+		// The rock round the sea: some of it prismarine, all of that touching the water (worldgen.seaPrismarine).
+		EternalReturn.LOGGER.info("[seas] {} prismarine round the sea, {} of it touching water", prismarine, prismarineByWater);
+		if (prismarine < 100 || prismarineByWater < prismarine * 0.9) {
+			problems.add(prismarine + " prismarine round the sea, " + prismarineByWater + " of it touching water");
 		}
 		ctx.assertTrue(problems.isEmpty(), String.join("; ", problems));
 		ctx.complete();

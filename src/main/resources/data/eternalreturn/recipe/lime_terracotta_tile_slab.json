@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "terracotta_tile_slab",
+  "key": {
+    "#": {
+      "item": "eternalreturn:lime_terracotta_tiles"
+    }
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "count": 6,
+    "id": "eternalreturn:lime_terracotta_tile_slab"
+  }
+}

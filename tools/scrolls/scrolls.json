@@ -217,6 +217,14 @@
     "minecraft:slime_block",
     "minecraft:magma_cream"
   ],
+  "eternalreturn:anti_aerial": [
+    "minecraft:phantom_membrane",
+    "minecraft:bow"
+  ],
+  "eternalreturn:aberration_slayer": [
+    "minecraft:ender_pearl",
+    "minecraft:popped_chorus_fruit"
+  ],
   "eternalreturn:autoload": [
     "minecraft:crossbow",
     "minecraft:hopper"

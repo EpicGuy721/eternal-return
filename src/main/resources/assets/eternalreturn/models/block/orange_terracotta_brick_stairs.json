@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "eternalreturn:block/orange_terracotta_bricks",
+    "top": "eternalreturn:block/orange_terracotta_bricks",
+    "side": "eternalreturn:block/orange_terracotta_bricks"
+  }
+}

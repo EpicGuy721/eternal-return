@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "minecraft:brown_terracotta"
+  },
+  "result": {
+    "count": 1,
+    "id": "eternalreturn:brown_terracotta_brick_wall"
+  }
+}

@@ -54,6 +54,6 @@
     "mainhand",
     "offhand"
   ],
-  "supported_items": "#minecraft:enchantable/crossbow",
+  "supported_items": "#eternalreturn:enchantable/crossbow_or_bow",
   "weight": 5
 }

@@ -149,8 +149,12 @@ public final class EternalReturnConfig {
 		/** Slimes: besides vanilla's sizes 1, 2 and 4, a spawning slime is size 8 this often, and size 16 this often. */
 		public double slimeSize8Chance = 0.08;
 		public double slimeSize16Chance = 0.02;
-		/** Slimes also spawn at night in any overworld biome while it rains (on top of swamps and slime chunks). */
+		/** Slimes also spawn at night in any overworld biome while it rains (on top of swamps). */
 		public boolean slimesInNightRain = true;
+		/** Slime chunks: off, so slimes spawn underground only from dungeon spawners (dungeonSlimes), besides swamps and the night rain. */
+		public boolean slimeChunks = false;
+		/** A fifth of Eternal Return overworld dungeons' spawners raise slimes (newly generated chunks only). */
+		public boolean dungeonSlimes = true;
 		/** Fish (cod, salmon, tropical fish, pufferfish) and squids spawn as babies this often (eternalreturn:baby_variants). */
 		public double waterBabyChance = 0.15;
 
@@ -527,8 +531,12 @@ public final class EternalReturnConfig {
 		public Map<String, Double> armorWeight = defaultArmorWeight();
 		/** Which defaults the armor weights were written with; gold was made lighter than iron in version 1. Don't edit. */
 		public int armorWeightVersion;
+		/** Armor weight also cuts knockback, by the same share as the speed, for players and mobs alike (not horses). */
+		public boolean armorWeightKnockback = true;
 		/** Snow layers and snow blocks fall like sand when nothing holds them up. */
 		public boolean snowFalls = true;
+		/** Beehives and bee nests with no block beside, above or below them fall and break, their bees coming out angry. */
+		public boolean beehivesFall = true;
 		/**
 		 * Crops grow at full speed only in their ideal biomes (biome tags eternalreturn:ideal_biomes/<crop>);
 		 * elsewhere each growth step happens only this often (0.25 = four times slower).
@@ -683,6 +691,10 @@ public final class EternalReturnConfig {
 		 * hold the water back where regions meet. Newly generated chunks only. Eternal Return worlds only.
 		 */
 		public boolean subterraneanSeas = true;
+		/** Share of the rock round the subterranean seas (touching their water) turned to prismarine, in patches (0 for none). */
+		public double seaPrismarine = 0.35;
+		/** Decorated pots on cave floors, some holding a little loot (Eternal Return worlds only). */
+		public boolean cavePots = true;
 		/**
 		 * Small clusters of stone dripstone (pointed dripstone of the stone it hangs from or stands on) in caves, the
 		 * Nether's too. Eternal Return worlds only.

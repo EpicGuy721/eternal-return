@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "terracotta_tiles",
+  "key": {
+    "#": {
+      "item": "eternalreturn:brown_terracotta_bricks"
+    }
+  },
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "result": {
+    "count": 4,
+    "id": "eternalreturn:brown_terracotta_tiles"
+  }
+}

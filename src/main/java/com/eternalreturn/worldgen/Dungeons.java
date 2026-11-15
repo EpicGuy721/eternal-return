@@ -27,7 +27,8 @@ import java.util.Optional;
  * <ul>
  * <li>Overworld dungeons are twice as common: every dungeon try (vanilla's monster room feature) is followed by
  * a second one elsewhere in the same chunk (worldgen.moreDungeons). A third are built of cobblestone as in
- * vanilla, a third of stone bricks, a third of bricks.</li>
+ * vanilla, a third of stone bricks, a third of bricks. A fifth of their spawners raise slimes (mobs.dungeonSlimes),
+ * taking from zombies, skeletons and spiders.</li>
  * <li>The Nether has dungeons too, worldgen.netherDungeonAttempts tries per chunk, built of nether bricks or
  * red nether bricks, their spawners raising wither skeletons, blazes or witches. Their mobs drop nothing, like
  * every spawner's (SpawnerMobs).</li>
@@ -58,6 +59,9 @@ public final class Dungeons {
 	}
 
 	private static final List<EntityType<?>> NETHER_SPAWNERS = List.of(EntityType.WITHER_SKELETON, EntityType.BLAZE, EntityType.WITCH);
+	/** An Eternal Return overworld dungeon's spawner: vanilla's list (zombies twice) and slimes, now there are no slime chunks. */
+	private static final List<EntityType<?>> OVERWORLD_SPAWNERS = List.of(EntityType.SKELETON, EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.SPIDER,
+			EntityType.SLIME);
 	/** The style of the dungeon being built on this thread, or null for vanilla's. */
 	private static final ThreadLocal<Style> STYLE = new ThreadLocal<>();
 	/** Set while building the second, extra overworld dungeon, so it doesn't get one of its own. */
@@ -115,7 +119,12 @@ public final class Dungeons {
 
 	public static EntityType<?> spawnerMob(Random random) {
 		Style style = STYLE.get();
-		return style != null && style.nether ? NETHER_SPAWNERS.get(random.nextInt(NETHER_SPAWNERS.size())) : null;
+		if (style == null) {
+			return null;
+		}
+		// One draw from the feature's random either way, as vanilla's pick makes, so the rest of the dungeon comes out the same.
+		List<EntityType<?>> mobs = style.nether ? NETHER_SPAWNERS : EternalReturnConfig.get().mobs.dungeonSlimes ? OVERWORLD_SPAWNERS : null;
+		return mobs == null ? null : mobs.get(random.nextInt(mobs.size()));
 	}
 
 	/** After an overworld dungeon try in an Eternal Return world: one more try elsewhere in the chunk. */

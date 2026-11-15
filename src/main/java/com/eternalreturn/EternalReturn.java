@@ -108,6 +108,12 @@ public class EternalReturn implements ModInitializer {
 		com.eternalreturn.blocks.Geysers.register();
 		com.eternalreturn.blocks.StoneDripstones.register();
 		com.eternalreturn.blocks.CaveMushrooms.register();
+		com.eternalreturn.worldgen.caves.CavePotFeature.register();
+		com.eternalreturn.blocks.TerracottaBlocks.register();
+		com.eternalreturn.blocks.WoodVariants.register();
+		com.eternalreturn.items.PowerTools.register();
+		com.eternalreturn.items.CaveMaps.register();
+		com.eternalreturn.villager.BiomeMaps.register();
 		OreVariants.register();
 		BiomeStoneCondition.register();
 		LOGGER.info("Eternal Return loaded: {} capped tiers, {} inherent rules",

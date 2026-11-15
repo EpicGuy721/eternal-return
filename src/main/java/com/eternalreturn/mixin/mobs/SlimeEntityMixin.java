@@ -11,9 +11,21 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Bigger slimes (Slimes.maybeGrow), only as big as the space they spawn in allows (Slimes.fitSpace), and slimes with a skeleton on top (ZombieHabits). */
+/**
+ * Bigger slimes (Slimes.maybeGrow), only as big as the space they spawn in allows (Slimes.fitSpace), slimes with a skeleton
+ * on top (ZombieHabits), and no slime chunks (mobs.slimeChunks).
+ */
 @Mixin(SlimeEntity.class)
 public abstract class SlimeEntityMixin {
+	/** Natural spawns stop before the slime chunk check (swamps come before it, the night rain in SpawnRestrictionMixin). */
+	@Inject(method = "canSpawn", cancellable = true, at = @At(value = "NEW", target = "(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/math/ChunkPos;"))
+	private static void eternalreturn$noSlimeChunks(net.minecraft.entity.EntityType<SlimeEntity> type, net.minecraft.world.WorldAccess world, SpawnReason reason,
+			net.minecraft.util.math.BlockPos pos, net.minecraft.util.math.random.Random random, CallbackInfoReturnable<Boolean> cir) {
+		if (!com.eternalreturn.config.EternalReturnConfig.get().mobs.slimeChunks) {
+			cir.setReturnValue(false);
+		}
+	}
+
 	@Inject(method = "initialize", at = @At("TAIL"))
 	private void eternalreturn$bigger(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason reason, EntityData data, CallbackInfoReturnable<EntityData> cir) {
 		SlimeEntity slime = (SlimeEntity) (Object) this;

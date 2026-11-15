@@ -1,0 +1,19 @@
+{
+  "values": [
+    "minecraft:phantom",
+    "minecraft:ghast",
+    "minecraft:blaze",
+    "minecraft:bat",
+    "minecraft:vex",
+    "minecraft:allay",
+    "minecraft:parrot",
+    "minecraft:bee",
+    "minecraft:breeze",
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    "eternalreturn:beholder",
+    "eternalreturn:atropal",
+    "eternalreturn:vampire_bat",
+    "eternalreturn:bird"
+  ]
+}

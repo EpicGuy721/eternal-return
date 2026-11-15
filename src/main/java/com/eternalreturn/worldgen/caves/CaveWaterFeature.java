@@ -29,7 +29,8 @@ import java.util.Map;
 /**
  * The water of the caves, laid once a chunk and all its neighbours are carved (last of the lakes step, in every overworld
  * biome; eternalreturn:cave_waters, Eternal Return worlds only): the subterranean seas (WaterTable) fill every cave below
- * their region's level, with rock walls where regions meet; the underground rivers (UndergroundRivers) get their streams
+ * their region's level, with rock walls where regions meet, and some of the rock their water touches turns to prismarine
+ * (worldgen.seaPrismarine: patches of prismarine, a little dark prismarine among it); the underground rivers (UndergroundRivers) get their streams
  * above that. Everything is decided from the world seed and this chunk's own carved blocks, and only this chunk's blocks are
  * written, so the chunk order never matters. Water that ends against open cave (where another cave crosses a river) is
  * given a tick, so it spills into that cave when the chunk loads; the shaft at a fed river's head is opened to the river
@@ -81,6 +82,9 @@ public class CaveWaterFeature extends Feature<DefaultFeatureConfig> {
 				}
 			}
 		}
+		if (settings.subterraneanSeas && settings.seaPrismarine > 0.0) {
+			changed |= this.prismarine(world, pos, x0, z0, bottom, levels, settings.seaPrismarine);
+		}
 		if (settings.undergroundRivers) {
 			changed |= this.rivers(world, noise, context, pos, x0, z0, levels);
 		}
@@ -103,6 +107,58 @@ public class CaveWaterFeature extends Feature<DefaultFeatureConfig> {
 			}
 		}
 		return changed;
+	}
+
+	/**
+	 * Rock beside a sea's water (at or under its level, in this chunk's flooded columns) turns to prismarine, chance in
+	 * cells of 4 x 4 x 4 blocks so it comes in patches; a tenth of it dark prismarine. Read from the position alone.
+	 */
+	private boolean prismarine(StructureWorldAccess world, BlockPos.Mutable pos, int x0, int z0, int bottom, int[] levels, double share) {
+		BlockState prismarine = Blocks.PRISMARINE.getDefaultState();
+		BlockState dark = Blocks.DARK_PRISMARINE.getDefaultState();
+		BlockPos.Mutable next = new BlockPos.Mutable();
+		boolean changed = false;
+		for (int x = x0; x < x0 + 16; x++) {
+			for (int z = z0; z < z0 + 16; z++) {
+				int level = levels[(x - x0 + 1) * 18 + (z - z0 + 1)];
+				// Wall columns count as dry here but their rock faces the sea too: take the highest level beside them.
+				for (Direction side : Direction.Type.HORIZONTAL) {
+					level = Math.max(level, levels[(x + side.getOffsetX() - x0 + 1) * 18 + (z + side.getOffsetZ() - z0 + 1)]);
+				}
+				if (level == WaterTable.DRY) {
+					continue;
+				}
+				for (int y = bottom + 1; y <= level + 1; y++) {
+					BlockState state = world.getBlockState(pos.set(x, y, z));
+					if (!state.isIn(BlockTags.BASE_STONE_OVERWORLD) && !state.isIn(HOST_STONES) || !patch(x, y, z, share)) {
+						continue;
+					}
+					for (Direction side : Direction.values()) {
+						next.set(pos, side);
+						// Water already, or open cave a neighbouring chunk will flood (its feature may not have run yet).
+						int theirs = levels[(next.getX() - x0 + 1) * 18 + (next.getZ() - z0 + 1)];
+						BlockState there = world.getBlockState(next);
+						if (next.getY() <= theirs && (there.getFluidState().isIn(FluidTags.WATER) || open(there) || there.isOf(Blocks.LAVA))) {
+							world.setBlockState(pos, Math.floorMod(net.minecraft.util.math.MathHelper.hashCode(x, y, z), 10) == 0 ? dark : prismarine,
+									net.minecraft.block.Block.NOTIFY_LISTENERS);
+							changed = true;
+							break;
+						}
+					}
+				}
+			}
+		}
+		return changed;
+	}
+
+	/** Whether this block lies in a prismarine patch: its 4-block cell is one (share of them), and most of a patch's blocks are. */
+	static boolean patch(int x, int y, int z, double share) {
+		long cell = net.minecraft.util.math.MathHelper.hashCode(x >> 2, y >> 2, z >> 2) * 0x9E3779B97F4A7C15L;
+		if ((cell >>> 40 & 0xFFFF) / 65536.0 >= Math.min(1.0, share * 1.25)) {
+			return false;
+		}
+		long block = net.minecraft.util.math.MathHelper.hashCode(x, y, z) * 0xC2B2AE3D27D4EB4FL;
+		return (block >>> 40 & 0xFF) < 204;
 	}
 
 	/**

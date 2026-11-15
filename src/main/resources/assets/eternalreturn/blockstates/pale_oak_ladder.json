@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "eternalreturn:block/pale_oak_ladder",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "eternalreturn:block/pale_oak_ladder"
+    },
+    "facing=south": {
+      "model": "eternalreturn:block/pale_oak_ladder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "eternalreturn:block/pale_oak_ladder",
+      "y": 270
+    }
+  }
+}

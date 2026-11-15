@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "eternalreturn:block/lime_terracotta_tile_slab"
+    },
+    "type=double": {
+      "model": "eternalreturn:block/lime_terracotta_tiles"
+    },
+    "type=top": {
+      "model": "eternalreturn:block/lime_terracotta_tile_slab_top"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "eternalreturn:block/light_gray_terracotta_brick_slab"
+    },
+    "type=double": {
+      "model": "eternalreturn:block/light_gray_terracotta_bricks"
+    },
+    "type=top": {
+      "model": "eternalreturn:block/light_gray_terracotta_brick_slab_top"
+    }
+  }
+}

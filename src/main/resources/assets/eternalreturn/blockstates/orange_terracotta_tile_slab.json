@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "eternalreturn:block/orange_terracotta_tile_slab"
+    },
+    "type=double": {
+      "model": "eternalreturn:block/orange_terracotta_tiles"
+    },
+    "type=top": {
+      "model": "eternalreturn:block/orange_terracotta_tile_slab_top"
+    }
+  }
+}
