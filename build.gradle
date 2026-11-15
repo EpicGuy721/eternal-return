@@ -422,6 +422,8 @@ dependencies {
 	compatMods "maven.modrinth:easy-shulker-boxes:${project.easy_shulker_boxes_version}"
 	compatMods "maven.modrinth:puzzles-lib:${project.puzzles_lib_version}"
 	compatMods "maven.modrinth:forge-config-api-port:${project.forge_config_api_port_version}"
+	// Jade: the name, mod and state of the block or mob in view, at the top of the screen (README, compatibility notes).
+	compatMods "maven.modrinth:jade:${project.jade_version}"
 	// Anti-Smooth (mob positions sent every tick in singleplayer, unsmoothed) was tried and taken out on 2026-11-13: mobs moved
 	// in 20-a-second steps, the happy ghast and Spawn Animations' dig-up most of all (README, compatibility notes).
 	// compatMods "maven.modrinth:anti-smooth:${project.anti_smooth_version}"
