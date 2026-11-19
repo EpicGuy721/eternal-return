@@ -37,13 +37,13 @@ public abstract class SpawnRestrictionMixin {
 	}
 
 	/**
-	 * Natural creeper spawns only where (almost) no sky light reaches: caves and other enclosed
+	 * Natural creeper (and weeper) spawns only where (almost) no sky light reaches: caves and other enclosed
 	 * spaces, never the surface at night. Spawn eggs, spawners and commands are unaffected.
 	 */
 	@Inject(method = "canSpawn", at = @At("HEAD"), cancellable = true)
 	private static <T extends Entity> void eternalreturn$creepersUnderground(EntityType<T> type, ServerWorldAccess world, SpawnReason spawnReason,
 			BlockPos pos, Random random, CallbackInfoReturnable<Boolean> cir) {
-		if (type == EntityType.CREEPER && spawnReason == SpawnReason.NATURAL) {
+		if ((type == EntityType.CREEPER || type == com.eternalreturn.mobs.NewMobs.WEEPER) && spawnReason == SpawnReason.NATURAL) {
 			EternalReturnConfig.MobTweaks cfg = EternalReturnConfig.get().mobs;
 			if (cfg.creepersOnlySpawnUnderground && world.getLightLevel(LightType.SKY, pos) > cfg.creeperMaxSkyLight) {
 				cir.setReturnValue(false);
