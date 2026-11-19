@@ -39,6 +39,7 @@ public class EternalReturnClient implements ClientModInitializer {
 		SnowModels.register();
 		// Vanilla Backport's copper chests as full blocks when Nostalgic Tweaks draws them the old way (optional mods).
 		OldCopperChests.register();
+		SevenMobRendering.register();
 		ClientSnow.register();
 		GaleStepClient.register();
 		SpearClient.register();
