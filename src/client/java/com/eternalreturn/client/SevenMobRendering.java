@@ -41,6 +41,8 @@ public final class SevenMobRendering {
 	public static final EntityModelLayer BLEEPER_CHARGE = new EntityModelLayer(EternalReturn.id("bleeper"), "charge");
 	public static final EntityModelLayer VALKYRIE = new EntityModelLayer(EternalReturn.id("valkyrie"), "main");
 	public static final EntityModelLayer ANGEL_WINGS = new EntityModelLayer(EternalReturn.id("angel"), "wings");
+	public static final EntityModelLayer ROBOT = new EntityModelLayer(EternalReturn.id("robot"), "main");
+	public static final EntityModelLayer ROBOT_FIELD = new EntityModelLayer(EternalReturn.id("robot"), "field");
 
 	private SevenMobRendering() {
 	}
@@ -56,6 +58,9 @@ public final class SevenMobRendering {
 		EntityRendererRegistry.register(SevenMobs.ANGEL, AngelRenderer::new);
 		EntityRendererRegistry.register(SevenMobs.OBSIDIAN_GOLEM, ObsidianGolemRenderer::new);
 		EntityRendererRegistry.register(SevenMobs.PSYKER, PsykerRenderer::new);
+		EntityModelLayerRegistry.registerModelLayer(ROBOT, () -> GeneratedMobModels.robot(0.0F));
+		EntityModelLayerRegistry.registerModelLayer(ROBOT_FIELD, () -> GeneratedMobModels.robot(1.5F));
+		EntityRendererRegistry.register(SevenMobs.ROBOT, RobotRenderer::new);
 	}
 
 	/** The Bleeper: a creeper's four legs and body, drawn tall; it walks as a creeper does. */
@@ -326,6 +331,87 @@ public final class SevenMobRendering {
 
 		@Override
 		public Identifier getTexture(com.eternalreturn.mobs.entity.PsykerEntity entity) {
+			return TEXTURE;
+		}
+	}
+
+	/** The Robot: stiff steps from the hip, the blaster held out along its gaze while it fights. */
+	public static class RobotModel extends SinglePartEntityModel<com.eternalreturn.mobs.entity.RobotEntity> implements ModelWithArms {
+		private final ModelPart root;
+		private final ModelPart head;
+		private final ModelPart rightArm;
+		private final ModelPart leftArm;
+		private final ModelPart rightLeg;
+		private final ModelPart leftLeg;
+
+		public RobotModel(ModelPart root) {
+			this.root = root;
+			this.head = root.getChild("head");
+			this.rightArm = root.getChild("right_arm");
+			this.leftArm = root.getChild("left_arm");
+			this.rightLeg = root.getChild("right_leg");
+			this.leftLeg = root.getChild("left_leg");
+		}
+
+		@Override
+		public ModelPart getPart() {
+			return this.root;
+		}
+
+		@Override
+		public void setAngles(com.eternalreturn.mobs.entity.RobotEntity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw,
+				float headPitch) {
+			this.head.yaw = headYaw * MathHelper.RADIANS_PER_DEGREE;
+			this.head.pitch = headPitch * MathHelper.RADIANS_PER_DEGREE;
+			float step = MathHelper.cos(limbAngle * 0.6662F) * 0.9F * limbDistance;
+			this.rightLeg.pitch = step;
+			this.leftLeg.pitch = -step;
+			this.leftArm.pitch = step * 0.6F;
+			this.leftArm.yaw = 0.0F;
+			if (entity.isAttacking()) {
+				this.rightArm.pitch = -MathHelper.HALF_PI + this.head.pitch;
+				this.rightArm.yaw = this.head.yaw - 0.1F;
+			} else {
+				this.rightArm.pitch = -step * 0.6F;
+				this.rightArm.yaw = 0.0F;
+			}
+		}
+
+		@Override
+		public void setArmAngle(Arm arm, MatrixStack matrices) {
+			(arm == Arm.LEFT ? this.leftArm : this.rightArm).rotate(matrices);
+		}
+	}
+
+	/** The Robot, its blaster in hand, and its force field (the charged creeper's swirl, round the robot's shape) while it is up. */
+	static class RobotRenderer extends MobEntityRenderer<com.eternalreturn.mobs.entity.RobotEntity, RobotModel> {
+		private static final Identifier TEXTURE = EternalReturn.id("textures/entity/robot/robot.png");
+		private static final Identifier FIELD = Identifier.ofVanilla("textures/entity/creeper/creeper_armor.png");
+
+		RobotRenderer(EntityRendererFactory.Context ctx) {
+			super(ctx, new RobotModel(ctx.getPart(ROBOT)), 0.5F);
+			this.addFeature(new HeldItemFeatureRenderer<>(this, ctx.getHeldItemRenderer()));
+			RobotModel field = new RobotModel(ctx.getPart(ROBOT_FIELD));
+			this.addFeature(new EnergySwirlOverlayFeatureRenderer<>(this) {
+				@Override
+				protected float getEnergySwirlX(float partialAge) {
+					return partialAge * 0.02F;
+				}
+
+				@Override
+				protected Identifier getEnergySwirlTexture() {
+					return FIELD;
+				}
+
+				@Override
+				protected EntityModel<com.eternalreturn.mobs.entity.RobotEntity> getEnergySwirlModel() {
+					return field;
+				}
+			});
+		}
+
+		@Override
+		public Identifier getTexture(com.eternalreturn.mobs.entity.RobotEntity entity) {
 			return TEXTURE;
 		}
 	}

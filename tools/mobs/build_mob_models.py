@@ -1,4 +1,4 @@
-"""Writes the box-UV models of the Bleeper, the Robot, the Valkyrie and the Angel's wings from the tables below.
+"""Writes the box-UV models of the Bleeper, the Valkyrie, the Angel's wings and the Robot from the tables below.
 
 Each model is written twice from the same table, so the two never drift apart:
 - tools/models/<name>.bbmodel, a Blockbench "Modded Entity" project (box UV) to open, look at and paint over;
@@ -57,7 +57,18 @@ ANGEL_WINGS = dict(texture=(64, 32), png='angel/angel_wings.png', parts=[
                                    cube(32, 4, -5, -11, -4, 1, 1, 8, name='halo_right'), cube(32, 4, 4, -11, -4, 1, 1, 8, name='halo_left')]),
 ])
 
-MODELS = {'bleeper': BLEEPER, 'valkyrie': VALKYRIE, 'angel_wings': ANGEL_WINGS}
+# The Robot: a boxy head with an antenna, a chest of steel plate, jointed arms (the blaster in the right hand) and
+# legs. 1.9 blocks tall. 64x64.
+ROBOT = dict(texture=(64, 64), png='robot/robot.png', parts=[
+    part('head', (0, 0, 0), cubes=[cube(0, 0, -4, -8, -4, 8, 8, 8, name='head'), cube(32, 0, -0.5, -11, -0.5, 1, 3, 1, name='antenna')]),
+    part('body', (0, 0, 0), cubes=[cube(0, 16, -5, 0, -3, 10, 12, 6)]),
+    part('right_arm', (-6.5, 1.5, 0), cubes=[cube(32, 16, -1.5, -1.5, -2, 3, 12, 4)]),
+    part('left_arm', (6.5, 1.5, 0), cubes=[cube(32, 16, -1.5, -1.5, -2, 3, 12, 4, mirror=True)]),
+    part('right_leg', (-2.5, 12, 0), cubes=[cube(0, 34, -2, 0, -2, 4, 12, 4)]),
+    part('left_leg', (2.5, 12, 0), cubes=[cube(0, 34, -2, 0, -2, 4, 12, 4, mirror=True)]),
+])
+
+MODELS = {'bleeper': BLEEPER, 'valkyrie': VALKYRIE, 'angel_wings': ANGEL_WINGS, 'robot': ROBOT}
 
 
 def java_float(f):

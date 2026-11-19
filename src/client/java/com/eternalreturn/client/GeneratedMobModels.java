@@ -91,4 +91,31 @@ public final class GeneratedMobModels {
 				ModelTransform.pivot(0.0F, 0.0F, 0.0F));
 		return TexturedModelData.of(data, 64, 32);
 	}
+
+	public static TexturedModelData robot(float inflate) {
+		ModelData data = new ModelData();
+		ModelPartData root = data.getRoot();
+		root.addChild("head", ModelPartBuilder.create()
+				// head
+				.uv(0, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new Dilation(inflate))
+				// antenna
+				.uv(32, 0).cuboid(-0.5F, -11.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(inflate)),
+				ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+		root.addChild("body", ModelPartBuilder.create()
+				.uv(0, 16).cuboid(-5.0F, 0.0F, -3.0F, 10.0F, 12.0F, 6.0F, new Dilation(inflate)),
+				ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+		root.addChild("right_arm", ModelPartBuilder.create()
+				.uv(32, 16).cuboid(-1.5F, -1.5F, -2.0F, 3.0F, 12.0F, 4.0F, new Dilation(inflate)),
+				ModelTransform.pivot(-6.5F, 1.5F, 0.0F));
+		root.addChild("left_arm", ModelPartBuilder.create()
+				.uv(32, 16).mirrored().cuboid(-1.5F, -1.5F, -2.0F, 3.0F, 12.0F, 4.0F, new Dilation(inflate)).mirrored(false),
+				ModelTransform.pivot(6.5F, 1.5F, 0.0F));
+		root.addChild("right_leg", ModelPartBuilder.create()
+				.uv(0, 34).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new Dilation(inflate)),
+				ModelTransform.pivot(-2.5F, 12.0F, 0.0F));
+		root.addChild("left_leg", ModelPartBuilder.create()
+				.uv(0, 34).mirrored().cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new Dilation(inflate)).mirrored(false),
+				ModelTransform.pivot(2.5F, 12.0F, 0.0F));
+		return TexturedModelData.of(data, 64, 64);
+	}
 }

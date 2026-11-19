@@ -5,6 +5,7 @@ import com.eternalreturn.mobs.entity.BleeperEntity;
 import com.eternalreturn.mobs.entity.SpawnerheadEntity;
 import com.eternalreturn.mobs.entity.ValkyrieEntity;
 import com.eternalreturn.mobs.entity.AngelEntity;
+import com.eternalreturn.mobs.entity.RobotEntity;
 import com.eternalreturn.items.Gems;
 import com.eternalreturn.worldgen.terrain.FloatingIslands;
 import net.minecraft.component.DataComponentTypes;
@@ -383,5 +384,67 @@ public class SevenMobTests implements FabricGameTest {
 			ctx.assertTrue(golem.getTarget() != psyker, "the golem dropped it");
 			ctx.complete();
 		});
+	}
+
+	/**
+	 * A player close by: up goes its force field. While it is up the robot takes no damage and a player inside is shoved
+	 * out; after 5 seconds it falls, and it can't go up again for 15 seconds, however close the player is.
+	 */
+	@GameTest(templateName = ARENA, batchId = "robot", tickLimit = 300)
+	public void robotForceField(TestContext ctx) {
+		var robot = ctx.spawnEntity(SevenMobs.ROBOT, new BlockPos(8, 2, 20));
+		((MobEntityAccessor) robot).eternalreturn$goalSelector().clear(goal -> true);
+		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(8, 2, 22));
+		int[] fellAt = {-1};
+		every(ctx, tick -> {
+			if (tick == 5) {
+				ctx.assertTrue(robot.isShielded(), "field up with a player 2 blocks off");
+				float health = robot.getHealth();
+				ctx.assertFalse(robot.damage(ctx.getWorld().getDamageSources().playerAttack(player), 10.0F), "the blow doesn't land");
+				ctx.assertTrue(robot.getHealth() == health, "unhurt");
+				ctx.assertTrue(player.getVelocity().horizontalLengthSquared() > 0.01, "the player is shoved");
+			}
+			if (fellAt[0] < 0 && tick > 5 && !robot.isShielded()) {
+				fellAt[0] = tick;
+				ctx.assertTrue(tick >= RobotEntity.FIELD_TICKS - 5 && tick <= RobotEntity.FIELD_TICKS + 10, "up about 5 seconds, fell at tick " + tick);
+				ctx.assertTrue(robot.getFieldCooldown() > 0, "cooling down");
+			}
+			if (fellAt[0] >= 0 && tick >= fellAt[0] + 60) {
+				ctx.assertFalse(robot.isShielded(), "not up again while cooling down");
+				ctx.complete();
+			}
+		});
+	}
+
+	/** Neutral: it leaves a player alone, but shoots its blaster at one who hurts it. */
+	@GameTest(templateName = ARENA, batchId = "robot", tickLimit = 300)
+	public void robotShootsBackWhenHurt(TestContext ctx) {
+		var robot = ctx.spawnEntity(SevenMobs.ROBOT, new BlockPos(8, 2, 10));
+		robot.initialize(ctx.getWorld(), ctx.getWorld().getLocalDifficulty(robot.getBlockPos()), net.minecraft.entity.SpawnReason.MOB_SUMMONED, null);
+		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(8, 2, 20));
+		ctx.assertTrue(robot.getMainHandStack().isOf(com.eternalreturn.items.LaserBlaster.BLASTER), "holding a blaster");
+		every(ctx, tick -> {
+			if (tick == 40) {
+				ctx.assertTrue(robot.getTarget() == null, "neutral: no target");
+				robot.damage(ctx.getWorld().getDamageSources().playerAttack(player), 1.0F);
+			}
+			if (tick > 40 && !ctx.getWorld().getEntitiesByType(com.eternalreturn.items.LaserBlaster.BOLT, new Box(robot.getBlockPos()).expand(20.0), b -> true).isEmpty()) {
+				ctx.assertTrue(robot.getTarget() == player, "after the player who hurt it");
+				ctx.complete();
+			}
+		});
+	}
+
+	/** Iron, redstone, gold and copper, every time. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "robot")
+	public void robotDrops(TestContext ctx) {
+		var robot = ctx.spawnEntity(SevenMobs.ROBOT, new BlockPos(4, 2, 4));
+		for (int i = 0; i < 20; i++) {
+			List<ItemStack> drops = loot(ctx, robot, ctx.getWorld().getDamageSources().generic());
+			for (var item : List.of(Items.IRON_INGOT, Items.REDSTONE, Items.GOLD_INGOT, Items.COPPER_INGOT)) {
+				ctx.assertTrue(count(drops, item) >= 1, "drops " + item + ": " + drops);
+			}
+		}
+		ctx.complete();
 	}
 }

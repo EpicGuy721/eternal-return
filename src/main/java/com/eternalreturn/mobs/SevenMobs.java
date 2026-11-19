@@ -7,6 +7,7 @@ import com.eternalreturn.mobs.entity.ValkyrieEntity;
 import com.eternalreturn.mobs.entity.AngelEntity;
 import com.eternalreturn.mobs.entity.ObsidianGolemEntity;
 import com.eternalreturn.mobs.entity.PsykerEntity;
+import com.eternalreturn.mobs.entity.RobotEntity;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
@@ -31,7 +32,7 @@ import net.minecraft.world.biome.SpawnSettings;
 
 /**
  * The seven mobs of the owner's 2026-11-18 list (docs/mobs.md): the Bleeper (a tall blue creeper of the End that blows
- * up without dying), the Spawnerhead (a grimlock with a spawner for a head, which spawns undead when hit), Valkyries and Angels (with the floating islands, IslandMobs), the obsidian golem (built as an iron golem is, hostile to all), the Psyker (an illager that turns animals on you, Psyking), and the others as they come. Kept apart from NewMobs: registration, attributes, spawn rules,
+ * up without dying), the Spawnerhead (a grimlock with a spawner for a head, which spawns undead when hit), Valkyries and Angels (with the floating islands, IslandMobs), the obsidian golem (built as an iron golem is, hostile to all), the Psyker (an illager that turns animals on you, Psyking) and the Robot (a neutral End walker with a laser blaster and a force field). Kept apart from NewMobs: registration, attributes, spawn rules,
  * natural spawns and spawn eggs.
  */
 public final class SevenMobs {
@@ -59,6 +60,10 @@ public final class SevenMobs {
 			EntityType.Builder.<PsykerEntity>create(PsykerEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F).passengerAttachments(2.0F).vehicleAttachment(-0.6F)
 					.maxTrackingRange(8));
 
+	/** A little wider than a player, 1.9 blocks tall. */
+	public static final EntityType<RobotEntity> ROBOT = type("robot",
+			EntityType.Builder.<RobotEntity>create(RobotEntity::new, SpawnGroup.MONSTER).dimensions(0.7F, 1.9F).eyeHeight(1.6F).maxTrackingRange(10));
+
 	private SevenMobs() {
 	}
 
@@ -81,6 +86,8 @@ public final class SevenMobs {
 		FabricDefaultAttributeRegistry.register(PSYKER, PsykerEntity.createPsykerAttributes());
 		SpawnRestriction.register(PSYKER, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
 		Psyking.register();
+		FabricDefaultAttributeRegistry.register(ROBOT, RobotEntity.createRobotAttributes());
+		SpawnRestriction.register(ROBOT, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, MobEntity::canMobSpawn);
 		SpawnRestriction.register(SPAWNERHEAD, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, SpawnerheadEntity::canSpawnHere);
 
 		// Uncommon in the End: in ones and twos, a fifth of endermen's weight (10, in fours).
@@ -104,12 +111,17 @@ public final class SevenMobs {
 				BiomeSelectors.foundInOverworld().or(com.eternalreturn.worldgen.variants.BiomeVariants.any()).and(context -> !context.getBiome().getSpawnSettings().getSpawnEntries(SpawnGroup.MONSTER).isEmpty()),
 				context -> context.getSpawnSettings().addSpawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(PSYKER, 2, 1, 1)));
 
+		// Uncommon in the End: in ones and twos, as often as bleepers.
+		BiomeModifications.create(EternalReturn.id("end_robots")).add(ModificationPhase.ADDITIONS, BiomeSelectors.foundInTheEnd(),
+				context -> context.getSpawnSettings().addSpawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(ROBOT, 2, 1, 2)));
+
 		Item bleeper = egg("bleeper", BLEEPER, 0x2B456C, 0x0C1119);
 		Item spawnerhead = egg("spawnerhead", SPAWNERHEAD, 0x6E7172, 0x1F2A33);
 		Item valkyrie = egg("valkyrie", VALKYRIE, 0xD9DCDF, 0xB8952B);
 		Item angel = egg("angel", ANGEL, 0xECEDEF, 0xD3B13E);
 		Item obsidianGolem = egg("obsidian_golem", OBSIDIAN_GOLEM, 0x14101C, 0x6B3FA0);
 		Item psyker = egg("psyker", PSYKER, 0x33214F, 0x838D8F);
+		Item robot = egg("robot", ROBOT, 0x6A7177, 0xF0B640);
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(entries -> {
 			entries.addAfter(Items.CREEPER_SPAWN_EGG, bleeper);
 			entries.addAfter(Items.ZOMBIE_SPAWN_EGG, spawnerhead);
@@ -117,6 +129,7 @@ public final class SevenMobs {
 			entries.addAfter(Items.ALLAY_SPAWN_EGG, angel);
 			entries.addAfter(Items.IRON_GOLEM_SPAWN_EGG, obsidianGolem);
 			entries.addAfter(Items.EVOKER_SPAWN_EGG, psyker);
+			entries.addAfter(Items.ENDERMITE_SPAWN_EGG, robot);
 		});
 	}
 }
