@@ -13,6 +13,7 @@ import com.eternalreturn.mobs.entity.ParchedEntity;
 import com.eternalreturn.mobs.entity.SandownEntity;
 import com.eternalreturn.mobs.entity.SunkenEntity;
 import com.eternalreturn.mobs.entity.SoldierEntity;
+import com.eternalreturn.mobs.entity.UnicornSquidEntity;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
@@ -49,7 +50,7 @@ import net.minecraft.world.biome.SpawnSettings;
  * Frostbites (cold biomes), the parched (deserts), bone spiders (the Nether), skeleton wolves (a wolf variant of the
  * Nether, data/eternalreturn/wolf_variant/skeleton.json), beholders (rare, the Nether), grimlocks (deep caves, below
  * y 0, in small groups), mooblooms (autumnal forests), moolips (cherry groves), Sandowns (rare, the End) and Sunkens
- * (deep in the sea, now and then riding a dolphin). Soldiers, gimps and atropals are
+ * (deep in the sea, now and then riding a dolphin), and unicorn squids (rare, high in the overworld's sky: UnicornSquids). Soldiers, gimps and atropals are
  * kept (spawn eggs, commands) but no longer spawn naturally (a gimp from an egg still brings its atropal).
  * Frostbites and the parched take most of the zombies' and skeletons' place where they live, as strays do in the
  * snow: biome tags eternalreturn:frostbite_biomes and eternalreturn:parched_biomes.
@@ -86,6 +87,13 @@ public final class NewMobs {
 	public static final EntityType<FlowerCowEntity> MOOLIP = type("moolip",
 			EntityType.Builder.<FlowerCowEntity>create(FlowerCowEntity::new, SpawnGroup.CREATURE).dimensions(0.9F, 1.4F).eyeHeight(1.3F).maxTrackingRange(10));
 
+	/**
+	 * A squid's size. In the misc group, as iron golems are, so it counts toward no spawn cap: UnicornSquids spawns it
+	 * high in the sky by its own rules.
+	 */
+	public static final EntityType<UnicornSquidEntity> UNICORN_SQUID = type("unicorn_squid",
+			EntityType.Builder.<UnicornSquidEntity>create(UnicornSquidEntity::new, SpawnGroup.MISC).dimensions(0.8F, 0.8F).eyeHeight(0.4F).maxTrackingRange(10));
+
 	public static final TagKey<net.minecraft.world.biome.Biome> FROSTBITE_BIOMES = TagKey.of(RegistryKeys.BIOME, EternalReturn.id("frostbite_biomes"));
 	public static final TagKey<net.minecraft.world.biome.Biome> PARCHED_BIOMES = TagKey.of(RegistryKeys.BIOME, EternalReturn.id("parched_biomes"));
 
@@ -113,6 +121,8 @@ public final class NewMobs {
 		FabricDefaultAttributeRegistry.register(SUNKEN, AbstractSkeletonEntity.createAbstractSkeletonAttributes());
 		FabricDefaultAttributeRegistry.register(MOOBLOOM, CowEntity.createCowAttributes());
 		FabricDefaultAttributeRegistry.register(MOOLIP, CowEntity.createCowAttributes());
+		FabricDefaultAttributeRegistry.register(UNICORN_SQUID, net.minecraft.entity.passive.SquidEntity.createSquidAttributes());
+		UnicornSquids.register();
 		SpawnRestriction.register(FROSTBITE, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
 		SpawnRestriction.register(PARCHED, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
 		SpawnRestriction.register(BONE_SPIDER, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
@@ -182,6 +192,7 @@ public final class NewMobs {
 		Item moolip = egg("moolip", MOOLIP, 0xEFA2C6, 0xFFE3F0);
 		Item sandown = egg("sandown", SANDOWN, 0x3C5D47, 0xD8BB58);
 		Item sunken = egg("sunken", SUNKEN, 0xA49F86, 0x3F6E4A);
+		Item unicornSquid = egg("unicorn_squid", UNICORN_SQUID, 0x223D4C, 0xF2E6C8);
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(entries -> {
 			entries.addAfter(Items.FOX_SPAWN_EGG, frostbite);
 			entries.addAfter(Items.PANDA_SPAWN_EGG, parched);
@@ -193,6 +204,7 @@ public final class NewMobs {
 			entries.addAfter(Items.MOOSHROOM_SPAWN_EGG, moobloom, moolip);
 			entries.addAfter(Items.ENDERMAN_SPAWN_EGG, sandown);
 			entries.addAfter(Items.STRAY_SPAWN_EGG, sunken);
+			entries.addAfter(Items.SQUID_SPAWN_EGG, unicornSquid);
 		});
 	}
 

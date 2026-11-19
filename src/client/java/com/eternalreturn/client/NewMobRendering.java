@@ -35,7 +35,7 @@ import net.minecraft.util.math.RotationAxis;
 
 /**
  * Drawing frostbites, the parched, bone spiders, mooblooms and moolips (NewMobs), ice balls, and Necromancy's tooltip;
- * registering the other new mobs' renderers (soldiers, Sandowns, gimps, ...), bullets and laser bolts.
+ * registering the other new mobs' renderers (soldiers, Sandowns, gimps, unicorn squids, ...), bullets and laser bolts.
  */
 public final class NewMobRendering {
 	private NewMobRendering() {
@@ -67,6 +67,10 @@ public final class NewMobRendering {
 		EntityRendererRegistry.register(com.eternalreturn.items.Firearms.BULLET_ENTITY, ctx -> new FlyingItemEntityRenderer<>(ctx, 0.9F, true));
 		EntityRendererRegistry.register(NewMobs.MOOBLOOM, ctx -> new FlowerCowRenderer(ctx, "moobloom"));
 		EntityRendererRegistry.register(NewMobs.MOOLIP, ctx -> new FlowerCowRenderer(ctx, "moolip"));
+		EntityModelLayerRegistry.registerModelLayer(UnicornSquidRenderer.HORN_LAYER, UnicornSquidRenderer::getHornModelData);
+		EntityRendererRegistry.register(NewMobs.UNICORN_SQUID, UnicornSquidRenderer::new);
+		net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry.getInstance().register(com.eternalreturn.mobs.UnicornSquids.RAINBOW_INK,
+				UnicornSquidRenderer.RainbowInkParticle::factory);
 		EntityRendererRegistry.register(IceBall.ENTITY, FlyingItemEntityRenderer::new);
 		EntityRendererRegistry.register(com.eternalreturn.items.Shuriken.ENTITY, ShurikenRenderer::new);
 		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> lines.addAll(Necromancy.tooltip(stack)));

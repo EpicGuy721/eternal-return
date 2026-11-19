@@ -186,6 +186,13 @@ public final class EternalReturnConfig {
 		public int netherWitchWeight = 2;
 		/** Chance, checked once a minute for each player in an ocean biome, that a boat of two pillagers turns up. */
 		public double pillagerBoatChance = 0.15;
+		/**
+		 * Chance, checked every 10 seconds for each player in the overworld, that a group of 2 to 4 unicorn squids turns up
+		 * high in the sky (above y 200) near them: 1 in 60, about one group every 10 minutes (0: none).
+		 */
+		public double unicornSquidChance = 1.0 / 60.0;
+		/** unicornSquidChance is multiplied by this while it rains (or thunders). */
+		public double unicornSquidRainMultiplier = 1.5;
 		/** Chance an adult zombie spawning naturally rides a zombie horse. */
 		public double zombieHorsemanChance = 0.02;
 		/** Pillagers back away from a target within 5 blocks. */
