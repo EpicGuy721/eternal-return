@@ -3,6 +3,8 @@ package com.eternalreturn.mobs;
 import com.eternalreturn.EternalReturn;
 import com.eternalreturn.mobs.entity.BleeperEntity;
 import com.eternalreturn.mobs.entity.SpawnerheadEntity;
+import com.eternalreturn.mobs.entity.ValkyrieEntity;
+import com.eternalreturn.mobs.entity.AngelEntity;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
@@ -27,7 +29,7 @@ import net.minecraft.world.biome.SpawnSettings;
 
 /**
  * The seven mobs of the owner's 2026-11-18 list (docs/mobs.md): the Bleeper (a tall blue creeper of the End that blows
- * up without dying), the Spawnerhead (a grimlock with a spawner for a head, which spawns undead when hit), and the others as they come. Kept apart from NewMobs: registration, attributes, spawn rules,
+ * up without dying), the Spawnerhead (a grimlock with a spawner for a head, which spawns undead when hit), Valkyries and Angels (with the floating islands, IslandMobs), and the others as they come. Kept apart from NewMobs: registration, attributes, spawn rules,
  * natural spawns and spawn eggs.
  */
 public final class SevenMobs {
@@ -38,6 +40,13 @@ public final class SevenMobs {
 	/** A zombie's size (the spawner sits where its head would be). */
 	public static final EntityType<SpawnerheadEntity> SPAWNERHEAD = type("spawnerhead",
 			EntityType.Builder.<SpawnerheadEntity>create(SpawnerheadEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 2.0F).eyeHeight(1.74F).maxTrackingRange(8));
+
+	/** As tall as a small person (1.6 blocks), a vex's slimness. */
+	public static final EntityType<ValkyrieEntity> VALKYRIE = type("valkyrie",
+			EntityType.Builder.<ValkyrieEntity>create(ValkyrieEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.6F).eyeHeight(1.35F).maxTrackingRange(10));
+	/** A player's size. */
+	public static final EntityType<AngelEntity> ANGEL = type("angel",
+			EntityType.Builder.<AngelEntity>create(AngelEntity::new, SpawnGroup.CREATURE).dimensions(0.6F, 1.8F).eyeHeight(1.62F).maxTrackingRange(10));
 
 	private SevenMobs() {
 	}
@@ -54,6 +63,8 @@ public final class SevenMobs {
 		FabricDefaultAttributeRegistry.register(BLEEPER, BleeperEntity.createBleeperAttributes());
 		SpawnRestriction.register(BLEEPER, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
 		FabricDefaultAttributeRegistry.register(SPAWNERHEAD, SpawnerheadEntity.createSpawnerheadAttributes());
+		FabricDefaultAttributeRegistry.register(VALKYRIE, ValkyrieEntity.createValkyrieAttributes());
+		FabricDefaultAttributeRegistry.register(ANGEL, AngelEntity.createAngelAttributes());
 		SpawnRestriction.register(SPAWNERHEAD, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, SpawnerheadEntity::canSpawnHere);
 
 		// Uncommon in the End: in ones and twos, a fifth of endermen's weight (10, in fours).
@@ -70,9 +81,13 @@ public final class SevenMobs {
 
 		Item bleeper = egg("bleeper", BLEEPER, 0x2B456C, 0x0C1119);
 		Item spawnerhead = egg("spawnerhead", SPAWNERHEAD, 0x6E7172, 0x1F2A33);
+		Item valkyrie = egg("valkyrie", VALKYRIE, 0xD9DCDF, 0xB8952B);
+		Item angel = egg("angel", ANGEL, 0xECEDEF, 0xD3B13E);
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(entries -> {
 			entries.addAfter(Items.CREEPER_SPAWN_EGG, bleeper);
 			entries.addAfter(Items.ZOMBIE_SPAWN_EGG, spawnerhead);
+			entries.addAfter(Items.VEX_SPAWN_EGG, valkyrie);
+			entries.addAfter(Items.ALLAY_SPAWN_EGG, angel);
 		});
 	}
 }

@@ -2,7 +2,16 @@ package com.eternalreturn.client;
 
 import com.eternalreturn.EternalReturn;
 import com.eternalreturn.mobs.SevenMobs;
+import com.eternalreturn.mobs.entity.AngelEntity;
 import com.eternalreturn.mobs.entity.BleeperEntity;
+import com.eternalreturn.mobs.entity.ValkyrieEntity;
+import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.entity.BipedEntityRenderer;
+import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
+import net.minecraft.client.render.entity.model.ModelWithArms;
+import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.util.Arm;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.block.Blocks;
@@ -30,6 +39,8 @@ import net.minecraft.util.math.MathHelper;
 public final class SevenMobRendering {
 	public static final EntityModelLayer BLEEPER = new EntityModelLayer(EternalReturn.id("bleeper"), "main");
 	public static final EntityModelLayer BLEEPER_CHARGE = new EntityModelLayer(EternalReturn.id("bleeper"), "charge");
+	public static final EntityModelLayer VALKYRIE = new EntityModelLayer(EternalReturn.id("valkyrie"), "main");
+	public static final EntityModelLayer ANGEL_WINGS = new EntityModelLayer(EternalReturn.id("angel"), "wings");
 
 	private SevenMobRendering() {
 	}
@@ -39,6 +50,10 @@ public final class SevenMobRendering {
 		EntityModelLayerRegistry.registerModelLayer(BLEEPER_CHARGE, () -> GeneratedMobModels.bleeper(2.0F));
 		EntityRendererRegistry.register(SevenMobs.BLEEPER, BleeperRenderer::new);
 		EntityRendererRegistry.register(SevenMobs.SPAWNERHEAD, SpawnerheadRenderer::new);
+		EntityModelLayerRegistry.registerModelLayer(VALKYRIE, () -> GeneratedMobModels.valkyrie(0.0F));
+		EntityRendererRegistry.register(SevenMobs.VALKYRIE, ValkyrieRenderer::new);
+		EntityModelLayerRegistry.registerModelLayer(ANGEL_WINGS, () -> GeneratedMobModels.angelWings(0.0F));
+		EntityRendererRegistry.register(SevenMobs.ANGEL, AngelRenderer::new);
 	}
 
 	/** The Bleeper: a creeper's four legs and body, drawn tall; it walks as a creeper does. */
@@ -163,6 +178,124 @@ public final class SevenMobRendering {
 
 		@Override
 		public Identifier getTexture(ZombieEntity entity) {
+			return TEXTURE;
+		}
+	}
+
+	/**
+	 * The Valkyrie: head, robe, arms, wings beating (faster in a dive, the wings swept back). Both hands hold the mace
+	 * forward; diving, she lifts it over her head to bring it down.
+	 */
+	public static class ValkyrieModel extends SinglePartEntityModel<ValkyrieEntity> implements ModelWithArms {
+		private final ModelPart root;
+		private final ModelPart head;
+		private final ModelPart skirt;
+		private final ModelPart rightArm;
+		private final ModelPart leftArm;
+		private final ModelPart rightWing;
+		private final ModelPart leftWing;
+
+		public ValkyrieModel(ModelPart root) {
+			this.root = root;
+			this.head = root.getChild("head");
+			this.skirt = root.getChild("skirt");
+			this.rightArm = root.getChild("right_arm");
+			this.leftArm = root.getChild("left_arm");
+			this.rightWing = root.getChild("right_wing");
+			this.leftWing = root.getChild("left_wing");
+		}
+
+		@Override
+		public ModelPart getPart() {
+			return this.root;
+		}
+
+		@Override
+		public void setAngles(ValkyrieEntity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
+			this.head.yaw = headYaw * MathHelper.RADIANS_PER_DEGREE;
+			this.head.pitch = headPitch * MathHelper.RADIANS_PER_DEGREE;
+			boolean diving = entity.isDiving();
+			float beat = MathHelper.cos(animationProgress * (diving ? 1.4F : 0.6F)) * (diving ? 0.15F : 0.45F);
+			float spread = diving ? 0.2F : 0.7F;
+			this.rightWing.yaw = -spread - beat;
+			this.leftWing.yaw = spread + beat;
+			this.rightWing.pitch = this.leftWing.pitch = diving ? 0.6F : 0.15F;
+			this.skirt.pitch = diving ? -0.35F : 0.1F + MathHelper.cos(animationProgress * 0.1F) * 0.05F;
+			if (diving) {
+				this.rightArm.pitch = this.leftArm.pitch = -MathHelper.PI + 0.3F;
+				this.rightArm.yaw = -0.15F;
+				this.leftArm.yaw = 0.15F;
+			} else {
+				this.rightArm.pitch = this.leftArm.pitch = -0.9F + MathHelper.cos(animationProgress * 0.1F) * 0.05F;
+				this.rightArm.yaw = 0.35F;
+				this.leftArm.yaw = -0.35F;
+			}
+		}
+
+		@Override
+		public void setArmAngle(Arm arm, MatrixStack matrices) {
+			(arm == Arm.LEFT ? this.leftArm : this.rightArm).rotate(matrices);
+		}
+	}
+
+	static class ValkyrieRenderer extends MobEntityRenderer<ValkyrieEntity, ValkyrieModel> {
+		private static final Identifier TEXTURE = EternalReturn.id("textures/entity/valkyrie/valkyrie.png");
+
+		ValkyrieRenderer(EntityRendererFactory.Context ctx) {
+			super(ctx, new ValkyrieModel(ctx.getPart(VALKYRIE)), 0.4F);
+			this.addFeature(new HeldItemFeatureRenderer<>(this, ctx.getHeldItemRenderer()));
+		}
+
+		@Override
+		public Identifier getTexture(ValkyrieEntity entity) {
+			return TEXTURE;
+		}
+	}
+
+	/**
+	 * The Angel: the player model (its skin in the player layout) and its sword in hand, wings at its back (beating while
+	 * it flies, folded more on the ground) and a halo over its head, drawn at full brightness.
+	 */
+	static class AngelRenderer extends BipedEntityRenderer<AngelEntity, PlayerEntityModel<AngelEntity>> {
+		private static final Identifier TEXTURE = EternalReturn.id("textures/entity/angel/angel.png");
+		private static final Identifier WINGS = EternalReturn.id("textures/entity/angel/angel_wings.png");
+
+		AngelRenderer(EntityRendererFactory.Context ctx) {
+			super(ctx, new PlayerEntityModel<>(ctx.getPart(EntityModelLayers.PLAYER), false), 0.5F);
+			ModelPart wings = ctx.getPart(ANGEL_WINGS);
+			ModelPart rightWing = wings.getChild("right_wing");
+			ModelPart leftWing = wings.getChild("left_wing");
+			ModelPart halo = wings.getChild("halo");
+			float rightYaw = rightWing.yaw;
+			float leftYaw = leftWing.yaw;
+			this.addFeature(new FeatureRenderer<>(this) {
+				@Override
+				public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, AngelEntity entity, float limbAngle, float limbDistance,
+						float tickDelta, float animationProgress, float headYaw, float headPitch) {
+					if (entity.isInvisible()) {
+						return;
+					}
+					var buffer = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(WINGS));
+					int overlay = LivingEntityRenderer.getOverlay(entity, 0.0F);
+					boolean flying = !entity.isOnGround();
+					float beat = MathHelper.cos(animationProgress * (flying ? 0.5F : 0.12F)) * (flying ? 0.45F : 0.08F);
+					rightWing.yaw = rightYaw - (flying ? 0.35F : -0.25F) - beat;
+					leftWing.yaw = leftYaw + (flying ? 0.35F : -0.25F) + beat;
+					matrices.push();
+					this.getContextModel().body.rotate(matrices);
+					rightWing.render(matrices, buffer, light, overlay);
+					leftWing.render(matrices, buffer, light, overlay);
+					matrices.pop();
+					matrices.push();
+					this.getContextModel().head.rotate(matrices);
+					halo.render(matrices, buffer, LightmapTextureManager.MAX_LIGHT_COORDINATE, overlay);
+					matrices.pop();
+				}
+			});
+		}
+
+		@Override
+		public Identifier getTexture(AngelEntity entity) {
 			return TEXTURE;
 		}
 	}

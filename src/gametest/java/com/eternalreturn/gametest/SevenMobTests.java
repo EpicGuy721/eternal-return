@@ -3,6 +3,19 @@ package com.eternalreturn.gametest;
 import com.eternalreturn.mobs.SevenMobs;
 import com.eternalreturn.mobs.entity.BleeperEntity;
 import com.eternalreturn.mobs.entity.SpawnerheadEntity;
+import com.eternalreturn.mobs.entity.ValkyrieEntity;
+import com.eternalreturn.mobs.entity.AngelEntity;
+import com.eternalreturn.items.Gems;
+import com.eternalreturn.worldgen.terrain.FloatingIslands;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.enchantment.Enchantments;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.util.Hand;
+import net.minecraft.world.chunk.ChunkStatus;
+import java.util.ArrayList;
+import java.util.Comparator;
 import com.eternalreturn.mixin.mobs.MobEntityAccessor;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -26,6 +39,8 @@ import java.util.function.Consumer;
 
 /** The seven mobs of SevenMobs, each in a batch of its own (explosions and noise reach neighbouring tests). */
 public class SevenMobTests implements FabricGameTest {
+	/** Needs an Eternal Return world (GameTestWorld.GENERATED_WORLD_BATCHES). */
+	public static final String ISLAND_BATCH = "island_mobs";
 	private static final String ARENA = "eternalreturn_test:arena";
 
 	/** All the stacks of one roll of a mob's loot table, killed by the given damage. */
@@ -127,5 +142,175 @@ public class SevenMobTests implements FabricGameTest {
 		}
 		ctx.assertTrue(spawners >= 70 && spawners <= 130, "about a quarter drop a spawner: " + spawners + " of 400");
 		ctx.complete();
+	}
+
+	/**
+	 * Over a player it climbs, holds, and drops onto them with its mace, the drop adding to the blow (more than its
+	 * plain swing); then it climbs back.
+	 */
+	@GameTest(templateName = ARENA, batchId = "valkyrie", tickLimit = 800)
+	public void valkyrieDropsOntoPlayers(TestContext ctx) {
+		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(8, 2, 22));
+		ValkyrieEntity valkyrie = ctx.spawnEntity(SevenMobs.VALKYRIE, new BlockPos(8, 5, 14));
+		valkyrie.initialize(ctx.getWorld(), ctx.getWorld().getLocalDifficulty(valkyrie.getBlockPos()), net.minecraft.entity.SpawnReason.MOB_SUMMONED, null);
+		ctx.assertTrue(valkyrie.getMainHandStack().isOf(Items.MACE), "holding a mace");
+		boolean[] wasDiving = {false};
+		every(ctx, tick -> {
+			wasDiving[0] |= valkyrie.isDiving();
+			if (valkyrie.getSmashes() >= 1) {
+				ctx.assertTrue(wasDiving[0], "it dove");
+				ctx.assertTrue(player.getHealth() < player.getMaxHealth() - 7.0F, "the drop hit harder than its plain swing (6): health " + player.getHealth());
+				ctx.assertTrue(valkyrie.getHealth() == valkyrie.getMaxHealth(), "no fall damage");
+				ctx.complete();
+			}
+		});
+	}
+
+	/** Feathers, 1 to 3; its mace one time in 100 (out of 2,000 kills, 5 to 40). */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "valkyrie")
+	public void valkyrieDrops(TestContext ctx) {
+		ValkyrieEntity valkyrie = ctx.spawnEntity(SevenMobs.VALKYRIE, new BlockPos(4, 2, 4));
+		int maces = 0;
+		for (int i = 0; i < 2000; i++) {
+			List<ItemStack> drops = loot(ctx, valkyrie, ctx.getWorld().getDamageSources().generic());
+			int feathers = count(drops, Items.FEATHER);
+			ctx.assertTrue(feathers >= 1 && feathers <= 3, "1 to 3 feathers, got " + feathers);
+			maces += count(drops, Items.MACE);
+		}
+		ctx.assertTrue(maces >= 5 && maces <= 40, "a mace about one time in 100: " + maces + " of 2000");
+		ctx.complete();
+	}
+
+	static AngelEntity angel(TestContext ctx, BlockPos pos) {
+		AngelEntity angel = ctx.spawnEntity(SevenMobs.ANGEL, pos);
+		angel.initialize(ctx.getWorld(), ctx.getWorld().getLocalDifficulty(angel.getBlockPos()), net.minecraft.entity.SpawnReason.MOB_SUMMONED, null);
+		return angel;
+	}
+
+	/**
+	 * Its sword: gold, Sharpness 10, Fire Aspect 10, unbreakable. Regeneration I for ever, no particles. It picks nothing up.
+	 * Killed, it drops no sword.
+	 */
+	@GameTest(templateName = ARENA, batchId = "angel", tickLimit = 100)
+	public void angelSwordRegenerationAndNoDrops(TestContext ctx) {
+		AngelEntity angel = angel(ctx, new BlockPos(8, 2, 20));
+		ItemStack sword = angel.getMainHandStack();
+		var enchantments = ctx.getWorld().getRegistryManager().get(RegistryKeys.ENCHANTMENT);
+		ctx.assertTrue(sword.isOf(Items.GOLDEN_SWORD), "a golden sword");
+		ctx.assertTrue(net.minecraft.enchantment.EnchantmentHelper.getLevel(enchantments.entryOf(Enchantments.SHARPNESS), sword) == 10, "Sharpness 10");
+		ctx.assertTrue(net.minecraft.enchantment.EnchantmentHelper.getLevel(enchantments.entryOf(Enchantments.FIRE_ASPECT), sword) == 10, "Fire Aspect 10");
+		ctx.assertTrue(sword.contains(DataComponentTypes.UNBREAKABLE), "unbreakable");
+		ctx.assertFalse(angel.canPickUpLoot(), "picks nothing up");
+		ctx.runAtTick(25, () -> {
+			var regen = angel.getStatusEffect(StatusEffects.REGENERATION);
+			ctx.assertTrue(regen != null && regen.isInfinite() && regen.getAmplifier() == 0, "Regeneration I for ever: " + regen);
+			ctx.assertFalse(regen.shouldShowParticles(), "no particles");
+			angel.damage(ctx.getWorld().getDamageSources().outOfWorld(), 1000.0F);
+		});
+		ctx.runAtTick(30, () -> {
+			List<ItemEntity> items = ctx.getWorld().getEntitiesByClass(ItemEntity.class, new Box(ctx.getAbsolutePos(BlockPos.ORIGIN)).expand(40.0),
+					item -> item.getStack().isOf(Items.GOLDEN_SWORD));
+			ctx.assertTrue(items.isEmpty(), "no sword dropped");
+			ctx.complete();
+		});
+	}
+
+	/** Neutral: it leaves a player alone, but fights one who hits it; another angel close by does not join in. */
+	@GameTest(templateName = ARENA, batchId = "angel", tickLimit = 200)
+	public void angelFightsOnlyWhoeverHitsIt(TestContext ctx) {
+		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(8, 2, 24));
+		AngelEntity hit = angel(ctx, new BlockPos(6, 2, 20));
+		AngelEntity other = angel(ctx, new BlockPos(10, 2, 20));
+		ctx.runAtTick(40, () -> {
+			ctx.assertTrue(hit.getTarget() == null && other.getTarget() == null, "neutral: no target yet");
+			hit.damage(ctx.getWorld().getDamageSources().playerAttack(player), 1.0F);
+		});
+		ctx.runAtTick(60, () -> {
+			ctx.assertTrue(hit.getTarget() == player, "the angel hit fights back");
+			ctx.assertTrue(other.getTarget() == null, "the other one does not: " + other.getTarget());
+			ctx.complete();
+		});
+	}
+
+	/** A sapphire given by hand: it takes one, looks at it a moment, then tosses out an enchanted book. */
+	@GameTest(templateName = ARENA, batchId = "angel", tickLimit = 200)
+	public void angelTradesABookForASapphire(TestContext ctx) {
+		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(8, 2, 22));
+		AngelEntity angel = angel(ctx, new BlockPos(8, 2, 20));
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Gems.SAPPHIRE, 3));
+		ctx.runAtTick(2, () -> {
+			ctx.assertTrue(angel.interact(player, Hand.MAIN_HAND).isAccepted(), "it takes the sapphire");
+			ctx.assertTrue(player.getMainHandStack().getCount() == 2, "one sapphire taken");
+			ctx.assertTrue(angel.isAdmiring(), "looking at it");
+		});
+		every(ctx, tick -> {
+			if (tick > AngelEntity.ADMIRE + 10) {
+				List<ItemEntity> books = ctx.getWorld().getEntitiesByClass(ItemEntity.class, new Box(angel.getBlockPos()).expand(16.0),
+						item -> item.getStack().isOf(Items.ENCHANTED_BOOK) && item.getStack().contains(DataComponentTypes.STORED_ENCHANTMENTS)
+								&& !item.getStack().get(DataComponentTypes.STORED_ENCHANTMENTS).isEmpty());
+				ctx.assertTrue(books.size() == 1, "one enchanted book, got " + books);
+				ctx.assertFalse(angel.isAdmiring(), "done looking");
+				ctx.complete();
+			}
+		});
+	}
+
+	/**
+	 * The floating islands nearest spawn, generated for real: valkyries and angels stand on or over each one (on the
+	 * chunk holding its middle).
+	 */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = ISLAND_BATCH, tickLimit = 6000)
+	public void islandsHaveValkyriesAndAngels(TestContext ctx) {
+		ServerWorld world = ctx.getWorld();
+		var noise = world.getChunkManager().getNoiseConfig();
+		List<FloatingIslands.Island> islands = new ArrayList<>();
+		for (int cx = -2; cx < 2; cx++) {
+			for (int cz = -2; cz < 2; cz++) {
+				islands.addAll(FloatingIslands.inCell(noise, cx, cz));
+			}
+		}
+		islands.sort(Comparator.comparingInt(island -> Math.abs(island.x()) + Math.abs(island.z())));
+		List<FloatingIslands.Island> checked = islands.subList(0, Math.min(3, islands.size()));
+		ctx.assertTrue(!checked.isEmpty(), "no floating islands near spawn");
+		for (FloatingIslands.Island island : checked) {
+			for (int x = (island.x() >> 4) - 1; x <= (island.x() >> 4) + 1; x++) {
+				for (int z = (island.z() >> 4) - 1; z <= (island.z() >> 4) + 1; z++) {
+					world.setChunkForced(x, z, true);
+					world.getChunk(x, z, ChunkStatus.FULL, true);
+				}
+			}
+		}
+		every(ctx, tick -> {
+			if (tick < 40) {
+				return;
+			}
+			List<String> missing = new ArrayList<>();
+			for (FloatingIslands.Island island : checked) {
+				Box around = new Box(island.x() - 20, FloatingIslands.LOWEST_BOTTOM, island.z() - 20, island.x() + 20, world.getTopY(), island.z() + 20);
+				int valkyries = world.getEntitiesByType(SevenMobs.VALKYRIE, around, e -> true).size();
+				int angels = world.getEntitiesByType(SevenMobs.ANGEL, around, e -> true).size();
+				if (valkyries < 1 || angels < 1) {
+					missing.add(island + ": " + valkyries + " valkyries, " + angels + " angels");
+				}
+			}
+			if (missing.isEmpty()) {
+				for (FloatingIslands.Island island : checked) {
+					for (int x = (island.x() >> 4) - 1; x <= (island.x() >> 4) + 1; x++) {
+						for (int z = (island.z() >> 4) - 1; z <= (island.z() >> 4) + 1; z++) {
+							world.setChunkForced(x, z, false);
+						}
+					}
+				}
+				ctx.complete();
+			} else if (tick > 400) {
+				List<String> all = new ArrayList<>();
+				for (var e : world.iterateEntities()) {
+					if (e.getType() == SevenMobs.VALKYRIE || e.getType() == SevenMobs.ANGEL) {
+						all.add(e.getType().getUntranslatedName() + "@" + e.getBlockPos().toShortString());
+					}
+				}
+				ctx.throwGameTestException("islands without their mobs: " + missing + "; all of them in the world: " + all);
+			}
+		});
 	}
 }

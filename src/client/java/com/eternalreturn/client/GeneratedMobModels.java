@@ -39,4 +39,56 @@ public final class GeneratedMobModels {
 				ModelTransform.pivot(2.0F, 15.0F, -4.0F));
 		return TexturedModelData.of(data, 64, 64);
 	}
+
+	public static TexturedModelData valkyrie(float inflate) {
+		ModelData data = new ModelData();
+		ModelPartData root = data.getRoot();
+		root.addChild("head", ModelPartBuilder.create()
+				// head
+				.uv(0, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new Dilation(inflate))
+				// helm
+				.uv(32, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new Dilation(inflate + 0.5F)),
+				ModelTransform.pivot(0.0F, 6.0F, 0.0F));
+		root.addChild("body", ModelPartBuilder.create()
+				.uv(16, 16).cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 10.0F, 4.0F, new Dilation(inflate)),
+				ModelTransform.pivot(0.0F, 6.0F, 0.0F));
+		root.addChild("skirt", ModelPartBuilder.create()
+				.uv(0, 32).cuboid(-5.0F, 0.0F, -3.0F, 10.0F, 8.0F, 6.0F, new Dilation(inflate)),
+				ModelTransform.pivot(0.0F, 16.0F, 0.0F));
+		root.addChild("right_arm", ModelPartBuilder.create()
+				.uv(40, 16).cuboid(-1.5F, -1.5F, -1.5F, 3.0F, 10.0F, 3.0F, new Dilation(inflate)),
+				ModelTransform.pivot(-5.5F, 7.5F, 0.0F));
+		root.addChild("left_arm", ModelPartBuilder.create()
+				.uv(40, 16).mirrored().cuboid(-1.5F, -1.5F, -1.5F, 3.0F, 10.0F, 3.0F, new Dilation(inflate)).mirrored(false),
+				ModelTransform.pivot(5.5F, 7.5F, 0.0F));
+		root.addChild("right_wing", ModelPartBuilder.create()
+				.uv(32, 32).cuboid(-0.5F, -3.0F, 0.0F, 1.0F, 14.0F, 12.0F, new Dilation(inflate)),
+				ModelTransform.of(-2.0F, 8.0F, 2.0F, 0.0F, -0.69813F, 0.0F));
+		root.addChild("left_wing", ModelPartBuilder.create()
+				.uv(32, 32).mirrored().cuboid(-0.5F, -3.0F, 0.0F, 1.0F, 14.0F, 12.0F, new Dilation(inflate)).mirrored(false),
+				ModelTransform.of(2.0F, 8.0F, 2.0F, 0.0F, 0.69813F, 0.0F));
+		return TexturedModelData.of(data, 64, 64);
+	}
+
+	public static TexturedModelData angelWings(float inflate) {
+		ModelData data = new ModelData();
+		ModelPartData root = data.getRoot();
+		root.addChild("right_wing", ModelPartBuilder.create()
+				.uv(0, 0).cuboid(-0.5F, -4.0F, 0.0F, 1.0F, 18.0F, 14.0F, new Dilation(inflate)),
+				ModelTransform.of(-2.0F, 2.0F, 2.0F, 0.17453F, -0.61087F, 0.0F));
+		root.addChild("left_wing", ModelPartBuilder.create()
+				.uv(0, 0).mirrored().cuboid(-0.5F, -4.0F, 0.0F, 1.0F, 18.0F, 14.0F, new Dilation(inflate)).mirrored(false),
+				ModelTransform.of(2.0F, 2.0F, 2.0F, 0.17453F, 0.61087F, 0.0F));
+		root.addChild("halo", ModelPartBuilder.create()
+				// halo_front
+				.uv(32, 0).cuboid(-5.0F, -11.0F, -5.0F, 10.0F, 1.0F, 1.0F, new Dilation(inflate))
+				// halo_back
+				.uv(32, 0).cuboid(-5.0F, -11.0F, 4.0F, 10.0F, 1.0F, 1.0F, new Dilation(inflate))
+				// halo_right
+				.uv(32, 4).cuboid(-5.0F, -11.0F, -4.0F, 1.0F, 1.0F, 8.0F, new Dilation(inflate))
+				// halo_left
+				.uv(32, 4).cuboid(4.0F, -11.0F, -4.0F, 1.0F, 1.0F, 8.0F, new Dilation(inflate)),
+				ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+		return TexturedModelData.of(data, 64, 32);
+	}
 }

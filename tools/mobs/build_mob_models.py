@@ -36,7 +36,28 @@ BLEEPER = dict(texture=(64, 64), png='bleeper/bleeper.png', parts=[
     part('left_front_leg', (2, 15, -4), cubes=[cube(0, 16, -2, 0, -2, 4, 9, 4)]),
 ])
 
-MODELS = {'bleeper': BLEEPER}
+# The Valkyrie: a small winged angel in a robe (no legs, as a vex), a winged helm over her hair, both hands on her
+# mace. 1.6 blocks tall. 64x64.
+VALKYRIE = dict(texture=(64, 64), png='valkyrie/valkyrie.png', parts=[
+    part('head', (0, 6, 0), cubes=[cube(0, 0, -4, -8, -4, 8, 8, 8, name='head'), cube(32, 0, -4, -8, -4, 8, 8, 8, inflate=0.5, name='helm')]),
+    part('body', (0, 6, 0), cubes=[cube(16, 16, -4, 0, -2, 8, 10, 4)]),
+    part('skirt', (0, 16, 0), cubes=[cube(0, 32, -5, 0, -3, 10, 8, 6)]),
+    part('right_arm', (-5.5, 7.5, 0), cubes=[cube(40, 16, -1.5, -1.5, -1.5, 3, 10, 3)]),
+    part('left_arm', (5.5, 7.5, 0), cubes=[cube(40, 16, -1.5, -1.5, -1.5, 3, 10, 3, mirror=True)]),
+    part('right_wing', (-2, 8, 2), (0, -40, 0), cubes=[cube(32, 32, -0.5, -3, 0, 1, 14, 12)]),
+    part('left_wing', (2, 8, 2), (0, 40, 0), cubes=[cube(32, 32, -0.5, -3, 0, 1, 14, 12, mirror=True)]),
+])
+
+# The Angel's wings and halo, drawn over the player model the Angel uses (its own 64x32 texture): the wings hinge at
+# the back of the body (positions relative to the body's pivot), the halo floats over the head (relative to the head's).
+ANGEL_WINGS = dict(texture=(64, 32), png='angel/angel_wings.png', parts=[
+    part('right_wing', (-2, 2, 2), (10, -35, 0), cubes=[cube(0, 0, -0.5, -4, 0, 1, 18, 14)]),
+    part('left_wing', (2, 2, 2), (10, 35, 0), cubes=[cube(0, 0, -0.5, -4, 0, 1, 18, 14, mirror=True)]),
+    part('halo', (0, 0, 0), cubes=[cube(32, 0, -5, -11, -5, 10, 1, 1, name='halo_front'), cube(32, 0, -5, -11, 4, 10, 1, 1, name='halo_back'),
+                                   cube(32, 4, -5, -11, -4, 1, 1, 8, name='halo_right'), cube(32, 4, 4, -11, -4, 1, 1, 8, name='halo_left')]),
+])
+
+MODELS = {'bleeper': BLEEPER, 'valkyrie': VALKYRIE, 'angel_wings': ANGEL_WINGS}
 
 
 def java_float(f):
