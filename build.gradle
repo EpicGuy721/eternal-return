@@ -441,6 +441,13 @@ dependencies {
 	// Anti-Smooth (mob positions sent every tick in singleplayer, unsmoothed) was tried and taken out on 2026-11-13: mobs moved
 	// in 20-a-second steps, the happy ghast and Spawn Animations' dig-up most of all (README, compatibility notes).
 	// compatMods "maven.modrinth:anti-smooth:${project.anti_smooth_version}"
+	// Singleplayer Jitter Fix (its jar is "smooth_animations"): the singleplayer server and client take turns ticking and
+	// mobs' positions are sent every tick, so mobs, falling blocks and boats move without jitter (README, compatibility notes).
+	compatMods "maven.modrinth:singleplayer-jitter-fix:${project.jitter_fix_version}"
+	// Slabbed (torches, lanterns, chests and other blocks sitting lowered on a bottom slab) was tried and left out on
+	// 2026-11-18: with ColorLight in the pack, everything it lowers is drawn half a block lower again, sunk into the slab
+	// (README, compatibility notes).
+	// compatMods "maven.modrinth:slabbed:${project.slabbed_version}"
 	compatMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
