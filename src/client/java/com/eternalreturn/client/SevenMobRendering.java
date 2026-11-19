@@ -5,7 +5,16 @@ import com.eternalreturn.mobs.SevenMobs;
 import com.eternalreturn.mobs.entity.BleeperEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.entity.ZombieBaseEntityRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRenderer;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.render.entity.model.ZombieEntityModel;
+import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.render.entity.feature.EnergySwirlOverlayFeatureRenderer;
@@ -29,6 +38,7 @@ public final class SevenMobRendering {
 		EntityModelLayerRegistry.registerModelLayer(BLEEPER, () -> GeneratedMobModels.bleeper(0.0F));
 		EntityModelLayerRegistry.registerModelLayer(BLEEPER_CHARGE, () -> GeneratedMobModels.bleeper(2.0F));
 		EntityRendererRegistry.register(SevenMobs.BLEEPER, BleeperRenderer::new);
+		EntityRendererRegistry.register(SevenMobs.SPAWNERHEAD, SpawnerheadRenderer::new);
 	}
 
 	/** The Bleeper: a creeper's four legs and body, drawn tall; it walks as a creeper does. */
@@ -111,6 +121,48 @@ public final class SevenMobRendering {
 
 		@Override
 		public Identifier getTexture(BleeperEntity entity) {
+			return TEXTURE;
+		}
+	}
+
+	/**
+	 * The Spawnerhead: a grimlock's body (its texture) with no head of its own; a monster spawner block (the game's own
+	 * model, so resource packs draw it) sits on its neck, turning and nodding as a head would.
+	 */
+	static class SpawnerheadRenderer extends ZombieBaseEntityRenderer<ZombieEntity, ZombieEntityModel<ZombieEntity>> {
+		private static final Identifier TEXTURE = EternalReturn.id("textures/entity/zombie/grimlock.png");
+
+		SpawnerheadRenderer(EntityRendererFactory.Context ctx) {
+			super(ctx, new ZombieEntityModel<>(ctx.getPart(EntityModelLayers.ZOMBIE)), new ZombieEntityModel<>(ctx.getPart(EntityModelLayers.ZOMBIE_INNER_ARMOR)),
+					new ZombieEntityModel<>(ctx.getPart(EntityModelLayers.ZOMBIE_OUTER_ARMOR)));
+			BlockRenderManager blocks = ctx.getBlockRenderManager();
+			this.addFeature(new FeatureRenderer<>(this) {
+				@Override
+				public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, ZombieEntity entity, float limbAngle, float limbDistance,
+						float tickDelta, float animationProgress, float headYaw, float headPitch) {
+					if (entity.isInvisible()) {
+						return;
+					}
+					matrices.push();
+					this.getContextModel().getHead().rotate(matrices);
+					matrices.translate(0.0F, -0.3125F, 0.0F);
+					matrices.scale(0.625F, -0.625F, -0.625F);
+					matrices.translate(-0.5F, -0.5F, -0.5F);
+					blocks.renderBlockAsEntity(Blocks.SPAWNER.getDefaultState(), matrices, consumers, light, LivingEntityRenderer.getOverlay(entity, 0.0F));
+					matrices.pop();
+				}
+			});
+		}
+
+		@Override
+		public void render(ZombieEntity entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+			this.getModel().head.visible = false;
+			this.getModel().hat.visible = false;
+			super.render(entity, yaw, tickDelta, matrices, consumers, light);
+		}
+
+		@Override
+		public Identifier getTexture(ZombieEntity entity) {
 			return TEXTURE;
 		}
 	}

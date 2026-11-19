@@ -2,6 +2,7 @@ package com.eternalreturn.mobs;
 
 import com.eternalreturn.EternalReturn;
 import com.eternalreturn.mobs.entity.BleeperEntity;
+import com.eternalreturn.mobs.entity.SpawnerheadEntity;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
@@ -20,18 +21,23 @@ import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.SpawnSettings;
 
 /**
  * The seven mobs of the owner's 2026-11-18 list (docs/mobs.md): the Bleeper (a tall blue creeper of the End that blows
- * up without dying), and the others as they come. Kept apart from NewMobs: registration, attributes, spawn rules,
+ * up without dying), the Spawnerhead (a grimlock with a spawner for a head, which spawns undead when hit), and the others as they come. Kept apart from NewMobs: registration, attributes, spawn rules,
  * natural spawns and spawn eggs.
  */
 public final class SevenMobs {
 	/** A creeper's width, 2.3 blocks tall. */
 	public static final EntityType<BleeperEntity> BLEEPER = type("bleeper",
 			EntityType.Builder.<BleeperEntity>create(BleeperEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 2.3F).eyeHeight(1.95F).maxTrackingRange(8));
+
+	/** A zombie's size (the spawner sits where its head would be). */
+	public static final EntityType<SpawnerheadEntity> SPAWNERHEAD = type("spawnerhead",
+			EntityType.Builder.<SpawnerheadEntity>create(SpawnerheadEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 2.0F).eyeHeight(1.74F).maxTrackingRange(8));
 
 	private SevenMobs() {
 	}
@@ -47,14 +53,26 @@ public final class SevenMobs {
 	public static void register() {
 		FabricDefaultAttributeRegistry.register(BLEEPER, BleeperEntity.createBleeperAttributes());
 		SpawnRestriction.register(BLEEPER, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
+		FabricDefaultAttributeRegistry.register(SPAWNERHEAD, SpawnerheadEntity.createSpawnerheadAttributes());
+		SpawnRestriction.register(SPAWNERHEAD, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, SpawnerheadEntity::canSpawnHere);
 
 		// Uncommon in the End: in ones and twos, a fifth of endermen's weight (10, in fours).
 		BiomeModifications.create(EternalReturn.id("end_bleepers")).add(ModificationPhase.ADDITIONS, BiomeSelectors.foundInTheEnd(),
 				context -> context.getSpawnSettings().addSpawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(BLEEPER, 2, 1, 2)));
 
+		// Rare, alone: deep underground (SpawnerheadEntity.canSpawnHere: below y 0, in the dark), a tenth of the grimlocks' weight
+		// (30); and in the End, half the bleepers' weight.
+		BiomeModifications.create(EternalReturn.id("spawnerheads")).add(ModificationPhase.ADDITIONS,
+				BiomeSelectors.foundInOverworld().or(BiomeSelectors.tag(BiomeTags.IS_OVERWORLD)).or(com.eternalreturn.worldgen.variants.BiomeVariants.any()),
+				context -> context.getSpawnSettings().addSpawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(SPAWNERHEAD, 3, 1, 1)));
+		BiomeModifications.create(EternalReturn.id("end_spawnerheads")).add(ModificationPhase.ADDITIONS, BiomeSelectors.foundInTheEnd(),
+				context -> context.getSpawnSettings().addSpawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(SPAWNERHEAD, 1, 1, 1)));
+
 		Item bleeper = egg("bleeper", BLEEPER, 0x2B456C, 0x0C1119);
+		Item spawnerhead = egg("spawnerhead", SPAWNERHEAD, 0x6E7172, 0x1F2A33);
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(entries -> {
 			entries.addAfter(Items.CREEPER_SPAWN_EGG, bleeper);
+			entries.addAfter(Items.ZOMBIE_SPAWN_EGG, spawnerhead);
 		});
 	}
 }

@@ -2,6 +2,11 @@ package com.eternalreturn.gametest;
 
 import com.eternalreturn.mobs.SevenMobs;
 import com.eternalreturn.mobs.entity.BleeperEntity;
+import com.eternalreturn.mobs.entity.SpawnerheadEntity;
+import com.eternalreturn.mixin.mobs.MobEntityAccessor;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.math.Box;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -78,6 +83,49 @@ public class SevenMobTests implements FabricGameTest {
 			int tnt = count(loot(ctx, bleeper, ctx.getWorld().getDamageSources().generic()), Items.TNT);
 			ctx.assertTrue(tnt >= 1 && tnt <= 2, "1 or 2 TNT, got " + tnt);
 		}
+		ctx.complete();
+	}
+
+	/** A spawnerhead that stands still (no goals). */
+	static SpawnerheadEntity stillSpawnerhead(TestContext ctx, BlockPos pos) {
+		SpawnerheadEntity head = ctx.spawnEntity(SevenMobs.SPAWNERHEAD, pos);
+		((MobEntityAccessor) head).eternalreturn$goalSelector().clear(goal -> true);
+		((MobEntityAccessor) head).eternalreturn$targetSelector().clear(goal -> true);
+		return head;
+	}
+
+	/** A player's hit makes it spawn an undead mob (from its tag) beside it, set on that player; at most MAX_NEARBY about. */
+	@GameTest(templateName = ARENA, batchId = "spawnerhead", tickLimit = 200)
+	public void spawnerheadSummonsUndeadWhenHit(TestContext ctx) {
+		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(8, 2, 26));
+		SpawnerheadEntity head = stillSpawnerhead(ctx, new BlockPos(8, 2, 20));
+		Box near = new Box(head.getBlockPos()).expand(6.0);
+		ctx.runAtTick(2, () -> {
+			ctx.assertTrue(head.damage(ctx.getWorld().getDamageSources().playerAttack(player), 1.0F), "the hit lands");
+			List<MobEntity> summoned = ctx.getWorld().getEntitiesByClass(MobEntity.class, near, m -> m.getType().isIn(SpawnerheadEntity.SUMMONS));
+			ctx.assertTrue(summoned.size() == 1, "one undead mob beside it, got " + summoned);
+			ctx.assertTrue(summoned.get(0).getTarget() == player, "set on the player who hit it");
+			// Many more summons than are allowed about at once.
+			for (int i = 0; i < 20; i++) {
+				head.summon(ctx.getWorld(), player);
+			}
+			int about = ctx.getWorld().getEntitiesByClass(MobEntity.class, near.expand(12.0), m -> m.getType().isIn(SpawnerheadEntity.SUMMONS)).size();
+			ctx.assertTrue(about == SpawnerheadEntity.MAX_NEARBY, SpawnerheadEntity.MAX_NEARBY + " about at most, got " + about);
+			ctx.complete();
+		});
+	}
+
+	/** One time in four, an empty spawner (out of 400 kills, 70 to 130); always some rotten flesh at most 2. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "spawnerhead")
+	public void spawnerheadDropsSpawner(TestContext ctx) {
+		SpawnerheadEntity head = ctx.spawnEntity(SevenMobs.SPAWNERHEAD, new BlockPos(4, 2, 4));
+		int spawners = 0;
+		for (int i = 0; i < 400; i++) {
+			List<ItemStack> drops = loot(ctx, head, ctx.getWorld().getDamageSources().generic());
+			spawners += count(drops, Items.SPAWNER);
+			ctx.assertTrue(count(drops, Items.ROTTEN_FLESH) <= 2, "at most 2 rotten flesh");
+		}
+		ctx.assertTrue(spawners >= 70 && spawners <= 130, "about a quarter drop a spawner: " + spawners + " of 400");
 		ctx.complete();
 	}
 }

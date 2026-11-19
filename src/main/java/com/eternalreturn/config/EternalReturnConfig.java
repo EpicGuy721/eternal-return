@@ -589,6 +589,7 @@ public final class EternalReturnConfig {
 		m.put("eternalreturn:frostbite", 4.0);
 		m.put("eternalreturn:vampire", 7.0);
 		m.put("eternalreturn:grimlock", 7.0);
+		m.put("eternalreturn:spawnerhead", 7.0);
 		for (String skeleton : List.of("skeleton", "stray", "bogged", "wither_skeleton")) {
 			m.put("minecraft:" + skeleton, 1.0);
 		}
