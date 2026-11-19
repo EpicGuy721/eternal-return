@@ -55,6 +55,7 @@ public final class SevenMobRendering {
 		EntityModelLayerRegistry.registerModelLayer(ANGEL_WINGS, () -> GeneratedMobModels.angelWings(0.0F));
 		EntityRendererRegistry.register(SevenMobs.ANGEL, AngelRenderer::new);
 		EntityRendererRegistry.register(SevenMobs.OBSIDIAN_GOLEM, ObsidianGolemRenderer::new);
+		EntityRendererRegistry.register(SevenMobs.PSYKER, PsykerRenderer::new);
 	}
 
 	/** The Bleeper: a creeper's four legs and body, drawn tall; it walks as a creeper does. */
@@ -311,6 +312,20 @@ public final class SevenMobRendering {
 
 		@Override
 		public Identifier getTexture(net.minecraft.entity.passive.IronGolemEntity entity) {
+			return TEXTURE;
+		}
+	}
+
+	/** The Psyker: the illager model with the evoker's poses (arms raised as it casts), in its hood and robe. */
+	static class PsykerRenderer extends net.minecraft.client.render.entity.EvokerEntityRenderer<com.eternalreturn.mobs.entity.PsykerEntity> {
+		private static final Identifier TEXTURE = EternalReturn.id("textures/entity/psyker/psyker.png");
+
+		PsykerRenderer(EntityRendererFactory.Context ctx) {
+			super(ctx);
+		}
+
+		@Override
+		public Identifier getTexture(com.eternalreturn.mobs.entity.PsykerEntity entity) {
 			return TEXTURE;
 		}
 	}

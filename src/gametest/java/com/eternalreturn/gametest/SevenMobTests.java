@@ -345,4 +345,43 @@ public class SevenMobTests implements FabricGameTest {
 			}
 		});
 	}
+
+	/**
+	 * After a player, it casts on the passive mobs round it: two cows turn on the player and butt them; a zombie
+	 * near by (a monster) is left alone.
+	 */
+	@GameTest(templateName = ARENA, batchId = "psyker", tickLimit = 600)
+	public void psykerTurnsAnimalsOnThePlayer(TestContext ctx) {
+		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(8, 2, 24));
+		var psyker = ctx.spawnEntity(SevenMobs.PSYKER, new BlockPos(8, 2, 14));
+		var cow = ctx.spawnEntity(net.minecraft.entity.EntityType.COW, new BlockPos(6, 2, 18));
+		var cow2 = ctx.spawnEntity(net.minecraft.entity.EntityType.COW, new BlockPos(10, 2, 18));
+		var zombie = ctx.spawnEntity(net.minecraft.entity.EntityType.ZOMBIE, new BlockPos(8, 2, 10));
+		((MobEntityAccessor) zombie).eternalreturn$goalSelector().clear(goal -> true);
+		((MobEntityAccessor) zombie).eternalreturn$targetSelector().clear(goal -> true);
+		zombie.setAiDisabled(true);
+		psyker.setTarget(player);
+		every(ctx, tick -> {
+			if (psyker.getTarget() == null) {
+				psyker.setTarget(player);
+			}
+			boolean both = com.eternalreturn.mobs.Psyking.targetOf(cow) == player && com.eternalreturn.mobs.Psyking.targetOf(cow2) == player;
+			if (both && player.getHealth() < player.getMaxHealth()) {
+				ctx.assertFalse(com.eternalreturn.mobs.Psyking.isPsyked(zombie), "a monster is not turned");
+				ctx.complete();
+			}
+		});
+	}
+
+	/** No mob can be set on it: an iron golem told to go for it drops it at once. */
+	@GameTest(templateName = ARENA, batchId = "psyker", tickLimit = 100)
+	public void psykerCannotBeTargetedByMobs(TestContext ctx) {
+		var psyker = ctx.spawnEntity(SevenMobs.PSYKER, new BlockPos(8, 2, 30));
+		var golem = ctx.spawnEntity(net.minecraft.entity.EntityType.IRON_GOLEM, new BlockPos(8, 2, 34));
+		ctx.runAtTick(5, () -> golem.setTarget(psyker));
+		ctx.runAtTick(10, () -> {
+			ctx.assertTrue(golem.getTarget() != psyker, "the golem dropped it");
+			ctx.complete();
+		});
+	}
 }
