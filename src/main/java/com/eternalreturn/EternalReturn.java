@@ -93,6 +93,7 @@ public class EternalReturn implements ModInitializer {
 		com.eternalreturn.items.LaserBlaster.register();
 		com.eternalreturn.items.Speargun.register();
 		com.eternalreturn.mobs.NewMobs.register();
+		com.eternalreturn.mobs.Eyeballs.register();
 		com.eternalreturn.birds.Birds.register();
 		com.eternalreturn.blocks.Minecarts.register();
 		com.eternalreturn.items.Dynamite.register();
