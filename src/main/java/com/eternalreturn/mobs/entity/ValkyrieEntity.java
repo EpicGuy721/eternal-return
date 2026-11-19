@@ -41,17 +41,22 @@ import java.util.EnumSet;
 
 /**
  * The Valkyrie: a small winged angel in a white robe and a winged helm, holding a mace, that flies as a vex does (but
- * not through walls). Hostile: it climbs to HOVER blocks over a player, holds there HOLD ticks, then drops onto them
+ * not through walls). Hostile: it climbs to HOVER blocks over a player circling them (ORBIT blocks out, so it is
+ * never a still mark for a shot), circles in over their head for HOLD ticks, then drops onto them
  * and swings its mace as it lands, the fall adding a mace's smash damage (counted for at most SMASH_FALL blocks); then
  * it climbs back and goes again. Out of a fight it drifts about the place it first appeared (its floating island).
- * Placed a few at a time on each floating island as it generates (IslandMobs). Drops feathers, and its mace one time
- * in 100 (loot table eternalreturn:entities/valkyrie). No fall damage.
+ * Placed a few at a time on each floating island as it generates (IslandMobs). Drops feathers, a sapphire one time in 10 and its mace one
+ * time in 100 (loot table eternalreturn:entities/valkyrie). No fall damage.
  */
 public class ValkyrieEntity extends HostileEntity {
 	private static final TrackedData<Boolean> DIVING = DataTracker.registerData(ValkyrieEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 	/** Blocks over the player it climbs to before it drops. */
 	public static final double HOVER = 6.0;
-	/** Ticks it holds over the player before it drops. */
+	/** How far out it circles the player while it climbs and comes round again, in blocks. */
+	public static final double ORBIT = 4.0;
+	/** How fast it goes round, radians a tick (a lap in about 3 seconds). */
+	public static final double ORBIT_SPEED = 0.1;
+	/** Ticks it circles in over the player before it drops. */
 	public static final int HOLD = 20;
 	/** Ticks it climbs back after a drop. */
 	public static final int RECOVER = 40;
@@ -237,6 +242,8 @@ public class ValkyrieEntity extends HostileEntity {
 	class DiveGoal extends Goal {
 		private Phase phase = Phase.RISE;
 		private int timer;
+		private double angle;
+		private int turn = 1;
 
 		DiveGoal() {
 			this.setControls(EnumSet.of(Goal.Control.MOVE, Goal.Control.LOOK));
@@ -257,6 +264,10 @@ public class ValkyrieEntity extends HostileEntity {
 		public void start() {
 			this.phase = Phase.RISE;
 			this.timer = 0;
+			LivingEntity target = ValkyrieEntity.this.getTarget();
+			Vec3d from = target == null ? Vec3d.ZERO : ValkyrieEntity.this.getPos().subtract(target.getPos());
+			this.angle = Math.atan2(from.z, from.x);
+			this.turn = ValkyrieEntity.this.random.nextBoolean() ? 1 : -1;
 		}
 
 		@Override
@@ -276,14 +287,18 @@ public class ValkyrieEntity extends HostileEntity {
 			Vec3d above = target.getPos().add(0.0, HOVER, 0.0);
 			switch (this.phase) {
 				case RISE -> {
-					self.getMoveControl().moveTo(above.x, above.y, above.z, 1.6);
-					double flat = MathHelper.square(above.x - self.getX()) + MathHelper.square(above.z - self.getZ());
-					if (flat < 2.25 && Math.abs(above.y - self.getY()) < 1.5 || this.timer > 160) {
+					// Up to its height circling the target, ORBIT blocks out, never a still mark for a shot.
+					Vec3d spot = this.orbit(target, ORBIT, ORBIT_SPEED);
+					self.getMoveControl().moveTo(spot.x, spot.y, spot.z, 1.6);
+					if (this.timer >= 40 && Math.abs(spot.y - self.getY()) < 1.5 || this.timer > 160) {
 						this.to(Phase.HOLD);
 					}
 				}
 				case HOLD -> {
-					self.getMoveControl().moveTo(above.x, above.y, above.z, 1.0);
+					// Still circling, closing in over the target's head.
+					float closing = 1.0F - (float) this.timer / HOLD;
+					Vec3d spot = this.orbit(target, 0.5 + (ORBIT - 0.5) * closing, ORBIT_SPEED * 1.5);
+					self.getMoveControl().moveTo(spot.x, spot.y, spot.z, 1.4);
 					if (this.timer >= HOLD) {
 						self.fallDistance = 0.0F;
 						self.dataTracker.set(DIVING, true);
@@ -307,12 +322,19 @@ public class ValkyrieEntity extends HostileEntity {
 					}
 				}
 				case RECOVER -> {
-					self.getMoveControl().moveTo(self.getX(), target.getY() + HOVER, self.getZ(), 1.2);
+					Vec3d spot = this.orbit(target, ORBIT, ORBIT_SPEED);
+					self.getMoveControl().moveTo(spot.x, spot.y, spot.z, 1.4);
 					if (this.timer >= RECOVER) {
 						this.to(Phase.RISE);
 					}
 				}
 			}
+		}
+
+		/** The next point on a circle of this radius round the target, HOVER blocks over it, going round by speed (radians a tick). */
+		private Vec3d orbit(LivingEntity target, double radius, double speed) {
+			this.angle += speed * this.turn;
+			return target.getPos().add(Math.cos(this.angle) * radius, HOVER, Math.sin(this.angle) * radius);
 		}
 
 		private void endDive() {

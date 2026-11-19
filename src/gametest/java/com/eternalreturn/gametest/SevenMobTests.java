@@ -156,10 +156,20 @@ public class SevenMobTests implements FabricGameTest {
 		valkyrie.initialize(ctx.getWorld(), ctx.getWorld().getLocalDifficulty(valkyrie.getBlockPos()), net.minecraft.entity.SpawnReason.MOB_SUMMONED, null);
 		ctx.assertTrue(valkyrie.getMainHandStack().isOf(Items.MACE), "holding a mace");
 		boolean[] wasDiving = {false};
+		double[] swept = {0.0, Double.NaN};
 		every(ctx, tick -> {
 			wasDiving[0] |= valkyrie.isDiving();
+			if (!wasDiving[0]) {
+				// How far round the player it has gone (radians), before its first drop.
+				double angle = Math.atan2(valkyrie.getZ() - player.getZ(), valkyrie.getX() - player.getX());
+				if (!Double.isNaN(swept[1])) {
+					swept[0] += Math.abs(net.minecraft.util.math.MathHelper.wrapDegrees(Math.toDegrees(angle - swept[1])));
+				}
+				swept[1] = angle;
+			}
 			if (valkyrie.getSmashes() >= 1) {
 				ctx.assertTrue(wasDiving[0], "it dove");
+				ctx.assertTrue(swept[0] >= 180.0, "it circled the player before dropping: " + (int) swept[0] + " degrees round");
 				ctx.assertTrue(player.getHealth() < player.getMaxHealth() - 7.0F, "the drop hit harder than its plain swing (6): health " + player.getHealth());
 				ctx.assertTrue(valkyrie.getHealth() == valkyrie.getMaxHealth(), "no fall damage");
 				ctx.complete();
@@ -167,17 +177,20 @@ public class SevenMobTests implements FabricGameTest {
 		});
 	}
 
-	/** Feathers, 1 to 3; its mace one time in 100 (out of 2,000 kills, 5 to 40). */
+	/** Feathers, 1 to 3; a sapphire one time in 10 (out of 2,000 kills, 140 to 260); its mace one time in 100 (5 to 40). */
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "valkyrie")
 	public void valkyrieDrops(TestContext ctx) {
 		ValkyrieEntity valkyrie = ctx.spawnEntity(SevenMobs.VALKYRIE, new BlockPos(4, 2, 4));
 		int maces = 0;
+		int sapphires = 0;
 		for (int i = 0; i < 2000; i++) {
 			List<ItemStack> drops = loot(ctx, valkyrie, ctx.getWorld().getDamageSources().generic());
 			int feathers = count(drops, Items.FEATHER);
 			ctx.assertTrue(feathers >= 1 && feathers <= 3, "1 to 3 feathers, got " + feathers);
 			maces += count(drops, Items.MACE);
+			sapphires += count(drops, Gems.SAPPHIRE);
 		}
+		ctx.assertTrue(sapphires >= 140 && sapphires <= 260, "a sapphire about one time in 10: " + sapphires + " of 2000");
 		ctx.assertTrue(maces >= 5 && maces <= 40, "a mace about one time in 100: " + maces + " of 2000");
 		ctx.complete();
 	}
@@ -224,10 +237,12 @@ public class SevenMobTests implements FabricGameTest {
 		AngelEntity other = angel(ctx, new BlockPos(10, 2, 20));
 		ctx.runAtTick(40, () -> {
 			ctx.assertTrue(hit.getTarget() == null && other.getTarget() == null, "neutral: no target yet");
+			ctx.assertFalse(hit.isFlying() && !hit.isHopping() || other.isFlying() && !other.isHopping(), "at peace they walk (but for a rare hop)");
 			hit.damage(ctx.getWorld().getDamageSources().playerAttack(player), 1.0F);
 		});
 		ctx.runAtTick(60, () -> {
 			ctx.assertTrue(hit.getTarget() == player, "the angel hit fights back");
+			ctx.assertTrue(hit.isFlying(), "and flies to fight");
 			ctx.assertTrue(other.getTarget() == null, "the other one does not: " + other.getTarget());
 			ctx.complete();
 		});
@@ -435,7 +450,7 @@ public class SevenMobTests implements FabricGameTest {
 		});
 	}
 
-	/** Iron, redstone, gold and copper, every time. */
+	/** Iron, redstone, gold and copper, every time, and one or two redstone things (repeaters, pistons, rails...). */
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "robot")
 	public void robotDrops(TestContext ctx) {
 		var robot = ctx.spawnEntity(SevenMobs.ROBOT, new BlockPos(4, 2, 4));
@@ -444,7 +459,56 @@ public class SevenMobTests implements FabricGameTest {
 			for (var item : List.of(Items.IRON_INGOT, Items.REDSTONE, Items.GOLD_INGOT, Items.COPPER_INGOT)) {
 				ctx.assertTrue(count(drops, item) >= 1, "drops " + item + ": " + drops);
 			}
+			ctx.assertTrue(drops.size() >= 5, "and a redstone thing or two: " + drops);
 		}
+		ctx.complete();
+	}
+
+	/** A player up on a pillar 6 blocks high: the obsidian golem leaps up after them (and isn't hurt landing). */
+	@GameTest(templateName = ARENA, batchId = "obsidian_golem_leap", tickLimit = 400)
+	public void obsidianGolemLeapsUpToItsTarget(TestContext ctx) {
+		for (int x = 6; x <= 10; x++) {
+			for (int z = 26; z <= 30; z++) {
+				for (int y = 2; y <= 7; y++) {
+					ctx.setBlockState(new BlockPos(x, y, z), net.minecraft.block.Blocks.STONE);
+				}
+			}
+		}
+		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(8, 8, 28));
+		var golem = ctx.spawnEntity(SevenMobs.OBSIDIAN_GOLEM, new BlockPos(8, 2, 18));
+		golem.setTarget(player);
+		double top = ctx.getAbsolutePos(new BlockPos(8, 8, 28)).getY();
+		every(ctx, tick -> {
+			if (golem.getTarget() == null) {
+				golem.setTarget(player);
+			}
+			if (tick == 380) {
+				ctx.throwGameTestException("leaps " + golem.getLeaps() + ", at y " + (golem.getY() - top) + " from the top, on ground " + golem.isOnGround() + ", target " + golem.getTarget());
+			}
+			if (golem.getLeaps() >= 1 && golem.isOnGround() && golem.getY() >= top - 0.01) {
+				ctx.assertTrue(golem.getHealth() == golem.getMaxHealth(), "unhurt by the landing");
+				ctx.complete();
+			}
+		});
+	}
+
+	/** A player's kill: up to a ruby (more with Looting), as the other illagers drop. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "psyker")
+	public void psykerDropsRubies(TestContext ctx) {
+		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(2, 2, 2));
+		var psyker = ctx.spawnEntity(SevenMobs.PSYKER, new BlockPos(4, 2, 4));
+		ServerWorld world = ctx.getWorld();
+		LootTable table = world.getServer().getReloadableRegistries().getLootTable(psyker.getLootTable());
+		int rubies = 0;
+		for (int i = 0; i < 200; i++) {
+			LootContextParameterSet params = new LootContextParameterSet.Builder(world).add(LootContextParameters.THIS_ENTITY, psyker)
+					.add(LootContextParameters.ORIGIN, psyker.getPos()).add(LootContextParameters.DAMAGE_SOURCE, world.getDamageSources().playerAttack(player))
+					.add(LootContextParameters.LAST_DAMAGE_PLAYER, player).build(LootContextTypes.ENTITY);
+			List<ItemStack> drops = table.generateLoot(params);
+			ctx.assertTrue(count(drops, Items.EMERALD) == 0, "no emeralds");
+			rubies += count(drops, Gems.RUBY);
+		}
+		ctx.assertTrue(rubies >= 50 && rubies <= 150, "a ruby about every other kill: " + rubies + " of 200");
 		ctx.complete();
 	}
 }

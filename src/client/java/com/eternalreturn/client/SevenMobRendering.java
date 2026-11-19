@@ -48,6 +48,7 @@ public final class SevenMobRendering {
 	}
 
 	public static void register() {
+		CompositeMobTextures.register();
 		EntityModelLayerRegistry.registerModelLayer(BLEEPER, () -> GeneratedMobModels.bleeper(0.0F));
 		EntityModelLayerRegistry.registerModelLayer(BLEEPER_CHARGE, () -> GeneratedMobModels.bleeper(2.0F));
 		EntityRendererRegistry.register(SevenMobs.BLEEPER, BleeperRenderer::new);
@@ -308,24 +309,34 @@ public final class SevenMobRendering {
 		}
 	}
 
-	/** The obsidian golem: the iron golem's model, animations and cracks as it is hurt, in obsidian. */
+	/**
+	 * The obsidian golem: the iron golem's model, animations and cracks as it is hurt, made of the resource pack's own
+	 * obsidian with its face drawn on (CompositeMobTextures); its eyes glow.
+	 */
 	static class ObsidianGolemRenderer extends net.minecraft.client.render.entity.IronGolemEntityRenderer {
-		private static final Identifier TEXTURE = EternalReturn.id("textures/entity/obsidian_golem/obsidian_golem.png");
+		private static final RenderLayer EYES = RenderLayer.getEyes(EternalReturn.id("textures/entity/obsidian_golem/obsidian_golem_eyes.png"));
 
 		ObsidianGolemRenderer(EntityRendererFactory.Context ctx) {
 			super(ctx);
+			this.addFeature(new net.minecraft.client.render.entity.feature.EyesFeatureRenderer<>(this) {
+				@Override
+				public RenderLayer getEyesTexture() {
+					return EYES;
+				}
+			});
 		}
 
 		@Override
 		public Identifier getTexture(net.minecraft.entity.passive.IronGolemEntity entity) {
-			return TEXTURE;
+			return CompositeMobTextures.OBSIDIAN_GOLEM;
 		}
 	}
 
-	/** The Psyker: the illager model with the evoker's poses (arms raised as it casts), in its hood (the hat layer) and robe. */
+	/**
+	 * The Psyker: the illager model with the evoker's poses (arms raised as it casts), drawn on the resource pack's own
+	 * evoker (so its face and build match every other illager) in its violet robe and hood (CompositeMobTextures).
+	 */
 	static class PsykerRenderer extends net.minecraft.client.render.entity.EvokerEntityRenderer<com.eternalreturn.mobs.entity.PsykerEntity> {
-		private static final Identifier TEXTURE = EternalReturn.id("textures/entity/psyker/psyker.png");
-
 		PsykerRenderer(EntityRendererFactory.Context ctx) {
 			super(ctx);
 			// Its hood is the model's hat layer, which the illager model hides unless asked (as the illusioner's renderer does).
@@ -334,7 +345,7 @@ public final class SevenMobRendering {
 
 		@Override
 		public Identifier getTexture(com.eternalreturn.mobs.entity.PsykerEntity entity) {
-			return TEXTURE;
+			return CompositeMobTextures.PSYKER;
 		}
 	}
 

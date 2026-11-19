@@ -14,7 +14,8 @@ import net.minecraft.entity.ai.control.FlightMoveControl;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.pathing.BirdNavigation;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
@@ -54,8 +55,10 @@ import java.util.EnumSet;
 import java.util.UUID;
 
 /**
- * The Angel: shaped as a player, robed, with white wings and a gold halo; it flies (as a bee does). Neutral: it fights
- * only whoever hits it (the angel hit, not the ones round it), with its golden sword (Sharpness 10, Fire Aspect 10,
+ * The Angel: shaped as a player, robed, with white wings and a gold halo. At peace it mostly walks about the place
+ * it first appeared (its floating island), now and then taking a short flight (HOP_CHANCE), and flies back if it falls
+ * or strays. Neutral: it fights only whoever hits it (the angel hit, not the ones round it), and then it flies, fast
+ * (FIGHT_SPEED), circling its foe ORBIT blocks out (a hard mark for a shot) and darting in to strike, with its golden sword (Sharpness 10, Fire Aspect 10,
  * unbreakable; never dropped, whatever kills it). It always has Regeneration I, without particles. Right-click it with a
  * sapphire: it takes one, looks at it a moment (ADMIRE ticks, the sapphire in its other hand) and tosses you a random
  * enchanted book (loot table eternalreturn:gameplay/angel_bartering). It picks nothing up from the ground. Out of a
@@ -64,6 +67,21 @@ import java.util.UUID;
  */
 public class AngelEntity extends PathAwareEntity {
 	public static final int ADMIRE = 60;
+	/** At peace, one idle tick in this many it takes a short flight. */
+	public static final int HOP_CHANCE = 600;
+	/** In a fight: the circle round its foe (blocks), how fast it goes round (radians a tick), its flying speed. */
+	public static final double ORBIT = 3.5;
+	public static final double ORBIT_SPEED = 0.15;
+	public static final double FIGHT_SPEED = 2.2;
+	/** Ticks between its darts in. */
+	public static final int DART_COOLDOWN = 30;
+	private final MoveControl walkControl;
+	private final MoveControl flightControl;
+	private final EntityNavigation walkNavigation;
+	private final EntityNavigation flightNavigation;
+	private boolean flying;
+	/** On a flight of its own (a hop or the way home), not a fight. */
+	private boolean hopping;
 	public static final RegistryKey<LootTable> BARTERING = RegistryKey.of(RegistryKeys.LOOT_TABLE, EternalReturn.id("gameplay/angel_bartering"));
 	@Nullable
 	private BlockPos home;
@@ -73,7 +91,14 @@ public class AngelEntity extends PathAwareEntity {
 
 	public AngelEntity(EntityType<? extends PathAwareEntity> type, World world) {
 		super(type, world);
-		this.moveControl = new FlightMoveControl(this, 20, true);
+		this.walkControl = this.moveControl;
+		this.flightControl = new FlightMoveControl(this, 20, true);
+		this.walkNavigation = this.navigation;
+		BirdNavigation sky = new BirdNavigation(this, world);
+		sky.setCanPathThroughDoors(false);
+		sky.setCanSwim(false);
+		sky.setCanEnterOpenDoors(true);
+		this.flightNavigation = sky;
 		this.setPathfindingPenalty(PathNodeType.DANGER_FIRE, -1.0F);
 		this.setPathfindingPenalty(PathNodeType.WATER, -1.0F);
 		this.setPathfindingPenalty(PathNodeType.FENCE, -1.0F);
@@ -86,20 +111,36 @@ public class AngelEntity extends PathAwareEntity {
 				.add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 2.0).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0);
 	}
 
-	@Override
-	protected EntityNavigation createNavigation(World world) {
-		BirdNavigation navigation = new BirdNavigation(this, world);
-		navigation.setCanPathThroughDoors(false);
-		navigation.setCanSwim(false);
-		navigation.setCanEnterOpenDoors(true);
-		return navigation;
+	/** Takes to the air (flying controls and paths, no gravity) or comes down to walk. */
+	public void setFlying(boolean flying) {
+		if (this.flying == flying) {
+			return;
+		}
+		this.getNavigation().stop();
+		this.flying = flying;
+		this.moveControl = flying ? this.flightControl : this.walkControl;
+		this.navigation = flying ? this.flightNavigation : this.walkNavigation;
+		this.setNoGravity(flying);
+		if (!flying) {
+			this.hopping = false;
+		}
+	}
+
+	public boolean isFlying() {
+		return this.flying;
+	}
+
+	/** On a short flight of its own at peace (a hop, or back to its island). */
+	public boolean isHopping() {
+		return this.hopping;
 	}
 
 	@Override
 	protected void initGoals() {
-		this.goalSelector.add(1, new MeleeAttackGoal(this, 1.4, true));
+		this.goalSelector.add(1, new FightGoal());
 		this.goalSelector.add(2, new AdmireGoal());
-		this.goalSelector.add(6, new DriftHomeGoal());
+		this.goalSelector.add(5, new HopGoal());
+		this.goalSelector.add(6, new HomeWanderGoal());
 		this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 12.0F));
 		this.goalSelector.add(9, new LookAroundGoal(this));
 		// Only the angel that was hit (RevengeGoal without group revenge).
@@ -149,6 +190,17 @@ public class AngelEntity extends PathAwareEntity {
 			}
 			if (this.admiring > 0 && --this.admiring == 0) {
 				this.barter(world);
+			}
+			if (!this.flying && this.fallDistance > 3.0F) {
+				// Walked off its island: it flies back.
+				this.setFlying(true);
+				this.hopping = true;
+				if (this.home != null) {
+					this.getNavigation().startMovingTo(this.home.getX() + 0.5, this.home.getY() + 1, this.home.getZ() + 0.5, 1.2);
+				}
+			} else if (this.flying && !this.hopping && this.getTarget() == null) {
+				// The fight is over: down to walk again.
+				this.setFlying(false);
 			}
 		}
 	}
@@ -271,31 +323,145 @@ public class AngelEntity extends PathAwareEntity {
 		}
 	}
 
-	/** Out of a fight: now and then flies to somewhere over and around its home, 1 to 6 blocks up. */
-	class DriftHomeGoal extends Goal {
-		DriftHomeGoal() {
-			this.setControls(EnumSet.of(Goal.Control.MOVE));
+	/**
+	 * In a fight it flies: round its foe, ORBIT blocks out and a little above, the way it goes round chosen at the start;
+	 * every DART_COOLDOWN ticks it darts in and strikes, then goes back to circling.
+	 */
+	class FightGoal extends Goal {
+		private double angle;
+		private int turn = 1;
+		private int cooldown;
+		private boolean darting;
+
+		FightGoal() {
+			this.setControls(EnumSet.of(Goal.Control.MOVE, Goal.Control.LOOK));
 		}
 
 		@Override
 		public boolean canStart() {
-			return AngelEntity.this.getTarget() == null && AngelEntity.this.getNavigation().isIdle() && AngelEntity.this.random.nextInt(10) == 0;
+			LivingEntity target = AngelEntity.this.getTarget();
+			return target != null && target.isAlive();
 		}
 
 		@Override
-		public boolean shouldContinue() {
-			return AngelEntity.this.getNavigation().isFollowingPath() && AngelEntity.this.getTarget() == null;
+		public boolean shouldRunEveryTick() {
+			return true;
 		}
 
 		@Override
 		public void start() {
 			AngelEntity self = AngelEntity.this;
+			self.setFlying(true);
+			self.hopping = false;
+			LivingEntity target = self.getTarget();
+			this.angle = target == null ? 0.0 : Math.atan2(self.getZ() - target.getZ(), self.getX() - target.getX());
+			this.turn = self.random.nextBoolean() ? 1 : -1;
+			this.cooldown = 20;
+			this.darting = false;
+		}
+
+		@Override
+		public void tick() {
+			AngelEntity self = AngelEntity.this;
+			LivingEntity target = self.getTarget();
+			if (target == null) {
+				return;
+			}
+			self.getLookControl().lookAt(target, 30.0F, 30.0F);
+			if (this.cooldown > 0) {
+				this.cooldown--;
+			}
+			double reach = 2.2 + target.getWidth() / 2.0;
+			if (this.darting) {
+				self.getMoveControl().moveTo(target.getX(), target.getEyeY() - 0.5, target.getZ(), FIGHT_SPEED * 1.2);
+				if (self.squaredDistanceTo(target) <= reach * reach) {
+					self.swingHand(Hand.MAIN_HAND);
+					self.tryAttack(target);
+					this.darting = false;
+					this.cooldown = DART_COOLDOWN;
+				} else if (this.cooldown < -40) {
+					this.darting = false;
+					this.cooldown = DART_COOLDOWN;
+				}
+				this.cooldown--;
+				return;
+			}
+			this.angle += ORBIT_SPEED * this.turn;
+			double bob = Math.sin(self.age * 0.2) * 0.5;
+			self.getMoveControl().moveTo(target.getX() + Math.cos(this.angle) * ORBIT, target.getY() + 1.5 + bob, target.getZ() + Math.sin(this.angle) * ORBIT,
+					FIGHT_SPEED);
+			if (this.cooldown == 0) {
+				this.darting = true;
+			}
+		}
+	}
+
+	/** At peace, on the ground: walks about its home. */
+	class HomeWanderGoal extends net.minecraft.entity.ai.goal.WanderAroundGoal {
+		HomeWanderGoal() {
+			super(AngelEntity.this, 0.7, 80);
+		}
+
+		@Override
+		public boolean canStart() {
+			return !AngelEntity.this.flying && AngelEntity.this.getTarget() == null && super.canStart();
+		}
+
+		@Nullable
+		@Override
+		protected net.minecraft.util.math.Vec3d getWanderTarget() {
+			AngelEntity self = AngelEntity.this;
+			if (self.home != null && !self.getBlockPos().isWithinDistance(self.home, 12.0)) {
+				return net.minecraft.entity.ai.NoPenaltyTargeting.findTo(self, 8, 4, net.minecraft.util.math.Vec3d.ofBottomCenter(self.home), Math.PI / 2);
+			}
+			return net.minecraft.entity.ai.NoPenaltyTargeting.find(self, 8, 3);
+		}
+	}
+
+	/** Now and then, at peace, a short flight to somewhere over and around its home, 2 to 7 blocks up; it lands after. */
+	class HopGoal extends Goal {
+		private int ticks;
+
+		HopGoal() {
+			this.setControls(EnumSet.of(Goal.Control.MOVE));
+		}
+
+		@Override
+		public boolean canStart() {
+			AngelEntity self = AngelEntity.this;
+			return self.getTarget() == null && self.admiring == 0 && !self.flying && self.isOnGround() && self.random.nextInt(HOP_CHANCE) == 0;
+		}
+
+		@Override
+		public boolean shouldContinue() {
+			AngelEntity self = AngelEntity.this;
+			return self.hopping && self.getTarget() == null && this.ticks < 200 && !self.getNavigation().isIdle();
+		}
+
+		@Override
+		public void start() {
+			AngelEntity self = AngelEntity.this;
+			this.ticks = 0;
+			self.setFlying(true);
+			self.hopping = true;
 			BlockPos base = self.home != null ? self.home : self.getBlockPos();
-			for (int i = 0; i < 4; i++) {
-				BlockPos spot = base.add(self.random.nextInt(17) - 8, 1 + self.random.nextInt(6), self.random.nextInt(17) - 8);
+			for (int i = 0; i < 6; i++) {
+				BlockPos spot = base.add(self.random.nextInt(17) - 8, 2 + self.random.nextInt(6), self.random.nextInt(17) - 8);
 				if (self.getWorld().isAir(spot) && self.getNavigation().startMovingTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 1.0)) {
 					return;
 				}
+			}
+		}
+
+		@Override
+		public void tick() {
+			this.ticks++;
+		}
+
+		@Override
+		public void stop() {
+			if (AngelEntity.this.getTarget() == null) {
+				AngelEntity.this.setFlying(false);
 			}
 		}
 	}

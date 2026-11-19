@@ -116,6 +116,120 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:repeater"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:comparator"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:piston"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:sticky_piston"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:observer"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone_torch"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lever"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:stone_button"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:stone_pressure_plate"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:hopper"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:dispenser"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:dropper"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone_lamp"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:daylight_detector"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:target"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:tripwire_hook"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:note_block"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone_block"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:rail"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:powered_rail"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:detector_rail"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:activator_rail"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:sculk_sensor"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:calibrated_sculk_sensor"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:crafter"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lightning_rod"
+        }
+      ]
     }
   ],
   "random_sequence": "eternalreturn:entities/robot"
