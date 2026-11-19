@@ -223,10 +223,11 @@ public final class SevenMobRendering {
 			this.head.pitch = headPitch * MathHelper.RADIANS_PER_DEGREE;
 			boolean diving = entity.isDiving();
 			float beat = MathHelper.cos(animationProgress * (diving ? 1.4F : 0.6F)) * (diving ? 0.15F : 0.45F);
-			float spread = diving ? 0.2F : 0.7F;
-			this.rightWing.yaw = -spread - beat;
-			this.leftWing.yaw = spread + beat;
-			this.rightWing.pitch = this.leftWing.pitch = diving ? 0.6F : 0.15F;
+			// Spread out sideways and a little back; diving, swept back along the body.
+			float sweep = diving ? 1.2F : 0.45F;
+			this.rightWing.yaw = sweep + beat;
+			this.leftWing.yaw = -sweep - beat;
+			this.rightWing.pitch = this.leftWing.pitch = diving ? 0.3F : 0.1F;
 			this.skirt.pitch = diving ? -0.35F : 0.1F + MathHelper.cos(animationProgress * 0.1F) * 0.05F;
 			if (diving) {
 				this.rightArm.pitch = this.leftArm.pitch = -MathHelper.PI + 0.3F;
@@ -321,12 +322,14 @@ public final class SevenMobRendering {
 		}
 	}
 
-	/** The Psyker: the illager model with the evoker's poses (arms raised as it casts), in its hood and robe. */
+	/** The Psyker: the illager model with the evoker's poses (arms raised as it casts), in its hood (the hat layer) and robe. */
 	static class PsykerRenderer extends net.minecraft.client.render.entity.EvokerEntityRenderer<com.eternalreturn.mobs.entity.PsykerEntity> {
 		private static final Identifier TEXTURE = EternalReturn.id("textures/entity/psyker/psyker.png");
 
 		PsykerRenderer(EntityRendererFactory.Context ctx) {
 			super(ctx);
+			// Its hood is the model's hat layer, which the illager model hides unless asked (as the illusioner's renderer does).
+			this.model.getHat().visible = true;
 		}
 
 		@Override

@@ -44,8 +44,8 @@ VALKYRIE = dict(texture=(64, 64), png='valkyrie/valkyrie.png', parts=[
     part('skirt', (0, 16, 0), cubes=[cube(0, 32, -5, 0, -3, 10, 8, 6)]),
     part('right_arm', (-5.5, 7.5, 0), cubes=[cube(40, 16, -1.5, -1.5, -1.5, 3, 10, 3)]),
     part('left_arm', (5.5, 7.5, 0), cubes=[cube(40, 16, -1.5, -1.5, -1.5, 3, 10, 3, mirror=True)]),
-    part('right_wing', (-2, 8, 2), (0, -40, 0), cubes=[cube(32, 32, -0.5, -3, 0, 1, 14, 12)]),
-    part('left_wing', (2, 8, 2), (0, 40, 0), cubes=[cube(32, 32, -0.5, -3, 0, 1, 14, 12, mirror=True)]),
+    part('right_wing', (-1, 8, 2), (0, 25, 0), cubes=[cube(32, 32, -12, -4, 0, 12, 14, 1)]),
+    part('left_wing', (1, 8, 2), (0, -25, 0), cubes=[cube(32, 32, 0, -4, 0, 12, 14, 1, mirror=True)]),
 ])
 
 # The Angel's wings and halo, drawn over the player model the Angel uses (its own 64x32 texture): the wings hinge at

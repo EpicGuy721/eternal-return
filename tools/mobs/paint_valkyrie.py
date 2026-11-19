@@ -75,9 +75,11 @@ def feathers(fx, fy, fw, fh, face):
     t = {0: -1.3, 1: 0.6, 2: 0.3, 3: 0.0}[band]
     if fy >= fh - 3:
         t -= 0.5
+    if face in ('north', 'south') and fx < 2:
+        t += 0.5                                   # the stout leading edge by the shoulder
     return t
 
 
-c.box((32, 32), (1, 14, 12), ROBE, 3.1, feathers, grad=0.5, noise=0.35)
+c.box((32, 32), (12, 14, 1), ROBE, 3.1, feathers, grad=0.5, noise=0.35)
 
 print(c.save('valkyrie/valkyrie.png'))

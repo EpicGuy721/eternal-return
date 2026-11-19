@@ -58,6 +58,8 @@ public class RobotEntity extends PathAwareEntity implements SkinOverlayOwner {
 	public RobotEntity(EntityType<? extends PathAwareEntity> type, World world) {
 		super(type, world);
 		this.experiencePoints = 10;
+		// Armed from the start (a /summon with data skips initialize); a saved one's hands replace this as it loads.
+		this.initEquipment(world.getRandom(), null);
 	}
 
 	public static DefaultAttributeContainer.Builder createRobotAttributes() {

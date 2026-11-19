@@ -66,6 +66,8 @@ public class ValkyrieEntity extends HostileEntity {
 		this.moveControl = new FlyControl(this);
 		this.experiencePoints = 10;
 		this.setNoGravity(true);
+		// Armed from the start (a /summon with data skips initialize); a saved one's hands replace this as it loads.
+		this.initEquipment(world.getRandom(), null);
 	}
 
 	public static DefaultAttributeContainer.Builder createValkyrieAttributes() {

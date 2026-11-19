@@ -62,11 +62,11 @@ public final class GeneratedMobModels {
 				.uv(40, 16).mirrored().cuboid(-1.5F, -1.5F, -1.5F, 3.0F, 10.0F, 3.0F, new Dilation(inflate)).mirrored(false),
 				ModelTransform.pivot(5.5F, 7.5F, 0.0F));
 		root.addChild("right_wing", ModelPartBuilder.create()
-				.uv(32, 32).cuboid(-0.5F, -3.0F, 0.0F, 1.0F, 14.0F, 12.0F, new Dilation(inflate)),
-				ModelTransform.of(-2.0F, 8.0F, 2.0F, 0.0F, -0.69813F, 0.0F));
+				.uv(32, 32).cuboid(-12.0F, -4.0F, 0.0F, 12.0F, 14.0F, 1.0F, new Dilation(inflate)),
+				ModelTransform.of(-1.0F, 8.0F, 2.0F, 0.0F, 0.43633F, 0.0F));
 		root.addChild("left_wing", ModelPartBuilder.create()
-				.uv(32, 32).mirrored().cuboid(-0.5F, -3.0F, 0.0F, 1.0F, 14.0F, 12.0F, new Dilation(inflate)).mirrored(false),
-				ModelTransform.of(2.0F, 8.0F, 2.0F, 0.0F, 0.69813F, 0.0F));
+				.uv(32, 32).mirrored().cuboid(0.0F, -4.0F, 0.0F, 12.0F, 14.0F, 1.0F, new Dilation(inflate)).mirrored(false),
+				ModelTransform.of(1.0F, 8.0F, 2.0F, 0.0F, -0.43633F, 0.0F));
 		return TexturedModelData.of(data, 64, 64);
 	}
 
