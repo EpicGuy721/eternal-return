@@ -256,8 +256,9 @@ public class SevenMobTests implements FabricGameTest {
 	}
 
 	/**
-	 * The floating islands nearest spawn, generated for real: valkyries and angels stand on or over each one (on the
-	 * chunk holding its middle).
+	 * The floating islands nearest spawn, decorated for real: the chunk holding each one's middle comes out of its
+	 * decoration with valkyries and angels in it (read from the chunk as generated: the test's quick chunk loading can
+	 * unload a chunk again at once, which a real world does not do to a chunk a player is near).
 	 */
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = ISLAND_BATCH, tickLimit = 6000)
 	public void islandsHaveValkyriesAndAngels(TestContext ctx) {
@@ -270,47 +271,33 @@ public class SevenMobTests implements FabricGameTest {
 			}
 		}
 		islands.sort(Comparator.comparingInt(island -> Math.abs(island.x()) + Math.abs(island.z())));
-		List<FloatingIslands.Island> checked = islands.subList(0, Math.min(3, islands.size()));
+		List<FloatingIslands.Island> checked = islands.subList(0, Math.min(4, islands.size()));
 		ctx.assertTrue(!checked.isEmpty(), "no floating islands near spawn");
+		List<String> missing = new ArrayList<>();
+		List<String> found = new ArrayList<>();
 		for (FloatingIslands.Island island : checked) {
-			for (int x = (island.x() >> 4) - 1; x <= (island.x() >> 4) + 1; x++) {
-				for (int z = (island.z() >> 4) - 1; z <= (island.z() >> 4) + 1; z++) {
-					world.setChunkForced(x, z, true);
-					world.getChunk(x, z, ChunkStatus.FULL, true);
+			var chunk = world.getChunk(island.x() >> 4, island.z() >> 4, ChunkStatus.FEATURES, true);
+			int valkyries = 0;
+			int angels = 0;
+			if (chunk instanceof net.minecraft.world.chunk.ProtoChunk proto && !(chunk instanceof net.minecraft.world.chunk.WrapperProtoChunk)) {
+				for (var nbt : proto.getEntities()) {
+					String id = nbt.getString("id");
+					valkyries += id.equals("eternalreturn:valkyrie") ? 1 : 0;
+					angels += id.equals("eternalreturn:angel") ? 1 : 0;
 				}
+			} else {
+				Box around = new Box(island.x() - 20, FloatingIslands.LOWEST_BOTTOM, island.z() - 20, island.x() + 20, world.getTopY(), island.z() + 20);
+				valkyries = world.getEntitiesByType(SevenMobs.VALKYRIE, around, e -> true).size();
+				angels = world.getEntitiesByType(SevenMobs.ANGEL, around, e -> true).size();
+			}
+			String line = island + ": " + valkyries + " valkyries, " + angels + " angels";
+			found.add(line);
+			if (valkyries < 1 || angels < 1) {
+				missing.add(line);
 			}
 		}
-		every(ctx, tick -> {
-			if (tick < 40) {
-				return;
-			}
-			List<String> missing = new ArrayList<>();
-			for (FloatingIslands.Island island : checked) {
-				Box around = new Box(island.x() - 20, FloatingIslands.LOWEST_BOTTOM, island.z() - 20, island.x() + 20, world.getTopY(), island.z() + 20);
-				int valkyries = world.getEntitiesByType(SevenMobs.VALKYRIE, around, e -> true).size();
-				int angels = world.getEntitiesByType(SevenMobs.ANGEL, around, e -> true).size();
-				if (valkyries < 1 || angels < 1) {
-					missing.add(island + ": " + valkyries + " valkyries, " + angels + " angels");
-				}
-			}
-			if (missing.isEmpty()) {
-				for (FloatingIslands.Island island : checked) {
-					for (int x = (island.x() >> 4) - 1; x <= (island.x() >> 4) + 1; x++) {
-						for (int z = (island.z() >> 4) - 1; z <= (island.z() >> 4) + 1; z++) {
-							world.setChunkForced(x, z, false);
-						}
-					}
-				}
-				ctx.complete();
-			} else if (tick > 400) {
-				List<String> all = new ArrayList<>();
-				for (var e : world.iterateEntities()) {
-					if (e.getType() == SevenMobs.VALKYRIE || e.getType() == SevenMobs.ANGEL) {
-						all.add(e.getType().getUntranslatedName() + "@" + e.getBlockPos().toShortString());
-					}
-				}
-				ctx.throwGameTestException("islands without their mobs: " + missing + "; all of them in the world: " + all);
-			}
-		});
+		com.eternalreturn.EternalReturn.LOGGER.info("[island mobs] {}", found);
+		ctx.assertTrue(missing.isEmpty(), "islands without their mobs: " + missing);
+		ctx.complete();
 	}
 }
