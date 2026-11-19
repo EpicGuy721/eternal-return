@@ -57,6 +57,7 @@
 		"mobs.ActiveTargetGoalMixin",
 		"mobs.BoatEntityPillagerMixin",
 		"mobs.BrainAccessor",
+		"mobs.CarvedPumpkinObsidianGolemMixin",
 		"mobs.CaveSpiderEntityMixin",
 		"mobs.ClimberSteerMixin",
 		"mobs.ClimberTravelMixin",

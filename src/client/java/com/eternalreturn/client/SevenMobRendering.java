@@ -54,6 +54,7 @@ public final class SevenMobRendering {
 		EntityRendererRegistry.register(SevenMobs.VALKYRIE, ValkyrieRenderer::new);
 		EntityModelLayerRegistry.registerModelLayer(ANGEL_WINGS, () -> GeneratedMobModels.angelWings(0.0F));
 		EntityRendererRegistry.register(SevenMobs.ANGEL, AngelRenderer::new);
+		EntityRendererRegistry.register(SevenMobs.OBSIDIAN_GOLEM, ObsidianGolemRenderer::new);
 	}
 
 	/** The Bleeper: a creeper's four legs and body, drawn tall; it walks as a creeper does. */
@@ -296,6 +297,20 @@ public final class SevenMobRendering {
 
 		@Override
 		public Identifier getTexture(AngelEntity entity) {
+			return TEXTURE;
+		}
+	}
+
+	/** The obsidian golem: the iron golem's model, animations and cracks as it is hurt, in obsidian. */
+	static class ObsidianGolemRenderer extends net.minecraft.client.render.entity.IronGolemEntityRenderer {
+		private static final Identifier TEXTURE = EternalReturn.id("textures/entity/obsidian_golem/obsidian_golem.png");
+
+		ObsidianGolemRenderer(EntityRendererFactory.Context ctx) {
+			super(ctx);
+		}
+
+		@Override
+		public Identifier getTexture(net.minecraft.entity.passive.IronGolemEntity entity) {
 			return TEXTURE;
 		}
 	}

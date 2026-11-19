@@ -300,4 +300,49 @@ public class SevenMobTests implements FabricGameTest {
 		ctx.assertTrue(missing.isEmpty(), "islands without their mobs: " + missing);
 		ctx.complete();
 	}
+
+	/** Four obsidian blocks in a T with a carved pumpkin on top: the blocks give way to an obsidian golem. */
+	@GameTest(templateName = ARENA, batchId = "obsidian_golem", tickLimit = 100)
+	public void obsidianGolemIsBuiltLikeAnIronGolem(TestContext ctx) {
+		BlockPos base = new BlockPos(8, 2, 20);
+		ctx.setBlockState(base, net.minecraft.block.Blocks.OBSIDIAN);
+		ctx.setBlockState(base.up(), net.minecraft.block.Blocks.OBSIDIAN);
+		ctx.setBlockState(base.up().east(), net.minecraft.block.Blocks.OBSIDIAN);
+		ctx.setBlockState(base.up().west(), net.minecraft.block.Blocks.OBSIDIAN);
+		ctx.setBlockState(base.up(2), net.minecraft.block.Blocks.CARVED_PUMPKIN);
+		ctx.runAtTick(2, () -> {
+			ctx.expectEntity(SevenMobs.OBSIDIAN_GOLEM);
+			ctx.expectBlock(net.minecraft.block.Blocks.AIR, base);
+			ctx.expectBlock(net.minecraft.block.Blocks.AIR, base.up(2));
+			ctx.complete();
+		});
+	}
+
+	/** Five times an iron golem's health, four times its attack. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "obsidian_golem")
+	public void obsidianGolemStats(TestContext ctx) {
+		var golem = SevenMobs.OBSIDIAN_GOLEM.create(ctx.getWorld());
+		var iron = net.minecraft.entity.EntityType.IRON_GOLEM.create(ctx.getWorld());
+		ctx.assertTrue(golem.getMaxHealth() == 5.0F * iron.getMaxHealth(), "five times the health: " + golem.getMaxHealth());
+		ctx.assertTrue(golem.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE)
+				== 4.0 * iron.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE), "four times the attack");
+		ctx.complete();
+	}
+
+	/** Hostile to everything: it goes for a cow, and for another obsidian golem. */
+	@GameTest(templateName = ARENA, batchId = "obsidian_golem", tickLimit = 300)
+	public void obsidianGolemAttacksEverything(TestContext ctx) {
+		var golem = ctx.spawnEntity(SevenMobs.OBSIDIAN_GOLEM, new BlockPos(4, 2, 10));
+		var cow = ctx.spawnEntity(net.minecraft.entity.EntityType.COW, new BlockPos(4, 2, 14));
+		((MobEntityAccessor) cow).eternalreturn$goalSelector().clear(goal -> true);
+		var other = ctx.spawnEntity(SevenMobs.OBSIDIAN_GOLEM, new BlockPos(11, 2, 30));
+		var third = ctx.spawnEntity(SevenMobs.OBSIDIAN_GOLEM, new BlockPos(11, 2, 34));
+		every(ctx, tick -> {
+			boolean cowHunted = golem.getTarget() == cow || !cow.isAlive();
+			boolean golemHunted = other.getTarget() == third || third.getTarget() == other;
+			if (cowHunted && golemHunted) {
+				ctx.complete();
+			}
+		});
+	}
 }
