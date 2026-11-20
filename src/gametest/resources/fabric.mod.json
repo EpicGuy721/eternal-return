@@ -9,6 +9,7 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.eternalreturn.gametest.MobFeatureTests",
+			"com.eternalreturn.gametest.SevenMobTests",
 			"com.eternalreturn.gametest.Batch13Tests",
 			"com.eternalreturn.gametest.Batch13WorldTests",
 			"com.eternalreturn.gametest.CombatRulesTests",

@@ -100,6 +100,7 @@ public class EternalReturn implements ModInitializer {
 		com.eternalreturn.items.AsylumPapers.register();
 		com.eternalreturn.items.Necronomicon.register();
 		com.eternalreturn.mobs.PillagerBoats.register();
+		com.eternalreturn.mobs.SevenMobs.register();
 		WorldgenFeatures.register();
 		HardenedBlocks.register();
 		com.eternalreturn.blocks.IceBlocks.register();
