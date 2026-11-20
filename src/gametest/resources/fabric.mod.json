@@ -71,6 +71,7 @@
 			"com.eternalreturn.gametest.MaterialsMobsAndRulesTests",
 			"com.eternalreturn.gametest.GemsWitherAndAzaleaTests",
 			"com.eternalreturn.gametest.BeholderTests",
+			"com.eternalreturn.gametest.EyeballTests",
 			"com.eternalreturn.gametest.SoldierTests",
 			"com.eternalreturn.gametest.SandownTests",
 			"com.eternalreturn.gametest.UnicornSquidTests",

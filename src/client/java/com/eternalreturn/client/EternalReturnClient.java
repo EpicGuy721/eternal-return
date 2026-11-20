@@ -29,6 +29,8 @@ public class EternalReturnClient implements ClientModInitializer {
 		// Chunk sections drawn while ColorLight (optional) was still lighting them, drawn again once it is done.
 		com.eternalreturn.client.compat.ColorLightRebuilds.register();
 		NewMobRendering.register();
+		net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(EyeballModel.LAYER, EyeballModel::getTexturedModelData);
+		EntityRendererRegistry.register(com.eternalreturn.mobs.Eyeballs.EYEBALL, EyeballRenderer::new);
 		HardenedBlockModels.register();
 		OreVariantRendering.register();
 		FrameModels.register();
