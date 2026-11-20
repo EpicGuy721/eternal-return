@@ -9,6 +9,7 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
@@ -18,16 +19,20 @@ import net.minecraft.world.World;
  * blast, charged by lightning, gunpowder when killed), but while any player is looking at it it can't move at all and
  * its fuse goes back to the start: it has to begin hissing over once nobody is watching.
  *
- * "Looking at it": the weeper's eyes or the middle of its body lie within {@link #VIEW_HALF_ANGLE} degrees of where the
- * player is facing, no further than {@link #VIEW_RANGE} blocks, with nothing solid in between (an enderman's stare check
- * turned round, with a wider cone: being anywhere near the middle of the player's view is enough, not only being stared
- * in the face). Spectators don't count.
+ * "Looking at it" means looking right at its eye ({@link #eyePoint}, the middle of the great eye on the front of its
+ * head): the player's line of sight passes within {@link #EYE_RADIUS} blocks of it (a little more far off, an aiming
+ * allowance of {@link #AIM_SLACK} blocks a block of distance), and at most as far off as an enderman's stare check allows;
+ * the eye faces the player (not the back of its head), no further than {@link #VIEW_RANGE} blocks, with nothing solid in
+ * between. Looking at its body, or a little to one side of the eye, doesn't count. Spectators don't count.
  */
 public class WeeperEntity extends CreeperEntity {
-	/** Half the width of the cone a player watches, in degrees: most of the screen at the default field of view. */
-	public static final double VIEW_HALF_ANGLE = 45.0;
 	public static final double VIEW_RANGE = 64.0;
-	private static final double VIEW_COS = Math.cos(Math.toRadians(VIEW_HALF_ANGLE));
+	/** About the great eye's own half-width (6 pixels across on an 8-pixel head) for a creeper-sized weeper, in blocks. */
+	public static final double EYE_RADIUS = 0.25;
+	/** How much further off the eye a look may pass per block of distance (keeps a far weeper possible to hold). */
+	public static final double AIM_SLACK = 0.01;
+	/** A creeper's height: the model's sizes below are for it, scaled for large or small weepers. */
+	private static final double BASE_HEIGHT = 1.7;
 	/** Sent to clients so their swelling animation stops and resets with the server's fuse. */
 	private static final TrackedData<Boolean> WATCHED = DataTracker.registerData(WeeperEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
@@ -88,26 +93,45 @@ public class WeeperEntity extends CreeperEntity {
 		return false;
 	}
 
+	/**
+	 * The middle of the great eye, in the world: on the front of the head (the creeper model's head turns on a pivot
+	 * 18 pixels up; the eye's middle is 4 pixels above that and the face 4 pixels in front), turned with the head.
+	 */
+	public static Vec3d eyePoint(LivingEntity mob) {
+		double scale = mob.getHeight() / BASE_HEIGHT;
+		Vec3d offset = new Vec3d(0.0, 4.0 / 16.0, 4.0 / 16.0).rotateX(-mob.getPitch() * MathHelper.RADIANS_PER_DEGREE)
+				.rotateY(-mob.getHeadYaw() * MathHelper.RADIANS_PER_DEGREE);
+		return mob.getPos().add(0.0, 18.0 / 16.0 * scale, 0.0).add(offset.multiply(scale));
+	}
+
 	public static boolean isWatchedBy(LivingEntity mob, PlayerEntity player) {
 		if (player.isSpectator() || !player.isAlive() || player.squaredDistanceTo(mob) > VIEW_RANGE * VIEW_RANGE) {
 			return false;
 		}
 		Vec3d eye = player.getEyePos();
 		Vec3d facing = player.getRotationVec(1.0F);
-		return sees(mob, eye, facing, mob.getEyePos()) || sees(mob, eye, facing, mob.getBoundingBox().getCenter());
-	}
-
-	private static boolean sees(LivingEntity mob, Vec3d eye, Vec3d facing, Vec3d point) {
+		Vec3d point = eyePoint(mob);
 		Vec3d to = point.subtract(eye);
 		double distance = to.length();
 		if (distance < 1.0E-4) {
 			return true;
 		}
-		if (facing.dotProduct(to) / distance < VIEW_COS) {
+		// The eye faces the player: its face turned towards them, not the back of its head.
+		Vec3d face = Vec3d.fromPolar(mob.getPitch(), mob.getHeadYaw());
+		if (face.dotProduct(to) >= 0.0) {
+			return false;
+		}
+		double along = facing.dotProduct(to);
+		if (along <= 0.0) {
+			return false;
+		}
+		// How far the player's line of sight passes from the eye, and the enderman's limit on the angle.
+		double miss = facing.crossProduct(to).length();
+		double scale = mob.getHeight() / BASE_HEIGHT;
+		if (miss > EYE_RADIUS * scale + AIM_SLACK * distance || along / distance < 1.0 - 0.025 / distance) {
 			return false;
 		}
 		return mob.getWorld().raycast(new RaycastContext(eye, point, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, mob))
 				.getType() == HitResult.Type.MISS;
 	}
-
 }

@@ -26,7 +26,7 @@ import net.minecraft.world.biome.SpawnSettings;
 
 /**
  * The weeper: a creeper (health, blast, gunpowder) that spawns as one creeper in ten wherever creepers spawn, and that
- * can't move, and whose fuse goes back to the start, while a player looks at it.
+ * can't move, and whose fuse goes back to the start, while a player looks right at its eye.
  */
 public class WeeperTests implements FabricGameTest {
 	/** 16 by 40 blocks of stone floor (at y 1 here: stand on y 2), 14 high. */
@@ -98,8 +98,43 @@ public class WeeperTests implements FabricGameTest {
 	}
 
 	/**
-	 * A player 9 blocks off looking at it: it stands where it is, fuse unlit, for three seconds. The player turns their
-	 * back: it walks up to them.
+	 * Only a look right at its eye counts: not a look a little to one side of the eye, nor at its body, nor at the back of
+	 * its head, nor through a block.
+	 */
+	@GameTest(templateName = ARENA, batchId = "weeper")
+	public void watchedOnlyAtTheEye(TestContext ctx) {
+		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(8, 2, 4));
+		WeeperEntity weeper = ctx.spawnEntity(NewMobs.WEEPER, new BlockPos(8, 2, 12));
+		weeper.setAiDisabled(true);
+		weeper.setYaw(180.0F);
+		weeper.setHeadYaw(180.0F);
+		weeper.setBodyYaw(180.0F);
+		Vec3d eye = WeeperEntity.eyePoint(weeper);
+		ctx.assertTrue(Math.abs(eye.y - weeper.getY() - 1.375) < 0.01 && Math.abs(eye.z - (weeper.getZ() - 0.25)) < 0.01,
+				"the eye on the front of the head: " + eye.subtract(weeper.getPos()));
+		face(player, eye);
+		ctx.assertTrue(WeeperEntity.isWatchedBy(weeper, player), "looking right at the eye");
+		face(player, eye.add(0.7, 0.0, 0.0));
+		ctx.assertFalse(WeeperEntity.isWatchedBy(weeper, player), "looking 0.7 blocks to the side of the eye");
+		face(player, eye.add(0.0, 0.6, 0.0));
+		ctx.assertFalse(WeeperEntity.isWatchedBy(weeper, player), "looking over its head");
+		face(player, weeper.getBoundingBox().getCenter());
+		ctx.assertFalse(WeeperEntity.isWatchedBy(weeper, player), "looking at its body");
+		face(player, eye);
+		ctx.setBlockState(new BlockPos(8, 3, 8), net.minecraft.block.Blocks.STONE);
+		ctx.assertFalse(WeeperEntity.isWatchedBy(weeper, player), "a block between");
+		ctx.setBlockState(new BlockPos(8, 3, 8), net.minecraft.block.Blocks.AIR);
+		ctx.assertTrue(WeeperEntity.isWatchedBy(weeper, player), "the block gone");
+		weeper.setHeadYaw(0.0F);
+		face(player, weeper.getPos().add(0.0, 1.375, 0.0));
+		ctx.assertFalse(WeeperEntity.isWatchedBy(weeper, player), "looking at the back of its head");
+		weeper.discard();
+		ctx.complete();
+	}
+
+	/**
+	 * A player 9 blocks off looking at its eye: it stands where it is, fuse unlit, for three seconds. The player turns
+	 * their back: it walks up to them.
 	 */
 	@GameTest(templateName = ARENA, batchId = "weeper", tickLimit = 400)
 	public void freezesWhileWatched(TestContext ctx) {
@@ -109,19 +144,26 @@ public class WeeperTests implements FabricGameTest {
 		weeper.setYaw(180.0F);
 		weeper.setHeadYaw(180.0F);
 		weeper.setBodyYaw(180.0F);
-		Vec3d start = weeper.getPos();
-		face(player, weeper.getEyePos());
+		Vec3d[] start = {weeper.getPos()};
+		face(player, WeeperEntity.eyePoint(weeper));
 		int[] tick = {0};
 		ctx.runAtEveryTick(() -> {
 			int t = tick[0]++;
-			double moved = Math.hypot(weeper.getX() - start.x, weeper.getZ() - start.z);
-			if (t >= 2 && t <= 60) {
+			if (t <= 5) {
+				// Its eye where it settles (it may turn its head before the first look lands).
+				face(player, WeeperEntity.eyePoint(weeper));
+				start[0] = weeper.getPos();
+			}
+			double moved = Math.hypot(weeper.getX() - start[0].x, weeper.getZ() - start[0].z);
+			if (t >= 6 && t <= 60) {
 				ctx.assertTrue(weeper.isWatched(), "watched at tick " + t);
 				ctx.assertTrue(moved < 0.01, "stands still while watched, moved " + moved + " by tick " + t);
 				ctx.assertTrue(weeper.getClientFuseTime(1.0F) <= 0.0F, "no fuse while watched");
 			}
 			if (t == 60) {
-				faceAway(player, weeper.getEyePos());
+				faceAway(player, WeeperEntity.eyePoint(weeper));
+				// Hunting the player (its head may have settled turned aside, where its vision cone misses them).
+				weeper.setTarget(player);
 			}
 			if (t > 62) {
 				ctx.assertFalse(weeper.isWatched(), "not watched with the player's back turned");
@@ -145,7 +187,10 @@ public class WeeperTests implements FabricGameTest {
 		ServerPlayerEntity player = FishingTests.survivalPlayer(ctx, new BlockPos(8, 2, 4));
 		WeeperEntity weeper = ctx.spawnEntity(NewMobs.WEEPER, new BlockPos(8, 2, 16));
 		weeper.setAiDisabled(true);
-		faceAway(player, weeper.getEyePos());
+		weeper.setYaw(180.0F);
+		weeper.setHeadYaw(180.0F);
+		weeper.setBodyYaw(180.0F);
+		faceAway(player, WeeperEntity.eyePoint(weeper));
 		weeper.ignite();
 		int[] tick = {0};
 		int[] lookedAway = {-1};
@@ -153,14 +198,14 @@ public class WeeperTests implements FabricGameTest {
 			int t = tick[0]++;
 			if (t == 15) {
 				ctx.assertTrue(weeper.getClientFuseTime(1.0F) > 0.3F, "lit and counting: " + weeper.getClientFuseTime(1.0F));
-				face(player, weeper.getEyePos());
+				face(player, WeeperEntity.eyePoint(weeper));
 			}
 			if (t >= 18 && t <= 90) {
 				ctx.assertTrue(!weeper.isRemoved(), "no blast while watched (tick " + t + ")");
 				ctx.assertTrue(weeper.getClientFuseTime(1.0F) <= 0.0F, "fuse back at the start while watched: " + weeper.getClientFuseTime(1.0F));
 			}
 			if (t == 90) {
-				faceAway(player, weeper.getEyePos());
+				faceAway(player, WeeperEntity.eyePoint(weeper));
 				lookedAway[0] = t;
 			}
 			if (lookedAway[0] >= 0 && weeper.isRemoved()) {
