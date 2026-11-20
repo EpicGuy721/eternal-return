@@ -55,6 +55,7 @@ public final class NewMobRendering {
 		EntityRendererRegistry.register(com.eternalreturn.items.LaserBlaster.BOLT, LaserBoltRenderer::new);
 		EntityModelLayerRegistry.registerModelLayer(SunkenModel.LAYER, SunkenModel::getTexturedModelData);
 		EntityRendererRegistry.register(NewMobs.SUNKEN, SunkenRenderer::new);
+		EntityRendererRegistry.register(NewMobs.WEEPER, WeeperRenderer::new);
 		SpeargunClient.register();
 		EntityModelLayerRegistry.registerModelLayer(GimpModel.LAYER, GimpModel::getTexturedModelData);
 		EntityRendererRegistry.register(NewMobs.GIMP, GimpRenderer::new);

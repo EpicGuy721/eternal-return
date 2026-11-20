@@ -14,6 +14,7 @@ import com.eternalreturn.mobs.entity.SandownEntity;
 import com.eternalreturn.mobs.entity.SunkenEntity;
 import com.eternalreturn.mobs.entity.SoldierEntity;
 import com.eternalreturn.mobs.entity.UnicornSquidEntity;
+import com.eternalreturn.mobs.entity.WeeperEntity;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
@@ -24,6 +25,7 @@ import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
 import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.mob.AbstractSkeletonEntity;
+import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.util.math.BlockPos;
@@ -50,7 +52,8 @@ import net.minecraft.world.biome.SpawnSettings;
  * Frostbites (cold biomes), the parched (deserts), bone spiders (the Nether), skeleton wolves (a wolf variant of the
  * Nether, data/eternalreturn/wolf_variant/skeleton.json), beholders (rare, the Nether), grimlocks (deep caves, below
  * y 0, in small groups), mooblooms (autumnal forests), moolips (cherry groves), Sandowns (rare, the End) and Sunkens
- * (deep in the sea, now and then riding a dolphin), and unicorn squids (rare, high in the overworld's sky: UnicornSquids). Soldiers, gimps and atropals are
+ * (deep in the sea, now and then riding a dolphin), unicorn squids (rare, high in the overworld's sky: UnicornSquids) and
+ * weepers (grey creepers with one great eye, one in ten of the creepers wherever creepers spawn). Soldiers, gimps and atropals are
  * kept (spawn eggs, commands) but no longer spawn naturally (a gimp from an egg still brings its atropal).
  * Frostbites and the parched take most of the zombies' and skeletons' place where they live, as strays do in the
  * snow: biome tags eternalreturn:frostbite_biomes and eternalreturn:parched_biomes.
@@ -82,6 +85,9 @@ public final class NewMobs {
 	public static final EntityType<SunkenEntity> SUNKEN = type("sunken",
 			EntityType.Builder.<SunkenEntity>create(SunkenEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.99F).eyeHeight(1.74F).vehicleAttachment(-0.7F)
 					.maxTrackingRange(8));
+	/** A creeper's size. */
+	public static final EntityType<WeeperEntity> WEEPER = type("weeper",
+			EntityType.Builder.<WeeperEntity>create(WeeperEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.7F).maxTrackingRange(8));
 	public static final EntityType<FlowerCowEntity> MOOBLOOM = type("moobloom",
 			EntityType.Builder.<FlowerCowEntity>create(FlowerCowEntity::new, SpawnGroup.CREATURE).dimensions(0.9F, 1.4F).eyeHeight(1.3F).maxTrackingRange(10));
 	public static final EntityType<FlowerCowEntity> MOOLIP = type("moolip",
@@ -96,6 +102,9 @@ public final class NewMobs {
 
 	public static final TagKey<net.minecraft.world.biome.Biome> FROSTBITE_BIOMES = TagKey.of(RegistryKeys.BIOME, EternalReturn.id("frostbite_biomes"));
 	public static final TagKey<net.minecraft.world.biome.Biome> PARCHED_BIOMES = TagKey.of(RegistryKeys.BIOME, EternalReturn.id("parched_biomes"));
+
+	/** The share of creeper spawns that are weepers instead. */
+	public static final float WEEPER_SHARE = 0.1F;
 
 	private NewMobs() {
 	}
@@ -119,6 +128,7 @@ public final class NewMobs {
 		FabricDefaultAttributeRegistry.register(GRIMLOCK, GrimlockEntity.createGrimlockAttributes());
 		FabricDefaultAttributeRegistry.register(SANDOWN, SandownEntity.createSandownAttributes());
 		FabricDefaultAttributeRegistry.register(SUNKEN, AbstractSkeletonEntity.createAbstractSkeletonAttributes());
+		FabricDefaultAttributeRegistry.register(WEEPER, CreeperEntity.createCreeperAttributes());
 		FabricDefaultAttributeRegistry.register(MOOBLOOM, CowEntity.createCowAttributes());
 		FabricDefaultAttributeRegistry.register(MOOLIP, CowEntity.createCowAttributes());
 		FabricDefaultAttributeRegistry.register(UNICORN_SQUID, net.minecraft.entity.passive.SquidEntity.createSquidAttributes());
@@ -132,6 +142,8 @@ public final class NewMobs {
 		SpawnRestriction.register(GRIMLOCK, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, GrimlockEntity::canSpawn);
 		SpawnRestriction.register(SANDOWN, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, SandownEntity::canSpawn);
 		SpawnRestriction.register(SUNKEN, SpawnLocationTypes.IN_WATER, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, SunkenEntity::canSpawn);
+		// As creepers (and SpawnRestrictionMixin keeps natural ones underground with them).
+		SpawnRestriction.register(WEEPER, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
 		SpawnRestriction.register(MOOBLOOM, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, AnimalEntity::isValidNaturalSpawn);
 		SpawnRestriction.register(MOOLIP, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, AnimalEntity::isValidNaturalSpawn);
 		// Vanilla's breezes come only from trial spawners and have no natural spawn rule; here they spawn in the dark below y 0.
@@ -149,6 +161,26 @@ public final class NewMobs {
 			context.getSpawnSettings().addSpawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(EntityType.SKELETON, 20, 4, 4));
 			context.getSpawnSettings().addSpawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(PARCHED, 80, 4, 4));
 		});
+		// Weepers wherever creepers spawn: each creeper spawn entry gives a tenth of its weight to weepers (vanilla's 100
+		// becomes 90 creepers and 10 weepers), in the same group sizes, so monsters as a whole spawn as often as before.
+		BiomeModifications.create(EternalReturn.id("weepers")).add(ModificationPhase.REPLACEMENTS,
+				context -> context.getBiome().getSpawnSettings().getSpawnEntries(SpawnGroup.MONSTER).getEntries().stream()
+						.anyMatch(e -> e.type == EntityType.CREEPER),
+				(selection, context) -> {
+					var creepers = selection.getBiome().getSpawnSettings().getSpawnEntries(SpawnGroup.MONSTER).getEntries().stream()
+							.filter(e -> e.type == EntityType.CREEPER).toList();
+					context.getSpawnSettings().removeSpawnsOfEntityType(EntityType.CREEPER);
+					for (SpawnSettings.SpawnEntry creeper : creepers) {
+						int weight = creeper.getWeight().getValue();
+						int weepers = Math.max(1, Math.round(weight * WEEPER_SHARE));
+						if (weight > weepers) {
+							context.getSpawnSettings().addSpawn(SpawnGroup.MONSTER,
+									new SpawnSettings.SpawnEntry(EntityType.CREEPER, weight - weepers, creeper.minGroupSize, creeper.maxGroupSize));
+						}
+						context.getSpawnSettings().addSpawn(SpawnGroup.MONSTER,
+								new SpawnSettings.SpawnEntry(WEEPER, weepers, creeper.minGroupSize, creeper.maxGroupSize));
+					}
+				});
 		BiomeModifications.create(EternalReturn.id("nether_bone_spiders")).add(ModificationPhase.ADDITIONS, BiomeSelectors.foundInTheNether(),
 				context -> context.getSpawnSettings().addSpawn(SpawnGroup.MONSTER, new SpawnSettings.SpawnEntry(BONE_SPIDER, 4, 1, 1)));
 		// Rare: alone, and with a ghast's 1-in-20 spawn check on top of a small weight (a ghast's is 40 to 50).
@@ -193,6 +225,7 @@ public final class NewMobs {
 		Item sandown = egg("sandown", SANDOWN, 0x3C5D47, 0xD8BB58);
 		Item sunken = egg("sunken", SUNKEN, 0xA49F86, 0x3F6E4A);
 		Item unicornSquid = egg("unicorn_squid", UNICORN_SQUID, 0x223D4C, 0xF2E6C8);
+		Item weeper = egg("weeper", WEEPER, 0x7E7E7E, 0xE6E6DE);
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(entries -> {
 			entries.addAfter(Items.FOX_SPAWN_EGG, frostbite);
 			entries.addAfter(Items.PANDA_SPAWN_EGG, parched);
@@ -205,6 +238,7 @@ public final class NewMobs {
 			entries.addAfter(Items.ENDERMAN_SPAWN_EGG, sandown);
 			entries.addAfter(Items.STRAY_SPAWN_EGG, sunken);
 			entries.addAfter(Items.SQUID_SPAWN_EGG, unicornSquid);
+			entries.addAfter(Items.CREEPER_SPAWN_EGG, weeper);
 		});
 	}
 
