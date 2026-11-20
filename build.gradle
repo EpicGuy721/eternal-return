@@ -166,8 +166,8 @@ tasks.matching { it.name == "runGametestNoModernerBeta" }.configureEach {
 }
 
 // A client with Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME, Particle Rain, Olaf's Relatively Placed Blocks,
-// Spawn Animations, Do a Barrel Roll, Mod Menu, Reese's Sodium Options, Basic Storage, Inmis, Vehicle Upgrade, Easy Shulker Boxes and
-// others (and the libraries they need: Architectury, CICADA, YACL, Cloth Config, Puzzles Lib), to check this mod
+// Mod Menu, Reese's Sodium Options, Basic Storage, Inmis, Vehicle Upgrade, Easy Shulker Boxes and
+// others (and the libraries they need: Architectury, YACL, Cloth Config, Puzzles Lib), to check this mod
 // alongside them: ./gradlew runClientCompat. It runs as a player's game does, from this mod's released jar and the
 // mods' own jars (Sodium can't run in the development setup, whose names differ from the released game's), in the
 // usual run folder; -PquickPlay=<save> opens a world straight away. Nothing else (runClient, the tests) loads them.
@@ -178,7 +178,7 @@ configurations {
 }
 tasks.register("runClientCompat", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	group = "fabric"
-	description = "Runs the released jar in a client with the owner's pack: Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME, Moderner Beta, Particle Rain, Olaf's Relatively Placed Blocks, Spawn Animations, Do a Barrel Roll, Mod Menu, the storage mods and others (README)."
+	description = "Runs the released jar in a client with the owner's pack: Sodium, Nostalgic Tweaks, ColorLight, LambDynamicLights, C2ME, Moderner Beta, Particle Rain, Olaf's Relatively Placed Blocks, Mod Menu, the storage mods and others (README)."
 	mods.from(configurations.compatMods)
 	mods.from(tasks.named("remapJar"))
 	runDir = file("run")
@@ -394,14 +394,10 @@ dependencies {
 	// compatMods "maven.modrinth:plunderengine:${project.plunderengine_version}"
 	// Small blocks sharing one space (README, compatibility notes: this mod keeps its own mixed slabs).
 	compatMods "maven.modrinth:olafs-relatively-placed-blocks:${project.relative_blocks_version}"
-	// Hostile mobs dig out of the ground when they spawn (README, compatibility notes: this mod's zombies, skeletons and spiders too).
-	compatMods "maven.modrinth:spawn-animations:${project.spawn_animations_version}"
-	// Elytra flight with roll, and CICADA, the library it needs.
-	compatMods "maven.modrinth:do-a-barrel-roll:${project.do_a_barrel_roll_version}"
-	compatMods "maven.modrinth:cicada:${project.cicada_version}"
+	// Spawn Animations and Do a Barrel Roll (with CICADA) were taken out of the owner's pack on 2026-11-19 (README, compatibility notes).
 	// The mods list and each mod's settings screen, from the title screen and the pause menu.
 	compatMods "maven.modrinth:modmenu:${project.modmenu_version}"
-	// YetAnotherConfigLib: the settings screens of Do a Barrel Roll and other mods.
+	// YetAnotherConfigLib: the settings screens of several mods.
 	compatMods "maven.modrinth:yacl:${project.yacl_version}"
 	// Water darker the deeper it is (client only; README, compatibility notes), and MossyLib, which it needs.
 	compatMods "maven.modrinth:bathymetry:${project.bathymetry_version}"
